@@ -420,7 +420,7 @@ class Gta6DataTest(unittest.TestCase):
                     self.assertIn(it["m"], mission_ids, "清單項目指向不存在任務：" + it["id"])
                 chk_ids.append(it["id"])
         self.assertEqual(len(chk_ids), len(set(chk_ids)), "清單 ID 重複")
-        self.assertGreaterEqual(len(chk_ids), 40)
+        self.assertGreaterEqual(len(chk_ids), 50)
         chk_set = set(chk_ids)
         by_id = {m["id"]: m for ch in d["chapters"] for m in ch["missions"]}
         for ch in d["chapters"]:
@@ -450,7 +450,7 @@ class Gta6DataTest(unittest.TestCase):
             r"oplay\.cc|遊民星空|本站未實測|還沒核到|一家說|兩說",
             re.I,
         )
-        cn_re = re.compile(r"圖標|手柄|鎖屏|視頻|便利店|公交|作弊碼|僵立停|飛車兄弟|(?<!水上)摩托車|通關(?!密語)")
+        cn_re = re.compile(r"路書|圖標|手柄|鎖屏|視頻|便利店|公交|作弊碼|僵立停|飛車兄弟|(?<!水上)摩托車|通關(?!密語)")
 
         def walk(obj, path=""):
             if isinstance(obj, str):

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>GTA 6 章節與任務攻略</title>
-<meta name="description" content="GTA 6 章節與任務攻略：分章流程路書、各章必做清單、會錯過提醒、收集圖鑑與全文搜尋（個人使用）">
+<meta name="description" content="GTA 6 章節與任務攻略：分章任務圖文攻略、各章必做清單、會錯過提醒、收集圖鑑與全文搜尋（個人使用）">
 <meta name="theme-color" content="#0a0b12">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
@@ -96,16 +96,22 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @keyframes orbA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-36px,28px,0) scale(1.12)}}
 @keyframes orbB{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(32px,-24px,0) scale(1.14)}}
 
-/* 開場電影級 GTA VI Logo 穿越揭示動畫 */
+/* 開場電影級 GTA VI Logo 穿越揭示動畫（約 2.35 秒） */
 .vi-splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;pointer-events:none;
-  background:radial-gradient(circle at 50% 42%,#3c1438 0%,#140c21 48%,#080910 100%);
-  animation:viSplashOut .92s cubic-bezier(.22,1,.36,1) forwards}
-.vi-splash-in{display:flex;flex-direction:column;align-items:center;gap:6px;will-change:transform,opacity;
-  animation:viLogoZoom .92s cubic-bezier(.22,1,.36,1) forwards}
-.vi-splash svg{width:min(54vw,220px);height:auto;filter:drop-shadow(0 0 36px rgba(241,67,162,.62))}
-.vi-splash span{font-family:var(--font-disp);font-size:1rem;letter-spacing:.34em;color:#ffd8ba;opacity:.92;text-transform:uppercase}
-@keyframes viSplashOut{0%,62%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes viLogoZoom{0%{transform:scale(.82);opacity:0}26%{transform:scale(1);opacity:1}64%{transform:scale(1.06);opacity:1}100%{transform:scale(2.5);opacity:0}}
+  background:radial-gradient(circle at 50% 42%,#481542 0%,#180d28 48%,#080910 100%);
+  animation:viSplashOut 2.35s cubic-bezier(.22,1,.36,1) forwards}
+.vi-splash::before{content:"";position:absolute;inset:-20%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 45%,rgba(255,147,71,.28),rgba(241,67,162,.16) 38%,transparent 68%);
+  animation:viGlowPulse 2.35s ease-out forwards}
+.vi-splash-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;will-change:transform,opacity;
+  animation:viLogoZoom 2.35s cubic-bezier(.22,1,.36,1) forwards}
+.vi-splash svg{width:min(56vw,230px);height:auto;filter:drop-shadow(0 0 42px rgba(241,67,162,.68)) drop-shadow(0 0 18px rgba(255,147,71,.36))}
+.vi-splash span{font-family:var(--font-disp);font-size:1.08rem;letter-spacing:.38em;color:#ffe2c8;text-transform:uppercase;
+  text-shadow:0 0 16px rgba(255,147,71,.48);animation:viTagline 2.35s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes viSplashOut{0%,74%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes viGlowPulse{0%{opacity:0;transform:scale(.82)}22%,68%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes viLogoZoom{0%{transform:scale(.74);opacity:0}18%{transform:scale(1);opacity:1}74%{transform:scale(1.07);opacity:1}100%{transform:scale(2.65);opacity:0}}
+@keyframes viTagline{0%,10%{opacity:0;transform:translate3d(0,8px,0);letter-spacing:.52em}26%,72%{opacity:.95;transform:translate3d(0,0,0);letter-spacing:.36em}100%{opacity:0;transform:translate3d(0,-4px,0);letter-spacing:.44em}}
 
 /* 頁面切換與捲動進場微動畫 */
 @keyframes viewIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
@@ -1118,7 +1124,7 @@ function playIntro(force) {
     h("div", { class: "vi-splash-in" }, viLogoSvg("sp" + Date.now()), h("span", { text: "WELCOME TO LEONIDA" })));
   ov.addEventListener("animationend", e => { if (e.target === ov) ov.remove(); });
   document.body.append(ov);
-  setTimeout(() => ov.remove(), 1150);
+  setTimeout(() => ov.remove(), 2600);
 }
 const BURST_COLORS = ["#f143a2", "#ff9347", "#ffcb60", "#38d9c8", "#2ee09a"];
 function burstAt(el, big) {
@@ -1262,7 +1268,7 @@ function openSpoilerSheet() {
     h("div", { style: "margin-top:8px" },
       sw("同章未到任務先折疊", state.spoilInner, v => {
         state.spoilInner = v; saveSpoil(); route(true);
-      }, "在目前章節路書裡，排在進度後 2 關以上的任務先收合，點一下再展開")));
+      }, "在目前章節攻略裡，排在進度後 2 關以上的關卡先收合，點一下再展開")));
   sheet("防雷保護", body);
 }
 function openMemoSheet(m, onSaved) {
@@ -1453,7 +1459,7 @@ function mkShot(blk, i) {
   const load = retry => {
     fig.replaceChildren(); fig.classList.remove("ok"); fig.classList.add("loading");
     const img = new Image();
-    img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.loading = "lazy"; img.alt = "路書截圖";
+    img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.loading = "lazy"; img.alt = "任務流程截圖";
     img.addEventListener("load", () => { fig.classList.remove("loading"); fig.classList.add("ok"); });
     img.addEventListener("error", () => {
       fig.classList.remove("loading"); fig.replaceChildren(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
@@ -1948,17 +1954,17 @@ function bookView(no, focusId, q) {
 
   /* 頂端 sticky 目前節點列 */
   const firstM = (focusId && byId[focusId] && byId[focusId].chap.no === ch.no) ? byId[focusId] : ch.missions[0];
-  bookBar = h("div", { class: "rb-bar", role: "region", "aria-label": "路書節點導覽" },
+  bookBar = h("div", { class: "rb-bar", role: "region", "aria-label": "任務關卡導覽" },
     h("button", { class: "rb-cur", type: "button", onclick: openTimelineDrawer, "aria-label": "展開章節時間軸" },
       ico("toc"), h("span", { class: "ncode", text: firstM ? firstM.code : ch.letter }),
       h("span", { class: "rb-name", text: firstM ? firstM.name : ch.title }),
       h("span", { class: "rb-hint", text: "▾" })),
-    h("button", { class: "rb-navbtn", type: "button", "data-dir": "prev", "aria-label": "上一個節點", onclick: () => stepNode(-1) }, ico("back")),
-    h("button", { class: "rb-navbtn", type: "button", "data-dir": "next", "aria-label": "下一個節點", onclick: () => stepNode(1) }, ico("next")));
+    h("button", { class: "rb-navbtn", type: "button", "data-dir": "prev", "aria-label": "上一關", onclick: () => stepNode(-1) }, ico("back")),
+    h("button", { class: "rb-navbtn", type: "button", "data-dir": "next", "aria-label": "下一關", onclick: () => stepNode(1) }, ico("next")));
   document.body.append(bookBar);
 
   /* 桌機寬螢幕左側常駐深色時間軸 */
-  bookRail = h("aside", { class: "rb-desktop-rail", "aria-label": "路書時間軸" }, ...buildTimelineContent(ch, false));
+  bookRail = h("aside", { class: "rb-desktop-rail", "aria-label": "章節任務時間軸" }, ...buildTimelineContent(ch, false));
   document.body.append(bookRail);
 
   /* 本章概況卡（雷歐尼達官方旅遊明信片風格） */
@@ -2030,7 +2036,7 @@ function bookView(no, focusId, q) {
         jumpToNode(focusId, { p, md, flash: true });
       } else if (resume) {
         jumpToNode(focusId, { k: state.pos.k, p: state.pos.b, md: state.pos.md });
-        toast("已回到上次位置", "節點開頭", () => jumpToNode(focusId, { smooth: true }));
+        toast("已回到上次位置", "本關開頭", () => jumpToNode(focusId, { smooth: true }));
       } else {
         jumpToNode(focusId, { flash: false });
       }
@@ -2117,7 +2123,7 @@ function tocView() {
     view.append(h("a", { class: "cont rv", href: "#/m/" + enc(next.id) },
       h("small", { text: "下一個" }),
       h("strong", {}, h("span", {}, h("span", { class: "ncode", style: "margin-right:8px", text: next.code }), next.name),
-        h("span", { class: "go", text: "開路書 ›" }))));
+        h("span", { class: "go", text: "看攻略 ›" }))));
   }
 
   /* 五章快速進入路書（旗標 A～E） */
@@ -2166,7 +2172,7 @@ function tocView() {
     const chLeft = chItems.filter(x => !state.ticks.has(x.id)).length;
     const chMiss = chItems.filter(x => x.cat === "miss" && !state.ticks.has(x.id)).length;
     d.append(h("div", { class: "chap-bar" },
-      h("a", { class: "pri", href: "#/book/" + ch.no, text: "進入本章路書 ›" }),
+      h("a", { class: "pri", href: "#/book/" + ch.no, text: "看本章任務攻略 ›" }),
       (ch.info || []).length || chItems.length ? h("a", { class: chMiss ? "warn" : "", href: "#/ch/" + ch.no,
         text: chLeft ? `本章速查・必做 ${chLeft}` : "本章速查" }) : null));
     ch.missions.forEach(m => d.append(missionRow(m, { cur: state.pos && state.pos.id === m.id })));
@@ -2222,7 +2228,7 @@ function chapterView(no, q) {
   view.append(chHero);
   const chCodesCnt = allCodes.filter(c => c.ch === ch.no).length;
   view.append(h("div", { class: "cta", style: "margin-top:12px" },
-    h("a", { class: "btn pri", href: "#/book/" + ch.no }, `進入本章路書（${ch.missions.length}）›`),
+    h("a", { class: "btn pri", href: "#/book/" + ch.no }, `看本章任務攻略（${ch.missions.length}）›`),
     chCodesCnt ? h("a", { class: "btn", href: "#/codes?ch=" + ch.no }, ico("key"), `本章密碼 (${chCodesCnt})`) : null));
 
   const chItems = chkByChap[ch.no] ? chkByChap[ch.no].items : [];
@@ -2511,7 +2517,7 @@ async function codexCatView(slug, q) {
       const links = [];
       if (isStory && it.id && it.id.startsWith("story.")) {
         const mid = "p-" + it.id.slice(6);
-        if (byId[mid]) links.push(h("a", { href: "#/m/" + enc(mid), text: `路書 ${byId[mid].code} ›` }));
+        if (byId[mid]) links.push(h("a", { href: "#/m/" + enc(mid), text: `任務 ${byId[mid].code} ›` }));
       }
       if (it.map) links.push(h("a", { href: it.map, target: "_blank", rel: "noopener noreferrer", text: "地圖 ↗" }));
       if (links.length) db.append(h("div", { class: "dlinks" }, links));
@@ -2777,7 +2783,7 @@ function codesView(q) {
           h("div", { style: "margin:4px 0" }, pin),
           h("div", { class: "dtags" }, tgs),
           it.note ? h("div", { class: "da" }, rich(it.note)) : null,
-          m ? h("div", { class: "dlinks" }, h("a", { href: "#/m/" + enc(m.id), text: `路書 ${m.code} ${m.name} ›` })) : null));
+          m ? h("div", { class: "dlinks" }, h("a", { href: "#/m/" + enc(m.id), text: `任務 ${m.code} ${m.name} ›` })) : null));
         card.append(row);
       });
       out.append(card);
@@ -3202,7 +3208,7 @@ function checklistsView(q, defaultTab) {
             h("span", { text: g.title }),
             h("span", { style: "display:flex;align-items:center;gap:10px" },
               cntEl,
-              chObj ? h("a", { href: "#/book/" + chObj.no, text: "路書 ›" }) : null));
+              chObj ? h("a", { href: "#/book/" + chObj.no, text: "本章攻略 ›" }) : null));
           const card = h("div", { class: "card", style: "margin-bottom:12px" }, head,
             items.map(it => renderChkRow(it, { onChange: () => {
               cntEl.textContent = `${chkDoneCount(base)}/${base.length}`;
@@ -3587,12 +3593,12 @@ function controls(full) {
         h("button", { type: "button", "aria-label": "放大字級", text: "A+", onclick: () => setFs(state.fs + 1) }))),
     h("div", { class: "opt" }, h("span", { text: "主題" }), seg),
     sw("視覺特效與動畫", state.fx, v => { state.fx = v; store.set("fx", v); applyPrefs(); }, "夕陽光暈、開場與完成火花特效"),
-    sw("顯示圖片", state.imgs, v => { state.imgs = v; store.set("imgs", v); }, "關閉可省流量，重開路書套用"),
+    sw("顯示圖片", state.imgs, v => { state.imgs = v; store.set("imgs", v); }, "關閉可省流量，重開攻略頁套用"),
   ];
-  if ("wakeLock" in navigator) rows.push(sw("螢幕常亮", state.awake, v => { state.awake = v; store.set("awake", v); wakeSync(); }, "閱讀路書時不自動鎖定螢幕"));
+  if ("wakeLock" in navigator) rows.push(sw("螢幕常亮", state.awake, v => { state.awake = v; store.set("awake", v); wakeSync(); }, "看任務攻略時不自動關閉螢幕"));
   if (full) {
     rows.push(sw("點擊標記步驟", state.stepsOn, v => { state.stepsOn = v; store.set("stepsOn", v); }, "點一下變淡，再點取消"),
-      sw("左右滑切節點", state.swipe, v => { state.swipe = v; store.set("swipe", v); }, "路書頁橫滑切換上下節點"));
+      sw("左右滑切換關卡", state.swipe, v => { state.swipe = v; store.set("swipe", v); }, "在攻略頁橫滑切換上下一關"));
   }
   return h("div", {}, rows);
 }
@@ -3643,7 +3649,7 @@ function settingsView() {
       h("div", { class: "opt" },
         h("span", {}, "防雷上限", h("small", { text: spoilSummary() })),
         h("button", { class: "btn", style: "flex:none;min-height:40px", type: "button", text: "調整", onclick: openSpoilerSheet })),
-      sw("同章未到任務先折疊", state.spoilInner, v => { state.spoilInner = v; saveSpoil(); }, "路書內排在進度後 2 關以上的任務先收合")));
+      sw("同章未到任務先折疊", state.spoilInner, v => { state.spoilInner = v; saveSpoil(); }, "同章進度後 2 關以上的任務先收合")));
 
   view.append(h("div", { class: "sect", text: "閱讀" }), h("div", { class: "card" }, controls(true)));
 
