@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website & Content CMS · Silas Chen</title>
+<title>Website &amp; Content CMS · Silas Chen</title>
 <meta name="description" content="The company's public site and the CMS its marketing team publishes from — bilingual, SEO, scheduled publishing and one-click newsletters.">
 <meta name="author" content="陳頌然 Silas Chen">
 <link rel="canonical" href="https://silas4336.github.io/en/work-website.html">
@@ -13,15 +13,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230A0E11%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22system-ui,sans-serif%22 font-size=%2215%22 font-weight=%22700%22 fill=%22%236FB3A6%22 text-anchor=%22middle%22%3ES%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#0A0E11">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Website & Content CMS · Silas Chen">
+<meta property="og:title" content="Website &amp; Content CMS · Silas Chen">
 <meta property="og:description" content="The company's public site and the CMS its marketing team publishes from — bilingual, SEO, scheduled publishing and one-click newsletters.">
 <meta property="og:url" content="https://silas4336.github.io/en/work-website.html">
 <meta property="og:image" content="https://silas4336.github.io/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="en">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Website & Content CMS · Silas Chen">
+<meta name="twitter:title" content="Website &amp; Content CMS · Silas Chen">
 <meta name="twitter:description" content="The company's public site and the CMS its marketing team publishes from — bilingual, SEO, scheduled publishing and one-click newsletters.">
 <meta name="twitter:image" content="https://silas4336.github.io/og-v2.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
 <header class="case-head">
   <div class="eyebrow">Project · Nov 2025 – Jul 2026</div>
   <h1 style="margin-top:14px">Website &amp; Content CMS</h1>
-  <p class="dek">The company's public site, and the content back-office the marketing team runs themselves. Mine from the first commit to handover.</p>
+  <p class="dek">The company's public site, and the content back-office the marketing team runs themselves. Mine from the first commit to handover. Live at <a href="https://maiagent.ai/" target="_blank" rel="noopener">maiagent.ai ↗</a>.</p>
 </header>
 <section id="cms">
   <div class="sec-title"><h2>Letting marketing publish on their own</h2><span class="note">Content back-office</span></div>
@@ -83,7 +83,7 @@
   });
 })();
 </script>
-<div id="lb" class="lb" hidden><button class="lb-x" type="button" aria-label="Close">&times;</button><img alt=""></div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Image preview" hidden><button class="lb-x" type="button" aria-label="Close">&times;</button><img alt=""></div>
 <script>
 (function(){
   var lb=document.getElementById("lb"); if(!lb) return;
@@ -100,7 +100,9 @@
       if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(el); } });
   });
   lb.addEventListener("click",close);
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!lb.hidden) close(); });
+  document.addEventListener("keydown",function(e){ if(lb.hidden) return;
+    if(e.key==="Escape") close();
+    else if(e.key==="Tab"){ e.preventDefault(); lb.querySelector(".lb-x").focus(); } });
 })();
 </script>
 </body>

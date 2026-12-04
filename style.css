@@ -149,6 +149,7 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 
 /* lightbox：點截圖看原圖 */
 .frame img{cursor:zoom-in}
+.frame img:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .lb{position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.92);
   display:flex; align-items:center; justify-content:center; padding:28px; cursor:zoom-out}
 .lb[hidden]{display:none}

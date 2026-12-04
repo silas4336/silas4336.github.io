@@ -217,6 +217,76 @@ class SiteTest(unittest.TestCase):
                     bad.append(os.path.relpath(p, ROOT))
         self.assertEqual(bad, [], "缺少 noindex 的頁面")
 
+    def test_no_preview_leftovers(self):
+        """移除 preview-* 設計預覽頁後，不該殘留目錄或任何公開頁面的斷鏈引用。"""
+        self.assertEqual(glob.glob(os.path.join(ROOT, "preview-*")), [])
+        for rel in ("sitemap.xml", "robots.txt"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                self.assertNotIn("preview-", f.read(), rel)
+        for p in main_pages():
+            with open(p, encoding="utf-8") as f:
+                self.assertNotIn("preview-", f.read(), os.path.relpath(p, ROOT))
+
+    def test_seo_meta_anchors_and_lightbox_a11y(self):
+        """主站 12 頁 SEO/OG/canonical/hreflang 完整一致、站內錨點有效、作品頁燈箱具備 dialog ARIA 與 Tab 鎖定。"""
+        class PageCheck(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.metas, self.links, self.anchors, self.ids = {}, [], [], set()
+                self.lb_attrs = None
+
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if a.get("id"):
+                    self.ids.add(a["id"])
+                if a.get("id") == "lb":
+                    self.lb_attrs = a
+                if tag == "meta":
+                    k = a.get("name") or a.get("property")
+                    if k:
+                        self.metas[k] = a.get("content", "")
+                elif tag == "link":
+                    self.links.append(a)
+                elif tag == "a" and a.get("href"):
+                    self.anchors.append(a["href"])
+
+        parsed = {}
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace("\\", "/")
+            pc = PageCheck()
+            with open(p, encoding="utf-8") as f:
+                raw = f.read()
+            pc.feed(raw)
+            parsed[rel] = (pc, raw)
+
+        for rel, (pc, raw) in parsed.items():
+            expected = "https://silas4336.github.io/" + ("" if rel == "index.html" else "en/" if rel == "en/index.html" else rel)
+            canon = [l.get("href") for l in pc.links if l.get("rel") == "canonical"]
+            self.assertEqual(canon, [expected], rel + " canonical 不符")
+            hreflangs = {l.get("hreflang"): l.get("href") for l in pc.links if l.get("rel") == "alternate"}
+            self.assertEqual(set(hreflangs.keys()), {"zh-Hant", "en", "x-default"}, rel + " hreflang 不完整")
+            for req in ("description", "og:title", "og:description", "og:image", "og:url", "twitter:card"):
+                self.assertTrue(pc.metas.get(req, "").strip(), f"{rel} 缺少 {req}")
+            self.assertEqual(pc.metas["og:url"], expected, rel + " og:url 不符")
+            self.assertEqual(pc.metas.get("og:locale"), "en_US" if rel.startswith("en/") else "zh_TW", rel + " og:locale")
+            og_img = pc.metas["og:image"]
+            if og_img.startswith("https://silas4336.github.io/"):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, og_img[len("https://silas4336.github.io/"):])), rel + " og:image 檔案不存在")
+            if "work-" in rel:
+                self.assertIsNotNone(pc.lb_attrs, rel + " 缺少 #lb")
+                self.assertEqual(pc.lb_attrs.get("role"), "dialog", rel + " #lb 缺少 role=dialog")
+                self.assertEqual(pc.lb_attrs.get("aria-modal"), "true", rel + " #lb 缺少 aria-modal=true")
+                self.assertIn('e.key==="Tab"', raw, rel + " 燈箱缺少 Tab 焦點鎖定")
+            for href in pc.anchors:
+                if "#" not in href or re.match(r"^(https?:|mailto:|tel:|//)", href):
+                    continue
+                path_part, frag = href.split("#", 1)
+                if not frag:
+                    continue
+                target = rel if not path_part else os.path.normpath(os.path.join(os.path.dirname(rel), path_part)).replace("\\", "/")
+                self.assertIn(target, parsed, f"{rel} 錨點目標不存在：{href}")
+                self.assertIn(frag, parsed[target][0].ids, f"{rel} 找不到錨點 #{frag} 於 {target}")
+
 
 def load_gta6_data():
     with open(os.path.join(ROOT, "gta6", "data.js"), encoding="utf-8") as f:

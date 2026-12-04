@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://silas4336.github.io/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="en">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MaiGPT · Silas Chen">
 <meta name="twitter:description" content="Front-end product work and specs on an enterprise AI platform: a consolidated knowledge-base flow, the AI Store rebrand, and two feature PRDs.">
@@ -85,7 +85,7 @@
   });
 })();
 </script>
-<div id="lb" class="lb" hidden><button class="lb-x" type="button" aria-label="Close">&times;</button><img alt=""></div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Image preview" hidden><button class="lb-x" type="button" aria-label="Close">&times;</button><img alt=""></div>
 <script>
 (function(){
   var lb=document.getElementById("lb"); if(!lb) return;
@@ -102,7 +102,9 @@
       if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(el); } });
   });
   lb.addEventListener("click",close);
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!lb.hidden) close(); });
+  document.addEventListener("keydown",function(e){ if(lb.hidden) return;
+    if(e.key==="Escape") close();
+    else if(e.key==="Tab"){ e.preventDefault(); lb.querySelector(".lb-x").focus(); } });
 })();
 </script>
 </body>
