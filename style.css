@@ -13,7 +13,7 @@
 html{color-scheme:dark}
 html[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth; scroll-padding-bottom:92px} /* 底部浮動導覽列的高度：Tab 到的連結不會被它蓋住 */
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{
   margin:0; background:var(--bg); color:var(--ink);
@@ -52,10 +52,13 @@ nav button:hover,nav button:focus-visible{color:var(--ink); background:var(--sur
 /* 觸控裝置：導覽列與按鈕至少 44px；內文連結用看不見的 ::after 擴大點擊範圍，不改版面 */
 @media (pointer:coarse){
   nav a,nav button{min-height:44px; display:inline-flex; align-items:center}
-  nav a{padding-left:11px; padding-right:11px}
+  nav a{padding-left:11px; padding-right:11px; min-width:44px; justify-content:center}
   nav button{min-width:44px; justify-content:center}
   .links a,footer a,.back,.note a{position:relative}
   .links a::after,footer a::after,.back::after,.note a::after{content:""; position:absolute; inset:-12px -6px}}
+/* 英文導覽列較長：窄手機（或桌機放大到很窄）時縮小內距與字級，320px 也放得下 */
+@media (max-width:399.98px){nav a{padding-left:7px; padding-right:7px}}
+@media (max-width:359.98px){nav{gap:0} nav a{font-size:.76rem; padding-left:6px; padding-right:6px}}
 
 /* hero */
 .hero{padding:clamp(86px,16vh,150px) 0 clamp(40px,7vw,64px)}
@@ -169,6 +172,7 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 .lb img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
   border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default}
 .lb-x{position:fixed; top:12px; right:16px; z-index:1; background:none; border:0;
-  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; cursor:pointer; opacity:.7}
+  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; min-width:44px; min-height:44px; cursor:pointer; opacity:.7}
 .lb-x:hover,.lb-x:focus-visible{opacity:1}
+.lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px; border-radius:6px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
 html.lb-open nav{visibility:hidden}

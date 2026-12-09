@@ -79,6 +79,44 @@ const MEASURE = `(() => {
   return { mq: matchMedia('(prefers-reduced-motion: reduce)').matches, tr, trAt, an, anAt, scroll: getComputedStyle(document.documentElement).scrollBehavior };
 })()`;
 
+// 觸控手機（320／360px）：底部導覽列有沒有超出畫面、每顆鈕多大；從頭 Tab 到尾，有沒有焦點整個被導覽列蓋住；跳過連結與燈箱的鍵盤操作。
+const NAV = `(() => { const r = document.querySelector('nav').getBoundingClientRect();
+  return { coarse: matchMedia('(pointer:coarse)').matches, vw: document.documentElement.clientWidth, left: r.left, right: r.right, overflow: document.documentElement.scrollWidth,
+    items: [...document.querySelectorAll('nav a,nav button')].map(e => { const b = e.getBoundingClientRect(); return { t: e.textContent.trim(), w: b.width, h: b.height, l: b.left, r: b.right }; }) }; })()`;
+const STOP = `(() => { const a = document.activeElement; if (!a || a === document.body) return null;
+  const r = a.getBoundingClientRect(), n = document.querySelector('nav').getBoundingClientRect();
+  return { at: a.tagName.toLowerCase() + ' ' + (a.textContent.trim() || a.alt || '').slice(0, 30), top: r.top, bottom: r.bottom,
+    covered: !a.closest('nav,.skip') && Math.min(r.bottom, n.top) - Math.max(r.top, 0) < Math.min(r.height, 24) }; })()`;
+const key = async (k, code, modifiers = 0) => {
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers, ...(k === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) });
+  await evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');
+};
+const LB = `(() => { const lb = document.getElementById('lb'), x = lb.querySelector('.lb-x'), r = x.getBoundingClientRect(), c = getComputedStyle(x);
+  return { open: !lb.hidden, onClose: document.activeElement === x, w: r.width, h: r.height, outline: c.outlineStyle, width: c.outlineWidth, color: c.outlineColor }; })()`;
+const probeTouch = async rel => {
+  const r = { nav: {} };
+  for (const [width, height] of [[360, 740], [320, 568]]) { // 320×568 要在後面：接著的 Tab 巡檢用這個尺寸，矮螢幕才抓得到焦點被導覽列蓋住
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await goto(`${origin}/${rel}?n=${++n}`);
+    r.nav[width] = await evaluate(NAV);
+  }
+  r.stops = [];
+  for (let i = 0; i < 80; i++) { await key('Tab', 9); const s = await evaluate(STOP); if (!s) break; r.stops.push(s); }
+  await goto(`${origin}/${rel}?n=${++n}`);
+  await key('Tab', 9); await key('Enter', 13);
+  r.skipTo = await evaluate('document.activeElement.id'); await key('Tab', 9);
+  r.nextInMain = await evaluate(`document.activeElement !== document.body && document.querySelector('main').contains(document.activeElement)`);
+  r.lightbox = null;
+  if (await evaluate(`!!document.querySelector('.frame img')`)) {
+    await evaluate(`document.documentElement.dataset.theme = 'light'; document.querySelector('.frame img').focus()`);
+    await key('Enter', 13); const opened = await evaluate(LB);
+    await key('Tab', 9); await key('Tab', 9, 8); const trapped = (await evaluate(LB)).onClose;
+    await key('Escape', 27);
+    r.lightbox = { ...opened, trapped, closed: await evaluate(`document.getElementById('lb').hidden`), restored: await evaluate(`document.activeElement === document.querySelector('.frame img')`) };
+  }
+  return r;
+};
+
 const out = {};
 let n = 0;
 try {
@@ -97,6 +135,9 @@ try {
       out[rel][motion] = r;
     }
   }
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // 不平滑捲動，Tab 後馬上量得到位置
+  for (const rel of PAGES) { errors.length = 0; out[rel].touch = await probeTouch(rel); out[rel].touch.errors = [...errors]; }
 } finally {
   ws.close(); proc.kill(); server.close(); server.closeAllConnections();
   await sleep(300); try { rmSync(dir, { recursive: true, force: true }); } catch { /* Windows 可能還鎖著暫存資料夾 */ }

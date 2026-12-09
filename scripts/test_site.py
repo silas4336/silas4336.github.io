@@ -334,7 +334,7 @@ class A11yTest(unittest.TestCase):
 class MotionHeadlessTest(unittest.TestCase):
     """2026-12-10：真的開無頭 Chrome／Edge（scripts/motion_probe.mjs，零依賴、不連網）量主站 12 頁：
     系統開「減少動態效果」時全頁（含 ::before／::after）沒有轉場與動畫、不平滑捲動；沒開時維持原本效果；
-    實按 Tab 第一個焦點是跳過連結且有焦點框。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+    實按 Tab 第一個焦點是跳過連結且有焦點框；觸控 320／360px 的導覽列、Tab 巡檢、跳過連結與燈箱。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
 
     @classmethod
     def setUpClass(cls):
@@ -379,6 +379,50 @@ class MotionHeadlessTest(unittest.TestCase):
                     self.assertTrue(f["fv"])
                     self.assertEqual(f["outline"], "solid")
                     self.assertGreaterEqual(float(f["width"].rstrip("px")), 2)
+
+    def test_bottom_nav_fits_narrow_phones_with_44px_buttons(self):
+        """英文導覽列較長，320px 曾經左右各超出 15px、「中」「EN」鈕只有 35～40px 寬"""
+        for rel in self.rels:
+            for width, nav in self.data[rel]["touch"]["nav"].items():
+                with self.subTest(page=rel, width=width):
+                    self.assertTrue(nav["coarse"], "沒吃到模擬的觸控裝置")
+                    self.assertEqual(nav["vw"], int(width))
+                    self.assertLessEqual(nav["overflow"], nav["vw"], "整頁出現橫向捲動")
+                    self.assertGreaterEqual(nav["left"], 0)
+                    self.assertLessEqual(nav["right"], nav["vw"])
+                    self.assertGreaterEqual(len(nav["items"]), 5)
+                    for it in nav["items"]:
+                        self.assertGreaterEqual(round(it["w"], 1), 44, it)
+                        self.assertGreaterEqual(round(it["h"], 1), 44, it)
+                        self.assertGreaterEqual(it["l"], nav["left"], it)
+                        self.assertLessEqual(it["r"], nav["right"], it)
+
+    def test_tab_stops_are_not_hidden_behind_bottom_nav(self):
+        for rel in self.rels:
+            t = self.data[rel]["touch"]
+            with self.subTest(page=rel):
+                self.assertGreaterEqual(len(t["stops"]), 8)
+                self.assertLess(len(t["stops"]), 80, "Tab 走不完整頁")
+                self.assertEqual([s for s in t["stops"] if s["covered"]], [])
+                self.assertEqual(t["errors"], [])
+
+    def test_skip_link_moves_focus_into_main(self):
+        for rel in self.rels:
+            with self.subTest(page=rel):
+                self.assertEqual(self.data[rel]["touch"]["skipTo"], "main")
+                self.assertTrue(self.data[rel]["touch"]["nextInMain"])
+
+    def test_lightbox_keyboard_and_close_button(self):
+        boxes = {rel: self.data[rel]["touch"]["lightbox"] for rel in self.rels}
+        self.assertEqual(sum(b is not None for b in boxes.values()), 10)
+        for rel, b in boxes.items():
+            if b is None:
+                continue
+            with self.subTest(page=rel):
+                for k in ("open", "onClose", "trapped", "closed", "restored"):
+                    self.assertTrue(b[k], k)
+                self.assertGreaterEqual(min(b["w"], b["h"]), 44)
+                self.assertEqual((b["outline"], b["width"], b["color"]), ("solid", "2px", "rgb(255, 255, 255)"))
 
 
 class Gta6DataTest(unittest.TestCase):
