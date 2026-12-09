@@ -31,8 +31,9 @@
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
 </head>
 <body>
+<a class="skip" href="#main">跳到主要內容</a>
 <nav aria-label="主選單"><a href="index.html#work">公司專案</a><a href="index.html#side">個人專案</a><a href="index.html#experience">經歷</a><a href="en/work-side.html" hreflang="en" lang="en">EN</a><button id="themeToggle" type="button" aria-label="切換深淺色">☾</button></nav>
-<div class="wrap">
+<main class="wrap" id="main" tabindex="-1">
 <a class="back" href="index.html#side">← 回首頁</a>
 <header class="case-head">
   <div class="eyebrow">個人專案</div>
@@ -79,7 +80,7 @@
     <p>三個站點各自採用不同的擷取方式，其中一站具反爬蟲偵測，擷取方式另行處理。</p>
   </div>
 </section>
-</div>
+</main>
 <footer><div class="wrap">
 <div><a href="mailto:silas4336@gmail.com">silas4336@gmail.com</a> · <a href="https://www.linkedin.com/in/silas4336/">LinkedIn</a></div>
 <p class="disclaim">個人專案原始碼置於個人 GitHub，部分為私有 repo。</p>

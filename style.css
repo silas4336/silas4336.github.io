@@ -30,6 +30,11 @@ a{color:inherit}
 .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.68rem;
   letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
 
+/* 跳到主要內容：平常藏起來，按 Tab 第一下才出現 */
+.skip{position:absolute; left:16px; top:-60px; z-index:100; padding:10px 16px; border-radius:8px;
+  background:var(--accent); color:var(--bg); text-decoration:none; font-size:.9rem}
+.skip:focus{top:16px}
+main:focus{outline:none}
 /* floating pill nav */
 nav{position:fixed; left:50%; transform:translateX(-50%); bottom:22px; z-index:50;
   display:flex; gap:2px; padding:5px; border-radius:999px;
@@ -43,6 +48,14 @@ nav a[aria-current="page"]{color:var(--bg); background:var(--accent)}
 nav button{font:inherit; font-size:.82rem; color:var(--muted); background:none; border:0;
   padding:7px 12px; border-radius:999px; cursor:pointer; line-height:1}
 nav button:hover,nav button:focus-visible{color:var(--ink); background:var(--surface-2)}
+
+/* 觸控裝置：導覽列與按鈕至少 44px；內文連結用看不見的 ::after 擴大點擊範圍，不改版面 */
+@media (pointer:coarse){
+  nav a,nav button{min-height:44px; display:inline-flex; align-items:center}
+  nav a{padding-left:11px; padding-right:11px}
+  nav button{min-width:44px; justify-content:center}
+  .links a,footer a,.back,.note a{position:relative}
+  .links a::after,footer a::after,.back::after,.note a::after{content:""; position:absolute; inset:-12px -6px}}
 
 /* hero */
 .hero{padding:clamp(86px,16vh,150px) 0 clamp(40px,7vw,64px)}

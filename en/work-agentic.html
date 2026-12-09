@@ -31,8 +31,9 @@
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#side">Side projects</a><a href="index.html#experience">Experience</a><a href="../work-agentic.html" hreflang="zh-Hant" lang="zh-Hant">中</a><button id="themeToggle" type="button" aria-label="Toggle theme">☾</button></nav>
-<div class="wrap">
+<main class="wrap" id="main" tabindex="-1">
 <a class="back" href="index.html#work">← Back</a>
 <header class="case-head">
   <div class="eyebrow">How it shipped</div>
@@ -77,7 +78,7 @@
   </div>
 </section>
 
-</div>
+</main>
 <footer><div class="wrap">
 <div><a href="mailto:silas4336@gmail.com">silas4336@gmail.com</a> · <a href="https://www.linkedin.com/in/silas4336/">LinkedIn</a></div>
 <p class="disclaim">The screenshots are review pages generated from this portfolio's own commits. The workflow is my own; it contains no former-employer source code, client names or internal documents.</p>

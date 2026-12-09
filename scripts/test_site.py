@@ -300,6 +300,37 @@ def load_gta6_codex():
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
+class A11yTest(unittest.TestCase):
+    """2026-12-09：主站 12 頁要有 <main id="main"> 地標與「跳到主要內容」連結；手機觸控目標至少 44px"""
+
+    def test_main_landmark_and_skip_link(self):
+        for path in main_pages():
+            rel = os.path.relpath(path, ROOT)
+            with open(path, encoding="utf-8") as f:
+                src = f.read()
+            with self.subTest(page=rel):
+                self.assertEqual(src.count('<main class="wrap" id="main" tabindex="-1">'), 1, "缺少 <main> 地標")
+                self.assertEqual(src.count("</main>"), 1)
+                self.assertLess(src.index('<main class="wrap" id="main" tabindex="-1">'), src.index("</main>"))
+                self.assertLess(src.index("</main>"), src.index("<footer>"), "</main> 要在 footer 前面")
+                body = src[src.index("<body>") + len("<body>"):].lstrip()
+                self.assertTrue(body.startswith('<a class="skip" href="#main">'), "跳過連結要是 body 第一個元素")
+                label = "Skip to content" if rel.startswith("en") else "跳到主要內容"
+                self.assertIn(f'<a class="skip" href="#main">{label}</a>', src)
+
+    def test_css_skip_link_and_touch_targets(self):
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.skip\{[^}]*position:absolute")
+        self.assertRegex(css, r"\.skip:focus\{[^}]*(top|left):")
+        coarse = re.search(r"@media \(pointer:coarse\)\{(.*?)\}\}", css, re.S)
+        self.assertIsNotNone(coarse, "缺少觸控裝置的點擊範圍規則")
+        rules = coarse.group(1)
+        self.assertRegex(rules, r"nav a,nav button\{[^}]*min-height:44px")
+        self.assertRegex(rules, r"nav button\{[^}]*min-width:44px")
+        self.assertIn("::after", rules)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
