@@ -331,6 +331,56 @@ class A11yTest(unittest.TestCase):
         self.assertIn("::after", rules)
 
 
+class MotionHeadlessTest(unittest.TestCase):
+    """2026-12-10：真的開無頭 Chrome／Edge（scripts/motion_probe.mjs，零依賴、不連網）量主站 12 頁：
+    系統開「減少動態效果」時全頁（含 ::before／::after）沒有轉場與動畫、不平滑捲動；沒開時維持原本效果；
+    實按 Tab 第一個焦點是跳過連結且有焦點框。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        rels = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in main_pages()]
+        r = subprocess.run(["node", os.path.join(HERE, "motion_probe.mjs"), *rels], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=300)
+        if r.returncode != 0:
+            raise AssertionError(f"motion_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.rels, cls.data = rels, json.loads(r.stdout)
+
+    def test_all_pages_measured(self):
+        self.assertEqual(sorted(self.data), sorted(self.rels))
+        self.assertEqual(len(self.rels), 12)
+
+    def test_reduced_motion_disables_transitions_animations_and_smooth_scroll(self):
+        for rel in self.rels:
+            r = self.data[rel]["reduce"]
+            with self.subTest(page=rel):
+                self.assertTrue(r["mq"], "沒吃到模擬的減少動態效果")
+                self.assertLessEqual(r["tr"], 0.001, f"{r['trAt']} 仍有 {r['tr']}s 轉場")
+                self.assertLessEqual(r["an"], 0.001, f"{r['anAt']} 仍有 {r['an']}s 動畫")
+                self.assertEqual(r["scroll"], "auto")
+                self.assertEqual(r["errors"], [])
+
+    def test_without_preference_motion_is_kept(self):
+        """確認上一項不是量不到：沒開減少動態效果時每頁都量得到轉場，且維持平滑捲動"""
+        for rel in self.rels:
+            r = self.data[rel]["no-preference"]
+            with self.subTest(page=rel):
+                self.assertFalse(r["mq"])
+                self.assertGreaterEqual(r["tr"], 0.1)
+                self.assertEqual(r["scroll"], "smooth")
+                self.assertEqual(r["errors"], [])
+
+    def test_first_tab_focuses_skip_link_with_visible_outline(self):
+        for rel in self.rels:
+            for motion in ("reduce", "no-preference"):
+                f = self.data[rel][motion]["focus"]
+                with self.subTest(page=rel, motion=motion):
+                    self.assertIsNotNone(f, "按 Tab 沒有元素拿到焦點")
+                    self.assertEqual(f["cls"], "skip")
+                    self.assertTrue(f["fv"])
+                    self.assertEqual(f["outline"], "solid")
+                    self.assertGreaterEqual(float(f["width"].rstrip("px")), 2)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
