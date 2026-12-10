@@ -300,6 +300,35 @@ def load_gta6_codex():
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
+class LinkAndStructuredDataTest(unittest.TestCase):
+    """2026-12-10 第三輪：主站另開分頁的連結都要 noopener noreferrer；中英首頁有可解析的 Person 結構化資料。"""
+
+    def test_blank_target_links_have_noopener_noreferrer(self):
+        bad = []
+        for p in main_pages():
+            with open(p, encoding="utf-8") as f:
+                for tag in re.findall(r"<a\b[^>]*>", f.read()):
+                    if re.search(r'target="_blank"', tag):
+                        rel = (re.search(r'rel="([^"]*)"', tag) or [None, ""])[1].split()
+                        if not {"noopener", "noreferrer"} <= set(rel):
+                            bad.append(os.path.relpath(p, ROOT) + " " + tag[:80])
+        self.assertEqual(bad, [])
+
+    def test_home_pages_have_person_json_ld_matching_canonical(self):
+        for rel in ("index.html", "en/index.html"):
+            with self.subTest(page=rel):
+                with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                    raw = f.read()
+                blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+                self.assertEqual(len(blocks), 1)
+                data = json.loads(blocks[0])
+                self.assertEqual(data["@type"], "Person")
+                canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)[1]
+                self.assertEqual(data["url"], canonical)
+                self.assertIn("https://github.com/silas4336", data["sameAs"])
+                self.assertIn("Silas Chen", (data["name"], data["alternateName"]))
+
+
 class A11yTest(unittest.TestCase):
     """2026-12-09：主站 12 頁要有 <main id="main"> 地標與「跳到主要內容」連結；手機觸控目標至少 44px"""
 
