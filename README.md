@@ -21,7 +21,7 @@
 
 ## 檢查
 
-Windows 上 Python 用 `py -3`。
+Windows 上 Python 用 `py -3`。`motion_probe.mjs` 只用 Node 內建模組，Node 18 以上即可（已在 Node 22 實測），不用 `npm install`。
 
 ```bash
 py -3 scripts/check_i18n.py                              # 中英版數字、圖片、作品頁連結一致，英文頁不連回中文頁
