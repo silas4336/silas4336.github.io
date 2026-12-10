@@ -923,6 +923,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("gta6." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); } catch (e) {} },
 };
+/* 搜尋／篩選欄位的字數上限：避免貼上長文把整段塞進網址與歷史紀錄（#/search?q=…） */
+const SEARCH_MAX = 100;
 /* 所有來自資料的文字都用 textContent / createTextNode 放進頁面，不經過 innerHTML */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -2663,7 +2665,7 @@ async function codexCatView(slug, q) {
     }
   };
 
-  const searchInput = h("input", { type: "search", placeholder: `篩選${meta.name}…`, autocomplete: "off", "aria-label": "篩選" + meta.name });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: `篩選${meta.name}…`, autocomplete: "off", "aria-label": "篩選" + meta.name });
   view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), searchInput));
   if (meta.common) view.append(h("div", { class: "com-note", text: meta.common }));
 
@@ -2812,7 +2814,7 @@ async function eggsView(q) {
     const found = allItems.filter(x => x.id && state.col.has(x.id)).length;
     statLine.textContent = `已發現 ${found} / ${allItems.length}` + (shown < allItems.length ? `・顯示 ${shown}` : "");
   };
-  const searchInput = h("input", { type: "search", placeholder: "篩選彩蛋…", autocomplete: "off" });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "篩選彩蛋…", autocomplete: "off", "aria-label": "篩選彩蛋" });
   view.append(
     h("a", { class: "promo-bar", href: "#/secrets" },
       ico("spark"),
@@ -2956,7 +2958,7 @@ function codesView(q) {
   let curCh = ["1", "2", "3", "all"].includes(qCh) ? qCh : (isSpoilOn() ? String(Math.min(3, maxAllowedChap())) : "all");
   let curCat = "all", onlyLeft = false, kw = "";
 
-  const searchInput = h("input", { type: "search", placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
   view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), searchInput));
 
   const chChips = h("div", { class: "chips", role: "tablist", "aria-label": "章節篩選" });
@@ -3828,7 +3830,7 @@ function hitLink(e, terms) {
 function searchView(q) {
   setTop("搜尋", false); tabs("search");
   let scope = "all";
-  const input = h("input", { type: "search", placeholder: "搜尋任務、清單、密碼、圖鑑、攻略…", value: q.get("q") || "",
+  const input = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "搜尋任務、清單、密碼、圖鑑、攻略…", value: (q.get("q") || "").slice(0, SEARCH_MAX),
     enterkeyhint: "search", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "搜尋攻略" });
   const chips = h("div", { class: "chips", style: "margin-top:10px;padding-bottom:4px" },
     [["all", "全部"], ["m", "任務"], ["chk", "清單"], ["c", "圖鑑"], ["n", "攻略"], ["o", "其他"]].map(([k, l]) =>

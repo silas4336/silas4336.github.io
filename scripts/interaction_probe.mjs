@@ -1,0 +1,105 @@
+// 互動邊界實測：node scripts/interaction_probe.mjs 頁面… → 印出 JSON（scripts/test_site.py 的 InteractionHeadlessTest 會呼叫）。
+// 零依賴，瀏覽器與本機伺服器見 scripts/cdp.mjs。
+// 1. 主站各頁 1280×720：從頭實按 Tab 到底，每個停點的焦點框、順序是否等於 DOM 順序、有沒有 tabindex>0、跳過連結的目標存在
+// 2. 同一頁載入後（含 JS 補上的屬性、燈箱）html lang、title、所有 aria-label／alt／placeholder／title 屬性，給測試比對語系
+// 3. 瀏覽器裡 JSON.parse 每個 application/ld+json
+// 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
+import { openBrowser } from './cdp.mjs';
+
+const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
+const WITH_GTA6 = process.argv.includes('gta6');
+const { origin, send, evaluate, goto, key, errors, close } = await openBrowser();
+const frames = 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))';
+
+// 可聚焦且看得見的元素（DOM 順序）；存進 window.__tabbable，之後每個 Tab 停點回報自己在清單的第幾個
+const TABBABLE = `(() => {
+  const sel = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]';
+  const list = [...document.querySelectorAll(sel)].filter(e => e.tabIndex >= 0 && !e.closest('[hidden],[inert]') &&
+    (e.getClientRects().length > 0 || e.classList.contains('skip')) && getComputedStyle(e).visibility !== 'hidden');
+  window.__tabbable = list;
+  const skip = document.querySelector('a.skip');
+  return { count: list.length,
+    positive: [...document.querySelectorAll('[tabindex]')].filter(e => e.tabIndex > 0).map(e => e.outerHTML.slice(0, 80)),
+    skipTarget: skip ? !!document.getElementById(skip.getAttribute('href').slice(1)) : null,
+    names: list.map(e => e.tagName.toLowerCase() + ' ' + (e.getAttribute('aria-label') || e.textContent.trim() || e.alt || '').slice(0, 24)) };
+})()`;
+const STOP = `(() => { const a = document.activeElement; if (!a || a === document.body || a === document.documentElement) return null;
+  const cs = getComputedStyle(a);
+  return { i: window.__tabbable.indexOf(a), at: a.tagName.toLowerCase() + ' ' + (a.getAttribute('aria-label') || a.textContent.trim() || a.alt || '').slice(0, 24),
+    fv: a.matches(':focus-visible'), outline: cs.outlineStyle, width: parseFloat(cs.outlineWidth) || 0 }; })()`;
+const TEXTS = `(() => {
+  const own = e => (e.closest('[lang]') || document.documentElement).getAttribute('lang');
+  const attrs = [];
+  for (const name of ['aria-label', 'alt', 'placeholder', 'title', 'aria-description'])
+    for (const e of document.querySelectorAll('body [' + name + ']')) attrs.push({ attr: name, value: e.getAttribute(name), lang: own(e), tag: e.tagName.toLowerCase() });
+  const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => {
+    try { const d = JSON.parse(s.textContent); return { ok: true, context: d['@context'] || null, type: d['@type'] || null }; }
+    catch (e) { return { ok: false, error: String(e.message) }; } });
+  return { lang: document.documentElement.lang, title: document.title, attrs, ld };
+})()`;
+
+const probePage = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await goto(`${origin}/${rel}?n=${++n}`);
+  const r = { tab: await evaluate(TABBABLE), stops: [] };
+  for (let i = 0; i < 150; i++) { await key('Tab', 9); const s = await evaluate(STOP); if (!s || (s.i === 0 && r.stops.length)) break; r.stops.push(s); } // 無頭模式有時不經過 body 就繞回第一個，繞回即一輪結束
+  // 反向：從最後一個停點按 Shift+Tab 要回到前一個
+  r.back = null;
+  if (r.tab.count > 1) {
+    await evaluate(`window.__tabbable[window.__tabbable.length - 1].focus()`);
+    await key('Tab', 9, 8); r.back = (await evaluate(STOP))?.i ?? null;
+  }
+  // 開過燈箱再收集文字，確保 JS 補上的 alt／aria-label 也算進去
+  if (await evaluate(`!!document.querySelector('.frame img')`)) {
+    await evaluate(`document.querySelector('.frame img').focus()`); await key('Enter', 13);
+    r.lightboxOpen = await evaluate(`!document.getElementById('lb').hidden`);
+    r.texts = await evaluate(TEXTS);
+    await key('Escape', 27);
+  } else r.texts = await evaluate(TEXTS);
+  return r;
+};
+
+// gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
+const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
+const FIELD = `(async () => {
+  const input = document.querySelector('#view input[type=search]');
+  if (!input) return null;
+  input.focus();
+  return { label: input.getAttribute('aria-label'), max: input.maxLength };
+})()`;
+const AFTER = `(() => {
+  const input = document.querySelector('#view input[type=search]');
+  return { xss: window.__xss ?? null, injectedImg: document.querySelectorAll('img[src="x"]').length,
+    injectedB: [...document.querySelectorAll('#view b')].filter(b => b.textContent === '粗').length,
+    valueLen: input ? input.value.length : -1, still: !!input && document.contains(input),
+    vw: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth, hash: location.hash.length };
+})()`;
+const probeGta6 = async () => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await goto(`${origin}/gta6/?n=${++n}#/codex`);
+  await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (document.querySelector('a[href^="#/codex/"]') || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
+  const codex = await evaluate(`(document.querySelector('a[href^="#/codex/"]') || {}).getAttribute?.('href') || null`);
+  const out = {};
+  for (const route of ['#/search', '#/eggs', '#/codes', codex].filter(Boolean)) {
+    errors.length = 0;
+    await evaluate(`location.hash = ${JSON.stringify(route)}`); await evaluate(frames); await evaluate(`new Promise(r => setTimeout(r, 300))`);
+    const field = await evaluate(FIELD);
+    if (!field) { out[route] = null; continue; }
+    const t0 = Date.now();
+    await send('Input.insertText', { text: PAYLOAD });
+    await evaluate(`new Promise(r => setTimeout(r, 600))`); await evaluate(frames);
+    out[route] = { ...field, ...(await evaluate(AFTER)), ms: Date.now() - t0, errors: [...errors] };
+  }
+  return out;
+};
+
+const out = { pages: {} };
+let n = 0;
+try {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].errors = [...errors]; }
+  if (WITH_GTA6) out.gta6 = await probeGta6();
+} finally {
+  await close();
+}
+console.log(JSON.stringify(out));

@@ -48,6 +48,7 @@ nav a[aria-current="page"]{color:var(--bg); background:var(--accent)}
 nav button{font:inherit; font-size:.82rem; color:var(--muted); background:none; border:0;
   padding:7px 12px; border-radius:999px; cursor:pointer; line-height:1}
 nav button:hover,nav button:focus-visible{color:var(--ink); background:var(--surface-2)}
+nav button:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px} /* 主題鈕原本只有瀏覽器預設 1px 焦點框，跟連結一致 */
 
 /* 觸控裝置：導覽列與按鈕至少 44px；內文連結用看不見的 ::after 擴大點擊範圍，不改版面 */
 @media (pointer:coarse){

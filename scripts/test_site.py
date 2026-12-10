@@ -454,6 +454,65 @@ class MotionHeadlessTest(unittest.TestCase):
                 self.assertEqual((b["outline"], b["width"], b["color"]), ("solid", "2px", "rgb(255, 255, 255)"))
 
 
+class InteractionHeadlessTest(unittest.TestCase):
+    """2026-12-11：開無頭 Chrome／Edge（scripts/interaction_probe.mjs）實按 Tab 走完主站 12 頁、比對語系文字、
+    解析 JSON-LD，並在 gta6 搜尋與篩選欄位貼入近 5000 字含 HTML 的字串。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        rels = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in main_pages()]
+        r = subprocess.run(["node", os.path.join(HERE, "interaction_probe.mjs"), *rels, "gta6"], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=300)
+        if r.returncode != 0:
+            raise AssertionError(f"interaction_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.rels, cls.data = rels, json.loads(r.stdout)
+
+    def test_tab_visits_every_control_in_dom_order_with_visible_outline(self):
+        self.assertEqual(sorted(self.data["pages"]), sorted(self.rels))
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertGreater(r["tab"]["count"], 5)
+                self.assertEqual([s["i"] for s in r["stops"]], list(range(r["tab"]["count"])))
+                self.assertEqual(r["tab"]["positive"], [], "不要用正的 tabindex")
+                self.assertTrue(r["tab"]["skipTarget"])
+                self.assertEqual(r["back"], r["tab"]["count"] - 2, "Shift+Tab 要回到前一個")
+                for s in r["stops"]:
+                    self.assertTrue(s["fv"] and s["outline"] == "solid" and s["width"] >= 2, f"{s['at']} 焦點框不明顯：{s}")
+                self.assertEqual(r["errors"], [])
+
+    def test_texts_match_page_language_and_json_ld_parses(self):
+        for rel, r in self.data["pages"].items():
+            t = r["texts"]
+            with self.subTest(page=rel):
+                en = rel.startswith("en/")
+                self.assertEqual(t["lang"], "en" if en else "zh-Hant")
+                self.assertTrue(t["title"].strip())
+                self.assertIsNot(r.get("lightboxOpen"), False, "燈箱按 Enter 沒打開")
+                for a in t["attrs"]:
+                    if a["attr"] != "alt":
+                        self.assertTrue(a["value"].strip(), f"空的 {a['attr']}（{a['tag']}）")
+                    if en and a["lang"] == "en":
+                        self.assertNotRegex(a["value"], r"[一-鿿]", f"英文頁的 {a['attr']} 還有中文")
+                for ld in t["ld"]:
+                    self.assertTrue(ld["ok"], ld.get("error"))
+                    self.assertEqual(ld["context"], "https://schema.org")
+                    self.assertTrue(ld["type"])
+
+    def test_gta6_search_fields_cap_and_escape_pasted_text(self):
+        g = self.data["gta6"]
+        self.assertEqual(len(g), 4)
+        for route, r in g.items():
+            with self.subTest(route=route):
+                self.assertIsNotNone(r, "找不到搜尋欄位")
+                self.assertTrue(r["label"])
+                self.assertEqual((r["max"], r["valueLen"]), (100, 100))
+                self.assertIsNone(r["xss"])
+                self.assertEqual((r["injectedImg"], r["injectedB"]), (0, 0))
+                self.assertTrue(r["still"])
+                self.assertLessEqual(r["scrollW"], r["vw"], "版面被撐破")
+                self.assertEqual(r["errors"], [])
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
