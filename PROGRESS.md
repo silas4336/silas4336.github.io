@@ -40,6 +40,7 @@
 - 真機（iOS Safari、Android Chrome）沒測。View Transition 在不支援的瀏覽器會直接換頁，沒有轉場。
 - 分享預覽圖沒在 LINE、Facebook、LinkedIn 實際貼過（不對外發文）。
 
+- **首頁改以現在的工作開場**（你同意的）：開場、首頁說明、分享圖與結構化資料都改成「蝦皮 Shopee Taiwan 產品團隊 Associate PM，負責 App 與 PC 端的行銷頁面與功能」，MaiAgent 實習接在後面；右側卡片改名「在 MaiAgent 負責的三條產品線」。只用你已經說過的公開事實，沒有寫任何蝦皮內部專案、名稱或數字。
+
 ## 要你決定的事
-1. 經歷裡蝦皮那一條的寫法可以嗎？
-2. 首頁開場和頁面說明還是以 MaiAgent 實習為主（例如「2025–2026 於 MaiAgent 擔任 AI 產品經理實習生」），要不要改成以現在的工作開場？要的話給我一句你想怎麼介紹自己。
+1. 你說細節可以看工作記錄的 repo，但我在你 GitHub 上找不到像工作記錄的 repo（看過 `ai-workstation`、`company-mac-setup`，都不是）。是哪一個 repo？給我名稱我再補；公開網站只會放可以公開的內容。
