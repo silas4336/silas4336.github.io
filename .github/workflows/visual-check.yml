@@ -1,0 +1,117 @@
+# 只在 duet/ 開頭的分支跑：截圖（改版後與 main 對照）、互動檢查、視覺回歸、Lighthouse、既有的 Python 測試。
+# 不部署、不寫回 repo，只把結果放在這次執行的摘要與附件（保留 14 天）。
+name: 截圖與 Lighthouse（duet 分支）
+on:
+  push:
+    branches: ["duet/**"]
+  workflow_dispatch:
+    inputs:
+      accept_visual:
+        description: 接受這次的畫面變化（視覺回歸只報告、不判失敗）
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TOOLS: ${{ github.workspace }}/.tools
+      NODE_PATH: ${{ github.workspace }}/.tools/node_modules
+      CHROME: /usr/bin/google-chrome
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - name: 取出 main 當「改版前」
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: before
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 既有測試
+        working-directory: site
+        run: |
+          python3 scripts/check_i18n.py
+          python3 -m unittest discover -s scripts -p "test_*.py"
+      - name: 中文字型與檢查工具（只裝在 CI，不進 repo）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npm install --no-save --no-package-lock --prefix "$TOOLS" playwright-core@1 lighthouse@12 pixelmatch@5 jpeg-js@0.4
+      - name: 開本機伺服器
+        run: |
+          for d in site before; do
+            rm -rf "lh-$d"; cp -r "$d" "lh-$d"
+            find "lh-$d" -name "*.html" -exec sed -i "s#https://silas4336.github.io/#http://localhost:PORT/#g" {} +
+          done
+          find lh-site -name "*.html" -exec sed -i "s#localhost:PORT#localhost:8082#g" {} +
+          find lh-before -name "*.html" -exec sed -i "s#localhost:PORT#localhost:8083#g" {} +
+          node site/.github/visual/serve.cjs site 8080 &
+          node site/.github/visual/serve.cjs before 8081 &
+          node site/.github/visual/serve.cjs lh-site 8082 &
+          node site/.github/visual/serve.cjs lh-before 8083 &
+          sleep 2
+          curl -sf -o /dev/null http://127.0.0.1:8080/ && curl -sf -o /dev/null http://127.0.0.1:8081/
+      - name: 截圖與互動檢查
+        id: shots
+        continue-on-error: true
+        run: node site/.github/visual/shots.cjs
+      - name: 拿同一分支上一次的截圖當基準
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh run list -R "$GITHUB_REPOSITORY" -w visual-check.yml -b "$GITHUB_REF_NAME" -L 10 --json databaseId,status -q '.[] | select(.status=="completed") | .databaseId'); do
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -n screenshots-after -D baseline && break || true
+          done
+          ls baseline 2>/dev/null | head || echo "沒有基準"
+      - name: 視覺回歸
+        id: visual
+        continue-on-error: true
+        env:
+          ACCEPT: ${{ github.event.inputs.accept_visual == 'true' || contains(github.event.head_commit.message, '[visual-ok]') }}
+        run: node site/.github/visual/diff.cjs baseline "$OUT/after" "$OUT/diff"
+      - name: Lighthouse
+        id: lh
+        continue-on-error: true
+        run: node site/.github/visual/lighthouse.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-after
+          path: out/after
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-before
+          path: out/before
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: |
+            out/lighthouse
+            out/shots-report.json
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-diff
+          path: out/diff
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: 結果
+        if: always()
+        run: |
+          echo "截圖與互動：${{ steps.shots.outcome }}；視覺回歸：${{ steps.visual.outcome }}；Lighthouse：${{ steps.lh.outcome }}"
+          test "${{ steps.shots.outcome }}" = success -a "${{ steps.visual.outcome }}" = success -a "${{ steps.lh.outcome }}" = success
