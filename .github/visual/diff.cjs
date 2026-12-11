@@ -29,6 +29,7 @@ if (!base || !fs.existsSync(base)) {
   lines.push("", `比對 ${compared} 張，${changed} 張有變化。` + (changed && accept ? "這次已標記為接受畫面變化，不判失敗。" : ""));
 }
 const md = lines.join("\n") + "\n\n";
+console.log(`::notice title=視覺回歸::${base && fs.existsSync(base) ? `比對 ${compared} 張，${changed} 張有變化${changed && accept ? "（已接受）" : ""}` : "沒有基準，這次截圖成為基準"}`);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 console.log(md);
 process.exit(changed && !accept ? 1 : 0);

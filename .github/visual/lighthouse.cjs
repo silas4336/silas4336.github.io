@@ -34,6 +34,8 @@ for (const r of runs) {
   rows.push(`| ${r.site === "after" ? "改版後" : "main"} | ${r.p} | ${r.ff === "mobile" ? "手機" : "桌機"} | ${scores.join(" | ")} |`);
   console.log(name, scores);
 }
+const mins = CATS.map((c, k) => Math.min(...rows.filter(r => r.startsWith("| 改版後")).map(r => +r.split("|")[4 + k])));
+console.log(`::notice title=Lighthouse::改版後 ${runs.filter(r => r.site === "after").length} 次，最低分 ${CATS.map((c, k) => NAMES[c] + " " + mins[k]).join("、")}`);
 const md = ["## Lighthouse", "", "| 版本 | 頁面 | 裝置 | " + CATS.map(c => NAMES[c]).join(" | ") + " |", "|---|---|---|---|---|---|---|", ...rows, "",
   low.length ? "### 低於 95\n" + low.map(x => "- " + x).join("\n") : "改版後每頁四項都在 95 以上。", ""].join("\n");
 fs.writeFileSync(path.join(OUT, "summary.md"), md);

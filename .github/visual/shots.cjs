@@ -105,5 +105,6 @@ async function settle(page) {
     report.problems.length ? `### 問題（${report.problems.length}）\n` + [...new Set(report.problems)].slice(0, 80).map(x => "- " + x).join("\n") : "沒有主控台錯誤、載入失敗或橫向捲動。", ""].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   console.log(md);
+  console.log(`::notice title=截圖與互動::互動檢查 ${report.checks.filter(c => c.ok).length}/${report.checks.length} 通過，問題 ${new Set(report.problems).size} 個`);
   process.exit(report.problems.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
