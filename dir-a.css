@@ -1,0 +1,140 @@
+/* 方向 A「編輯誌」：像一本產品雜誌，襯線大標、紙張底色、編號目錄與長文閱讀 */
+:root{
+  --bg:#F3EEE4; --paper:#FAF6EE; --ink:#1E1A15; --muted:#5C5448; --rule:#CDC3B1; --rule-soft:#E2DACB;
+  --accent:#9A3A25; --accent-ink:#FFF8F0; --max:1180px; --measure:60ch;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,"Songti TC","Noto Serif TC","Source Han Serif TC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#14110D; --paper:#1B1712; --ink:#EDE5D7; --muted:#B0A592; --rule:#3B342A; --rule-soft:#2A251E;
+  --accent:#E79C80; --accent-ink:#14110D; color-scheme:dark;
+}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:80px}
+body{margin:0; background:var(--bg); color:var(--ink); font:17px/1.75 var(--sans); -webkit-font-smoothing:antialiased}
+img{max-width:100%; height:auto; display:block}
+a{color:inherit}
+h1,h2,h3{margin:0; font-family:var(--serif); font-weight:600; line-height:1.15; text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 clamp(18px,4vw,40px)}
+.skip{position:absolute; left:12px; top:-60px; z-index:100; background:var(--ink); color:var(--bg); padding:10px 16px; text-decoration:none}
+.skip:focus{top:12px}
+.sr-only{position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.kicker{font-family:var(--mono); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+
+/* 報頭 */
+.mast{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:3px double var(--rule)}
+.mast .wrap{display:flex; align-items:center; gap:18px; min-height:60px}
+.mast .name{font-family:var(--serif); font-size:1.15rem; font-weight:600; text-decoration:none; white-space:nowrap}
+.mast nav{display:flex; gap:2px; margin-left:auto}
+.mast nav a,.mast button{font:inherit; font-size:.88rem; color:var(--muted); text-decoration:none; padding:8px 10px; min-height:40px;
+  display:inline-flex; align-items:center; background:none; border:0; cursor:pointer; border-bottom:2px solid transparent}
+.mast nav a:hover,.mast button:hover{color:var(--ink)}
+.mast nav a[aria-current]{color:var(--ink); border-bottom-color:var(--accent)}
+.mast .tools{margin-left:0; padding-left:10px; border-left:1px solid var(--rule)}
+.icon-btn svg{width:17px; height:17px}
+.icon-btn .sun{display:none}
+[data-theme="dark"] .icon-btn .sun{display:block}
+[data-theme="dark"] .icon-btn .moon{display:none}
+@media(max-width:720px){.mast .wrap{flex-wrap:wrap; gap:0 8px}.mast nav.sections{order:3; width:100%; margin:0 0 4px -10px; overflow-x:auto}
+  .mast .tools{margin-left:auto}}
+
+/* 開場 */
+.cover{padding:clamp(48px,9vw,110px) 0 clamp(32px,6vw,64px); border-bottom:1px solid var(--rule)}
+.cover h1{font-size:clamp(3.2rem,11vw,8.4rem); line-height:.98; letter-spacing:-.02em; margin-top:18px}
+.cover h1 em{display:block; font-style:italic; font-weight:400; color:var(--accent); font-size:.5em; margin-top:.15em}
+.cover .cols{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:clamp(24px,5vw,64px); margin-top:clamp(28px,5vw,48px)}
+.cover .lede{font-family:var(--serif); font-size:clamp(1.25rem,2.4vw,1.6rem); line-height:1.5; max-width:34ch}
+.cover .contact{font-size:.95rem; border-top:1px solid var(--ink); padding-top:12px}
+.cover .contact a{color:var(--accent); text-decoration:none; border-bottom:1px solid currentColor}
+.cover .contact p + p{margin-top:6px}
+@media(max-width:760px){.cover .cols{grid-template-columns:1fr}}
+
+/* 目錄 */
+.issue{padding:clamp(40px,7vw,80px) 0}
+.issue-head{display:flex; justify-content:space-between; align-items:baseline; gap:16px; border-bottom:1px solid var(--ink); padding-bottom:10px; margin-bottom:8px}
+.issue-head h2{font-size:clamp(1.6rem,3.4vw,2.4rem)}
+.issue-head .kicker{white-space:nowrap}
+.story{display:grid; grid-template-columns:90px minmax(0,1fr) minmax(0,1.25fr); gap:clamp(18px,3vw,40px); padding:clamp(28px,4vw,44px) 0;
+  border-bottom:1px solid var(--rule); text-decoration:none; color:inherit; align-items:start}
+.story .no{font-family:var(--serif); font-size:clamp(2.2rem,4vw,3.2rem); line-height:1; color:var(--accent); font-variant-numeric:oldstyle-nums}
+.story h3{font-size:clamp(1.5rem,3vw,2.2rem); transition:color .2s}
+.story p{margin-top:12px; color:var(--muted); max-width:46ch}
+.story .meta{margin-top:14px; font-family:var(--mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+.story .read{display:inline-block; margin-top:16px; font-weight:600; color:var(--accent); border-bottom:1px solid currentColor}
+.story figure{margin:0; border:1px solid var(--rule); background:var(--paper); padding:10px; transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.story figure img{aspect-ratio:16/10; width:100%; object-fit:cover; object-position:top}
+.story:hover h3{color:var(--accent)}
+.story:hover figure{transform:rotate(-.6deg) translateY(-3px)}
+.story.flip figure{order:-1}
+.story.flip{grid-template-columns:90px minmax(0,1.25fr) minmax(0,1fr)}
+.story.flip .no{order:-2}
+.story.text{grid-template-columns:90px minmax(0,1fr)}
+@media(max-width:860px){.story,.story.flip{grid-template-columns:56px minmax(0,1fr)}.story figure,.story.flip figure{grid-column:2; order:0}}
+.briefs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; border-bottom:1px solid var(--rule)}
+.brief{padding:24px 20px 28px 0; text-decoration:none; color:inherit; border-right:1px solid var(--rule-soft)}
+.brief + .brief{padding-left:20px}
+.brief:last-child{border-right:0}
+.brief h3{font-size:1.25rem}
+.brief p{margin-top:8px; font-size:.92rem; color:var(--muted)}
+.brief:hover h3{color:var(--accent)}
+.brief img{aspect-ratio:16/10; object-fit:cover; object-position:top; margin-bottom:14px; border:1px solid var(--rule)}
+@media(max-width:860px){.briefs{grid-template-columns:1fr 1fr}.brief:nth-child(2){border-right:0}.brief:nth-child(3){padding-left:0}}
+@media(max-width:520px){.briefs{grid-template-columns:1fr}.brief,.brief + .brief{padding:20px 0; border-right:0; border-bottom:1px solid var(--rule-soft)}}
+
+/* 履歷 */
+.cv{list-style:none; margin:0; padding:0}
+.cv li{display:grid; grid-template-columns:190px minmax(0,1fr) minmax(0,1.4fr); gap:8px 32px; padding:22px 0; border-bottom:1px solid var(--rule)}
+.cv .when{font-family:var(--mono); font-size:.8rem; color:var(--muted); padding-top:6px}
+.cv h3{font-size:1.25rem}
+.cv .org{color:var(--muted); font-size:.92rem}
+.cv p.d{color:var(--muted); font-size:.95rem}
+@media(max-width:860px){.cv li{grid-template-columns:1fr}}
+
+footer{border-top:3px double var(--rule); margin-top:40px; padding:36px 0 56px; font-size:.9rem; color:var(--muted)}
+footer a{color:var(--accent)}
+footer .disclaim{margin-top:12px; font-size:.82rem; max-width:var(--measure)}
+
+/* 長文 */
+.article-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,4vw,40px); text-align:center; border-bottom:1px solid var(--rule)}
+.article-head .back{font-size:.9rem; color:var(--muted); text-decoration:none}
+.article-head .back:hover{color:var(--accent)}
+.article-head h1{font-size:clamp(2.6rem,7vw,5.2rem); margin-top:18px; letter-spacing:-.015em}
+.article-head .dek{font-family:var(--serif); font-size:clamp(1.15rem,2.2vw,1.4rem); color:var(--muted); max-width:40ch; margin:18px auto 0; line-height:1.5}
+.article-head .dek a{color:var(--accent)}
+.byline{display:flex; justify-content:center; flex-wrap:wrap; gap:6px 22px; margin-top:22px; font-family:var(--mono); font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.lead-fig{margin:clamp(28px,5vw,48px) auto 0; max-width:980px}
+.lead-fig img{border:1px solid var(--rule)}
+.lead-fig figcaption,.plate figcaption{margin-top:8px; font-size:.85rem; color:var(--muted); font-style:italic; font-family:var(--serif)}
+.body{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,var(--measure)) minmax(0,1fr); gap:0 clamp(20px,4vw,48px); padding-top:clamp(32px,5vw,56px)}
+.body > *{grid-column:2}
+.body h2{font-size:clamp(1.6rem,3vw,2.1rem); margin-top:clamp(36px,6vw,56px)}
+.body h2:first-child{margin-top:0}
+.body h2 .n{display:block; font-family:var(--mono); font-size:.72rem; letter-spacing:.16em; color:var(--accent); margin-bottom:8px; font-weight:400}
+.body p{margin-top:16px}
+.body p:first-of-type::first-line{font-weight:600}
+.body .note{grid-column:3; align-self:start; font-size:.85rem; color:var(--muted); border-top:1px solid var(--rule); padding-top:8px; margin-top:22px}
+.plates{grid-column:1/-1!important; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:clamp(32px,5vw,56px) 0 0; padding:0; list-style:none}
+.plate{margin:0}
+.plate a{display:block; border:1px solid var(--rule); background:var(--paper); padding:8px; cursor:zoom-in}
+.plate img{aspect-ratio:4/3; object-fit:cover; object-position:top; width:100%}
+@media(max-width:860px){.body{grid-template-columns:1fr}.body > *,.body .note{grid-column:1}.plates{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.plates{grid-template-columns:1fr}}
+.endnav{display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--ink); margin-top:clamp(40px,6vw,64px); padding-top:16px}
+.endnav a{text-decoration:none; font-family:var(--serif); font-size:1.15rem}
+.endnav a:hover{color:var(--accent)}
+.endnav small{display:block; font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+
+dialog.lb{border:0; padding:0; background:transparent; max-width:94vw; max-height:92vh; overflow:visible}
+dialog.lb::backdrop{background:rgba(20,17,13,.9)}
+dialog.lb img{max-height:84vh; width:auto; margin:0 auto}
+dialog.lb .lb-cap{color:#EDE5D7; text-align:center; margin-top:8px; font-family:var(--serif); font-style:italic}
+dialog.lb .lb-x{position:fixed; top:12px; right:12px; width:44px; height:44px; border:1px solid #fff4; background:none; color:#fff; font-size:1.5rem; cursor:pointer}
+
+.js-reveal .reveal{opacity:0; transform:translateY(10px); transition:opacity .7s ease, transform .7s ease}
+.js-reveal .reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important; transition:none!important}}
