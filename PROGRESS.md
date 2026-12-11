@@ -59,4 +59,4 @@ GitHub Actions 結果（9a5cee6）：檢查 34/34 通過、Lighthouse 四項最�
 - **首頁改以現在的工作開場**（你同意的）：開場、首頁說明、分享圖與結構化資料都改成「蝦皮 Shopee Taiwan 產品團隊 Associate PM，負責 App 與 PC 端的行銷頁面與功能」，MaiAgent 實習接在後面；右側卡片改名「在 MaiAgent 負責的三條產品線」。只用你已經說過的公開事實，沒有寫任何蝦皮內部專案、名稱或數字。
 
 ## 要你決定的事
-1. 你說細節可以看工作記錄的 repo，但我在你 GitHub 上找不到像工作記錄的 repo（看過 `ai-workstation`、`company-mac-setup`，都不是）。是哪一個 repo？給我名稱我再補；公開網站只會放可以公開的內容。
+目前沒有。你說沒有現成的工作記錄 repo，所以首頁維持只寫你說過的公開事實（蝦皮 Associate PM、負責 App 與 PC 端的行銷頁面與功能），不另外補細節。之後想加，給我可以公開的內容就好。
