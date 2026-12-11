@@ -32,7 +32,9 @@ py -3 -m unittest discover -s scripts -p "test_*.py"     # 上面規則的單元
                                                          # test_redesign.py：h1、跳到主要內容、SEO 標籤、分享圖尺寸、圖片寬高、配色對比
 ```
 
-改版面後要看手機 390px 與 1280×720 兩種寬度；優先用全域 `playwright-cli` 無頭驗證（預設無頭，**禁止 `--headed`**），日常以 `snapshot`＋`console` 為主、有視覺改動才截圖：
+在 `duet/` 開頭的分支 push 時，GitHub Actions（`.github/workflows/visual-check.yml`）會自動：拍改版後與 `main` 每頁的手機／平板／桌機、淺色／深色整頁截圖，做互動檢查（跳到主要內容、深淺色切換、截圖燈箱、錨點）與視覺回歸（跟同分支上一次截圖比），並跑 Lighthouse（四項低於 95 就失敗）。結果在該次執行的摘要與附件，保留 14 天；畫面有意改變時，用「Run workflow」勾「接受畫面變化」或在 commit 訊息加 `[visual-ok]`。
+
+本機改版面後要看手機 390px 與 1280×720 兩種寬度；優先用全域 `playwright-cli` 無頭驗證（預設無頭，**禁止 `--headed`**），日常以 `snapshot`＋`console` 為主、有視覺改動才截圖：
 
 ```bash
 py -3 -m http.server 8765 --bind 127.0.0.1

@@ -15,7 +15,8 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 │   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖；thumb/ 是寬 800 的縮圖
 ├── math-logic/、neko/                 由 math-logic-games 的 deploy.sh 同步進來（部署工作區 ../_site_deploy）
 ├── gta6/                              個人用 GTA 6 攻略 PWA，noindex、不進 sitemap
-└── scripts/                           本機檢查，不影響網站
+├── scripts/                           本機檢查，不影響網站
+└── .github/                           duet/ 分支的截圖、視覺回歸與 Lighthouse 工作流程（workflows/visual-check.yml、visual/*.cjs）
 ```
 
 沒有 JavaScript 框架、沒有建置。主站共用一支 `site.js`，每頁 `<head>` 另有一行內嵌的主題判斷。

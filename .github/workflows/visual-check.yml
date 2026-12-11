@@ -26,17 +26,17 @@ jobs:
       CHROME: /usr/bin/google-chrome
       OUT: ${{ github.workspace }}/out
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: site
       - name: 取出 main 當「改版前」
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           path: before
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: 既有測試
         working-directory: site
         run: |
@@ -83,19 +83,19 @@ jobs:
         id: lh
         continue-on-error: true
         run: node site/.github/visual/lighthouse.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: screenshots-after
           path: out/after
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: screenshots-before
           path: out/before
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: lighthouse
@@ -103,7 +103,7 @@ jobs:
             out/lighthouse
             out/shots-report.json
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: visual-diff
