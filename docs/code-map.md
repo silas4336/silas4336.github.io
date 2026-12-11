@@ -1,6 +1,6 @@
 # 程式碼地圖
 
-2026-11-26 依 `main` 現況整理。
+2026-11-26 依 `main` 現況整理；2026-12-11 依 `duet/portfolio-redesign` 的改版更新主站部分。
 
 ## 整體架構
 
@@ -9,34 +9,43 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 ├── 主站（在這個 repo 直接手寫維護）
 │   ├── index.html、work-*.html        中文
 │   ├── en/index.html、en/work-*.html  英文（檔名一一對應）
-│   ├── style.css                      12 頁共用
-│   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖
+│   ├── style.css、site.js             12 頁與 404.html 共用
+│   ├── 404.html                       找不到頁面（中英並列、noindex）
+│   ├── og/                            每頁的分享預覽圖 1200×630
+│   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖；thumb/ 是寬 800 的縮圖
 ├── math-logic/、neko/                 由 math-logic-games 的 deploy.sh 同步進來（部署工作區 ../_site_deploy）
 ├── gta6/                              個人用 GTA 6 攻略 PWA，noindex、不進 sitemap
 └── scripts/                           本機檢查，不影響網站
 ```
 
-沒有 JavaScript 框架、沒有建置。每頁的 JS 都是內嵌的小段落。
+沒有 JavaScript 框架、沒有建置。主站共用一支 `site.js`，每頁 `<head>` 另有一行內嵌的主題判斷。
 
 ## 主站頁面
 
+版型是「產品介面」風格：截圖當主角、卡片式、資訊好掃讀。字型用系統字（不載入 Google Fonts），深淺色各一組配好的值，寫在 `style.css` 開頭的 `:root` 與 `:root[data-theme="dark"]`。
+
 | 頁面 | 組成 |
 |---|---|
-| `index.html` | `.hero` 自我介紹 → `.sec-title` 分段 → 每個專案一列 `.row`（`.thumb` 縮圖、`.rt` 標題、`.rd` 說明、`.rm` 標籤），連到對應的作品頁 |
-| `work-*.html` | 單一作品的介紹與截圖；截圖放在 `.frame` 裡，點擊開大圖 |
+| 共同 | `.skip` 跳到主要內容 → `header.top`（`.brand`、`nav.sections` 三個段落、`nav.tools` 語言切換與 `#themeToggle`）→ `main#main` → `footer`（聯絡方式與截圖來源說明） |
+| `index.html` | `.hero`（介紹＋`.scope` 三條產品線卡片）→ `.wins` 三張「改動前後」卡片（內容都出自作品頁原文，各自連到出處段落）→ `#work`、`#side` 兩區 `.grid` 作品卡片（`li.feature` 佔整列、`li.small` 個人專案）→ `#experience` `.timeline` |
+| `work-*.html` | `.crumbs` 麵包屑 → `.case-head`（標題、引言、`dl.facts` 角色／期間／範圍／工具）→ 有的頁面有 `.case-hero` 開頭大圖 → `.case-body`（`article` 裡一段一個 `.chapter`，截圖放 `.gallery`；右側 `.toc` 本頁目錄，960px 以下隱藏）→ `.pager` 上一個／下一個專案 → `dialog#lb` 燈箱 |
 
-每頁共同的三段內嵌 JS：
+`site.js`（`defer` 載入）：
 
-1. `<head>` 裡的一行：在畫面出現前決定主題。順序是 `localStorage.theme` → 系統 `prefers-color-scheme` → 預設深色，結果寫到 `<html data-theme>`，避免閃一下。
-2. 主題切換鈕 `#themeToggle`：點擊在 light／dark 間切換並存進 `localStorage.theme`。沒手動選過時會跟著系統深淺色變。
-3. 作品頁才有的燈箱 `#lb`：`.frame img` 可以點擊或用 Enter／空白鍵開大圖，Esc 或點背景關閉，關閉後焦點回到原圖。
+1. 深淺色：`<head>` 那一行先依 `localStorage.theme` → 系統設定決定 `<html data-theme>`，避免閃一下；`#themeToggle` 切換時存進 `localStorage.theme`，按鈕名稱會說「切換成淺色／深色」，並同步 `theme-color`。支援時用 View Transition 淡入淡出。
+2. 燈箱：截圖是 `<a class="zoom" href="原圖" data-zoom>`，沒有 JS 時直接開原圖；有 JS 時開原生 `<dialog>`（焦點留在裡面、Esc 關閉、關閉後焦點回到原圖）。按住 ⌘／Ctrl／Shift 點擊照樣開新分頁。
+3. 捲動進場：`.reveal` 元素進入畫面時淡入，只有支援 IntersectionObserver 且沒有開「減少動態效果」時才啟用（才會加 `js-reveal`），否則內容一開始就看得到。
+4. 目前段落：`[data-spy]` 裡的錨點連結（首頁頂部選單、作品頁目錄），捲到哪段就加 `aria-current`。
+
+換頁轉場用 CSS `@view-transition`（同站換頁淡入淡出；首頁的官網、MaiGPT 卡片截圖會移到作品頁開頭大圖，靠 `.vt-website`、`.vt-maigpt`）。系統開了減少動態效果時全部關掉。
 
 瀏覽器儲存只有 `localStorage.theme`（`light`／`dark`）。
 
 ## 中英版對應與 SEO
 
 - 每頁 `<head>` 有 `<link rel="alternate" hreflang="zh-Hant|en|x-default">` 互相指向。
-- 頁內的語言切換按鈕帶 `hreflang`，是英文頁唯一可以連回中文頁的連結。
+- 頁內的語言切換按鈕帶 `hreflang`，是英文頁唯一可以連回中文頁的連結。英文頁連到 `../assets/` 的截圖原圖不算連回中文頁。
+- 每頁有 `canonical`、Open Graph 與 Twitter 卡片標籤，分享圖是 `og/` 裡該頁自己的那張；首頁有 `Person`、作品頁有 `BreadcrumbList` 的 JSON-LD。
 - `sitemap.xml` 只列主站 12 頁；`robots.txt` 指向 sitemap。`math-logic/`、`neko/` 不擋 robots，改成每頁自己帶 `noindex`。
 
 ## 檢查腳本（`scripts/`）
@@ -48,6 +57,7 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | `oplay_parse.py` | oplay 頁面解析（任務、本章重點、筆記、圖鑑 `data-d`／`dxc-card`／`dxa-row`、彩蛋、HUD 圖示、更新紀錄、進度總表、內文轉純文字），沒有副作用，由 `build_gta6.py` 使用 |
 | `build_gta6.py` | 產生 `gta6/data.js` 與 `gta6/codex.js`，並呼叫 `clean_tw.py` 注入必做清單與台灣用語清理，見下一節。**會寫檔**，除了它和 `fetch_oplay.py`，其餘腳本都是唯讀 |
 | `clean_tw.py` | 查證後重點修訂、53 項各章必做清單（`CHAPTER_CHECKLISTS`）與關鍵任務提醒（`MISSION_TODOS`）、26 組保險箱與門鎖密碼（`SAFE_DOOR_CODES`）、5 章無回頭點提醒（`CHAPTER_PONR`）、29 篇實用攻略防雷分級（`NOTE_META`）與免費獨特武器專文（`EARLY_WEAPONS_NOTE`，含第 3 章限時獨特手槍）、移除第三方站名與系統編目雜訊、統一為台灣繁體用語，由 `build_gta6.py` 呼叫 |
+| `test_redesign.py` | 改版後的靜態檢查：每頁一個 `h1`、跳到主要內容、`lang`、說明、canonical／hreflang、分享圖存在且 1200×630、圖片都有 alt 與寬高、srcset 檔案存在、不載外部字型、JSON-LD 解析得了、id 不重複、錨點對得到、有燈箱就有 `dialog#lb`；`style.css` 深淺兩組文字對比都 ≥ 4.5:1；`404.html` noindex 且資源存在 |
 | `test_site.py` | `check_i18n.py` 各規則的單元測試（暫存資料夾假頁面）；`gta6/data.js` 與 `gta6/codex.js` 結構與內容完整性（每個任務有步驟與連結、行內標記成對、`see`/`covers`/`todo`/`checklists`/`codes`/`ponr`/`minCh` 指向有效項目、不含第三方站名或常見陸詞／生硬用語、筆記、圖鑑不收原站圖片）、離線檔案清單、不在 sitemap；`oplay_parse.py`、`build_gta6.py`、`clean_tw.py` 的解析、合併與清洗規則；12 頁本機連結與圖片都存在；sitemap 與主站頁面一致；robots.txt；隱藏區（含 `gta6/`）每頁有 noindex；`.gitignore` 擋住快取與 `.env`，且版控裡沒有這些檔 |
 
 資料流：
@@ -98,5 +108,5 @@ oplay.cc（5 章 130 個任務、章節速查、28 篇實用攻略、23 圖鑑�
 ## 改東西時
 
 - 改了中文頁要同步英文頁，跑 `py -3 scripts/check_i18n.py`。
-- 新增作品頁要一起改：兩種語言的頁面、兩個首頁的專案列、`sitemap.xml`、每頁的 `hreflang`。`test_site.py` 會檢查 sitemap 和頁面對不對得上。
+- 新增作品頁要一起改：兩種語言的頁面、兩個首頁的作品卡片、`sitemap.xml`、每頁的 `hreflang`、`og/` 兩張分享圖，以及前後作品頁的 `.pager`。`test_site.py` 會檢查 sitemap 和頁面對不對得上。
 - `math-logic/`、`neko/` 在 `math-logic-games` 改，再用它的 `deploy.sh` 同步，不要直接改這裡。

@@ -25,7 +25,8 @@ def to_zh_page(href):
     if href.startswith(SITE):
         href = href[len(SITE):] or "/"
     if href.startswith("../"):
-        return True
+        path = href.split("#")[0].split("?")[0]
+        return path.endswith((".html", "/")) or path in ("..", "../") or "." not in os.path.basename(path)
     if not href.startswith("/") or href.startswith("//") or href == "/en" or href.startswith("/en/"):
         return False
     path = href.split("#")[0].split("?")[0]
