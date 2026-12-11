@@ -10,8 +10,13 @@ const OUT = path.resolve(process.env.OUT || "out");
 const PAGES = ["index.html", "work-website.html", "work-maigpt.html", "work-crm.html", "work-agentic.html", "work-side.html"];
 const ALL = [...PAGES, ...PAGES.map(p => "en/" + p)];
 const VIEWPORTS = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, tablet: { width: 820, height: 1180, hasTouch: true }, desktop: { width: 1280, height: 800 } };
-const SITES = [{ name: "after", base: "http://127.0.0.1:8080/", pages: [...ALL, "404.html"] }, { name: "before", base: "http://127.0.0.1:8081/", pages: ALL }];
-const report = { problems: [], checks: [] };
+// 極窄（320）與極寬（2560）只拍改版後
+const EXTRA = { narrow: { width: 320, height: 640, isMobile: true, hasTouch: true }, wide: { width: 2560, height: 1440 } };
+const SITES = [{ name: "after", base: "http://127.0.0.1:8080/", pages: [...ALL, "404.html"], vps: { ...VIEWPORTS, ...EXTRA } },
+               { name: "before", base: "http://127.0.0.1:8081/", pages: ALL, vps: VIEWPORTS }];
+const report = { problems: [], checks: [], warnings: [] };
+function lum(rgb) { const c = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(x => +x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function contrast(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); }
 const slug = p => p.replace("/", "-").replace(".html", "");
 
 async function settle(page) {
@@ -28,7 +33,7 @@ async function settle(page) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
   for (const site of SITES) {
-    for (const [vname, vp] of Object.entries(VIEWPORTS)) {
+    for (const [vname, vp] of Object.entries(site.vps)) {
       for (const scheme of ["light", "dark"]) {
         const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch,
           deviceScaleFactor: 1, colorScheme: scheme, reducedMotion: "reduce" });
@@ -98,13 +103,56 @@ async function settle(page) {
     check("錨點標題沒被頂部列蓋住", hidden.h >= hidden.header - 1, JSON.stringify(hidden));
     await ctx.close();
   }
+  // 列印：深色主題、有動態效果（捲動進場會啟用）時印出來，內容要全部看得到、底色白、文字夠深、頂部列與目錄不印
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    for (const p of ALL) {
+      await page.emulateMedia({ media: "screen" });
+      await page.goto("http://127.0.0.1:8080/" + p); await page.waitForLoadState("networkidle");
+      await page.emulateMedia({ media: "print" }); await page.waitForTimeout(150);
+      const r = await page.evaluate(() => {
+        const cs = e => getComputedStyle(e);
+        const hidden = [...document.querySelectorAll(".reveal")].filter(e => +cs(e).opacity < 1).length;
+        const texts = [...document.querySelectorAll(".prose p, .lead, .dek, .card p, .timeline p, .disclaim, figcaption")].slice(0, 40).map(e => cs(e).color);
+        return { hidden, bg: cs(document.body).backgroundColor, texts, top: cs(document.querySelector(".top")).display, toc: document.querySelector(".toc") ? cs(document.querySelector(".toc")).display : "none" };
+      });
+      const worst = Math.min(...r.texts.map(c => contrast(c, r.bg)));
+      const ok = r.hidden === 0 && /255, 255, 255/.test(r.bg) && worst >= 4.5 && r.top === "none" && r.toc === "none";
+      report.checks.push({ name: `列印 ${p}`, ok, detail: JSON.stringify({ hidden: r.hidden, bg: r.bg, worst: worst.toFixed(2), top: r.top, toc: r.toc }) });
+      if (!ok) report.problems.push(`列印 ${p}：${JSON.stringify({ hidden: r.hidden, bg: r.bg, worst: worst.toFixed(2), top: r.top })}`);
+      if (p === "index.html" || p === "work-website.html") {
+        fs.mkdirSync(path.join(OUT, "after", "print"), { recursive: true });
+        await page.pdf({ path: path.join(OUT, "after", "print", slug(p) + ".pdf"), format: "A4", printBackground: true });
+      }
+    }
+    await ctx.close();
+  }
   await browser.close();
+
+  // 外部連結：只警告不判失敗（外站暫時連不上不該擋住）。LinkedIn 這類會擋自動檢查的，記成「沒辦法確認」
+  const ext = new Set();
+  for (const p of ALL) {
+    const html = fs.readFileSync(path.join(process.env.SITE_DIR || "site", p), "utf8");
+    for (const m of html.matchAll(/<a [^>]*href="(https?:[^"#]+)/g)) ext.add(m[1]);
+  }
+  for (const u of ext) {
+    try {
+      const res = await fetch(u, { redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (link check)" }, signal: AbortSignal.timeout(20000) });
+      if ([404, 410].includes(res.status) || res.status >= 500) report.warnings.push(`外部連結 ${u}：${res.status}`);
+      else if (res.status >= 400) report.warnings.push(`外部連結 ${u}：${res.status}（網站擋自動檢查，沒辦法確認）`);
+      else report.checks.push({ name: `外部連結 ${u}`, ok: true, detail: String(res.status) });
+    } catch (e) { report.warnings.push(`外部連結 ${u}：連不上（${e.cause ? e.cause.code || e.message : e.message}）`); }
+  }
 
   fs.writeFileSync(path.join(OUT, "shots-report.json"), JSON.stringify(report, null, 2));
   const md = ["## 截圖與互動檢查", "", ...report.checks.map(c => `- ${c.ok ? "✅" : "❌"} ${c.name}${c.ok ? "" : "：" + c.detail}`), "",
+    report.warnings.length ? "### 提醒（不判失敗）\n" + report.warnings.map(x => "- " + x).join("\n") + "\n" : "",
     report.problems.length ? `### 問題（${report.problems.length}）\n` + [...new Set(report.problems)].slice(0, 80).map(x => "- " + x).join("\n") : "沒有主控台錯誤、載入失敗或橫向捲動。", ""].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   console.log(md);
-  console.log(`::notice title=截圖與互動::互動檢查 ${report.checks.filter(c => c.ok).length}/${report.checks.length} 通過，問題 ${new Set(report.problems).size} 個`);
+  console.log(`::notice title=截圖與互動::檢查 ${report.checks.filter(c => c.ok).length}/${report.checks.length} 通過，問題 ${new Set(report.problems).size} 個，提醒 ${report.warnings.length} 個`);
+  for (const w of report.warnings) console.log(`::warning title=提醒::${w}`);
+  for (const p of [...new Set(report.problems)].slice(0, 20)) console.log(`::error title=問題::${p}`);
   process.exit(report.problems.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

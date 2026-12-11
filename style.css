@@ -34,7 +34,7 @@ b,strong{font-weight:650}
 .sr-only{position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
 /* 頂部列 */
-.top{position:sticky; top:0; z-index:40; background:color-mix(in srgb,var(--bg) 82%,transparent);
+.top{position:sticky; top:0; z-index:40; background:var(--bg); background:color-mix(in srgb,var(--bg) 82%,transparent);
   backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid var(--line-soft)}
 .top .wrap{display:flex; align-items:center; gap:16px; min-height:64px}
 .brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:650; white-space:nowrap}
@@ -237,4 +237,17 @@ dialog.lb[open]{animation:pop .22s cubic-bezier(.2,.7,.2,1)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important; transition:none!important}
 }
-@media print{.top,.toc,.skip{display:none} body{background:#fff; color:#000}}
+/* 列印：不管畫面是深色還淺色都印淺色；拿掉只在螢幕上有用的東西；還沒捲到的段落也要印出來 */
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#fff; --surface:#fff; --surface-2:#F3F4F6; --line:#D1D5DB; --line-soft:#E5E7EB;
+    --ink:#000; --muted:#374151; --accent:#1E3A8A; --accent-ink:#fff; --accent-soft:#EEF2FF; --shadow:none; --shadow-hi:none; color-scheme:light}
+  body{background:#fff; color:#000; font-size:11pt}
+  .top,.toc,.skip,.pager,.cta,dialog,.card .more{display:none!important}
+  .js-reveal .reveal{opacity:1!important; transform:none!important}
+  .case-body{display:block}
+  .hero{padding-top:0}
+  .card,.gallery figure,.win,.timeline li,.facts,.case-hero{break-inside:avoid}
+  .chapter h2,.sec-head{break-after:avoid}
+  .dek a[href^="http"]::after,.prose a[href^="http"]::after,footer a[href^="http"]::after{content:" (" attr(href) ")"; font-size:.85em; color:var(--muted)}
+  footer{margin-top:24px; padding:16px 0 0}
+}
