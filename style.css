@@ -243,7 +243,7 @@ dialog.lb[open]{animation:pop .22s cubic-bezier(.2,.7,.2,1)}
     --ink:#000; --muted:#374151; --accent:#1E3A8A; --accent-ink:#fff; --accent-soft:#EEF2FF; --shadow:none; --shadow-hi:none; color-scheme:light}
   body{background:#fff; color:#000; font-size:11pt}
   .top,.toc,.skip,.pager,.cta,dialog,.card .more{display:none!important}
-  .js-reveal .reveal{opacity:1!important; transform:none!important}
+  .js-reveal .reveal{opacity:1!important; transform:none!important; transition:none!important}
   .case-body{display:block}
   .hero{padding-top:0}
   .card,.gallery figure,.win,.timeline li,.facts,.case-hero{break-inside:avoid}
