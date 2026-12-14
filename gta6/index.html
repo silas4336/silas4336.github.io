@@ -2537,7 +2537,7 @@ function wikiView(q, defaultTab) {
           h("small", { text: `2002 VC 穿越・外星人・${secCnt} 大精選` })),
         h("a", { class: "mtile", href: "#/codes" }, ico("key"), h("b", { text: "密碼速查" }),
           h("small", { text: isSpoilOn() ? `保險箱與門鎖・已顯示 ${codeCnt} 組` : `保險箱與門鎖・共 ${allCodes.length} 組` })),
-        h("a", { class: "mtile", href: "#/eggs" }, ico("egg"), h("b", { text: "彩蛋地點" }), h("small", { text: "依地區分組・64 則可勾選" })),
+        h("a", { class: "mtile", href: "#/eggs" }, ico("egg"), h("b", { text: "彩蛋地點" }), h("small", { text: "依地區分組・全島奇遇＆彩蛋可勾選" })),
         h("a", { class: "mtile", href: "#/hud" }, ico("hud"), h("b", { text: "畫面圖示全解" }), h("small", { text: "血條、星星與小地圖" })),
         h("a", { class: "mtile", href: "https://oplay.cc/gta6/map", target: "_blank", rel: "noopener noreferrer" }, ico("map"), h("b", { text: "互動地圖 ↗" }), h("small", { text: "開啟網頁互動地圖" }))));
 
@@ -2816,8 +2816,8 @@ async function eggsView(q) {
     h("a", { class: "promo-bar", href: "#/secrets" },
       ico("spark"),
       h("div", { class: "pt" },
-        h("b", { text: "特別互動彩蛋與隱藏玩法（10 大精選）" }),
-        h("small", { text: "含 2002 罪惡都市 12 座變電站逐站打勾表、後室、外星人、下地獄打撒旦" })),
+        h("b", { text: `特別互動彩蛋與隱藏玩法（${(G.secrets || []).length} 大精選）` }),
+        h("small", { text: "含 2002 罪惡都市 12 座變電站逐站打勾表、後室、外星人、總統地堡、四馬謎題" })),
       h("span", { class: "go", text: "開啟 ›" })),
     h("div", { class: "sbox", style: "margin-bottom:10px" }, ico("search"), searchInput));
 
@@ -2952,7 +2952,7 @@ async function updatesView() {
 function codesView(q) {
   setTop("保險箱與門鎖密碼", true); tabs("wiki");
   const qCh = q.get("ch");
-  let curCh = ["1", "2", "3", "all"].includes(qCh) ? qCh : (isSpoilOn() ? String(Math.min(3, maxAllowedChap())) : "all");
+  let curCh = ["1", "2", "3", "4", "all"].includes(qCh) ? qCh : (isSpoilOn() ? String(Math.min(4, maxAllowedChap())) : "all");
   let curCat = "all", onlyLeft = false, kw = "";
 
   const searchInput = h("input", { type: "search", placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
@@ -2971,7 +2971,7 @@ function codesView(q) {
 
   const rebuildChChips = () => {
     chChips.replaceChildren();
-    [1, 2, 3].forEach(c => {
+    [1, 2, 3, 4].forEach(c => {
       const locked = chapLocked(c);
       const cnt = allCodes.filter(x => x.ch === c).length;
       chChips.append(h("button", { class: "chip", type: "button", role: "tab", "data-cch": String(c),
@@ -2993,7 +2993,7 @@ function codesView(q) {
 
     if (curCh !== "all" && chapLocked(+curCh)) {
       statEl.textContent = "";
-      const mx = Math.min(3, Math.max(1, maxAllowedChap()));
+      const mx = Math.min(4, Math.max(1, maxAllowedChap()));
       out.append(renderSpoilGate({
         title: `防雷保護：第 ${curCh} 章密碼`,
         desc: `你目前設定只看到第 ${maxAllowedChap()} 章。第 ${curCh} 章的保險箱與門鎖名稱可能透漏後續任務與地點。`,
@@ -3220,8 +3220,8 @@ function secretsView(q) {
     h("div", { class: "safe-banner" },
       ico("spark"),
       h("div", {},
-        h("b", { text: "可遊玩・可穿越・可打勾追蹤的 10 大特別彩蛋" }),
-        h("p", { text: "整理 GTA 6 最特別的互動隱藏玩法（含 2002 罪惡都市 12 站逐站打勾清單、後室迷宮、外星人三部曲、地獄撒旦與 4 款內建電玩），進度自動存入手機與備份碼。" }))));
+        h("b", { text: `可遊玩・可穿越・可打勾追蹤的 ${secs.length} 大特別彩蛋` }),
+        h("p", { text: "整理 GTA 6 最特別的互動隱藏玩法（含 2002 罪惡都市 12 站逐站打勾清單、總統洗腦地堡、四馬 7304、後室迷宮、外星人與地獄撒旦），進度自動存入手機與備份碼。" }))));
 
   const chips = h("div", { class: "chips", role: "tablist", "aria-label": "彩蛋玩法分類" },
     h("button", { class: "chip", type: "button", role: "tab", "data-sc": "all", "aria-pressed": String(curCat === "all"),
@@ -3315,7 +3315,7 @@ function secretsView(q) {
     h("a", { class: "promo-bar", href: "#/eggs", style: "margin-top:8px" },
       ico("egg"),
       h("div", { class: "pt" },
-        h("b", { text: "查看全地圖 64 則世界彩蛋地點" }),
+        h("b", { text: "查看全地圖世界彩蛋地點" }),
         h("small", { text: "依地區分組、附地圖外連與個別發現勾選" })),
       h("span", { class: "go", text: "前往 ›" })));
 

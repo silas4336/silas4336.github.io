@@ -6,6 +6,8 @@
    並把關鍵檢核直接掛到對應任務節點（m["todo"]），讓玩家照著章節推就不會漏。
 3. 清掉內文中所有外站名稱與「一家說／兩說／本站未實測」等雜訊，轉成純台灣遊戲用語。
 """
+import json
+import os
 import re
 
 # ───────────────────────── 1. 各章整合「該做清單」 ─────────────────────────
@@ -51,6 +53,15 @@ CHAPTER_CHECKLISTS = [
             {"id": "chk.c1.bed-cash", "cat": "miss", "m": "p-tourist-trap",
              "title": "拿走傑森床底下現金，確認第 1 章收藏與支線皆已清完",
              "note": "進入〈遊客陷阱〉前把屋內現金拿走，並清完第 1 章限定互動與支線"},
+            {"id": "chk.c1.pipework-loot", "cat": "miss", "m": "p-pipework",
+             "title": "〈暢通管道〉撿曼蒂丟的馬西索雪茄盒 ＋ 〈一日解放〉遊艇情侶拿露西亞墨鏡",
+             "note": "修好水槽後別急著開走，先撿起屋外草地上的馬西索雪茄；〈一日解放〉在遊艇中層樓梯旁和情侶對話拿免費太陽眼鏡"},
+            {"id": "chk.c1.donnie-glasses", "cat": "miss", "m": "p-don-gone",
+             "title": "〈消失的老唐〉拿浴室架飛行員墨鏡＋回衣櫃領取；〈甜蜜的家〉搭安蒂車拿安蒂外套",
+             "note": "浴室拿到唐尼墨鏡要回衣櫃領一次才算永久入庫；〈甜蜜的家〉沒被警方發現順利搭上安蒂車即解鎖安蒂夾克"},
+            {"id": "chk.c1.mags", "cat": "miss", "m": "p-tourist-trap",
+             "title": "進〈遊客陷阱〉前拿齊傑森家 5 本雜誌 ＋ 完成〈鈴鐺敲起來〉解鎖鏽錨服飾",
+             "note": "傑森家含《榮耀餘燼》《致命設計》《虎鯨部隊》《樣板身材》《釣魚達人》共 5 本；〈沼澤困境〉開車去碼頭接卡爾簡訊選幫他回家即可購買鏽錨帽與 T 恤"},
             {"id": "chk.c1.save-money", "cat": "prep", "m": "p-tourist-trap",
              "title": "開〈遊客陷阱〉（第 1 章無回頭點）前：手動另存＋轉 $5,000 進家庭儲蓄＋花光餘錢",
              "note": "章末身上現金、床底藏錢與 BuckMe 支票帳戶全會歸零，只有家庭儲蓄（上限 $5,000）留得住；超過 $5,000 全拿去買槍、衣服或刺青（會繼承，但別留東西在車後箱）"},
@@ -67,15 +78,24 @@ CHAPTER_CHECKLISTS = [
             {"id": "chk.c2.wyman", "cat": "miss", "m": "p-overnight-charges",
              "title": "第 2 章初期用露西亞在旅館停車場幫懷曼修車",
              "note": "非常容易路過錯過，拖到章末或退房後就無法觸發"},
+            {"id": "chk.c2.vicki-dance", "cat": "miss", "m": "p-girls-trip",
+             "title": "〈姊妹淘之旅〉後立刻於 15:00～18:00 到歡豔歌舞廳看維琪限定主舞台表演",
+             "note": "過完〈姊妹淘之旅〉後錯過時段或推進太快就再也看不到；可先存檔並現場給小費體驗細節"},
             {"id": "chk.c2.motel-loot", "cat": "miss", "m": "p-whats-in-the-bag",
-             "title": "搜刮初星汽車旅館內的 3 張收藏卡與 2 本刊物",
-             "note": "進入〈辦理退房〉後旅館永久鎖住無法再進入"},
+             "title": "搜刮初星汽車旅館內的 3 張收藏卡與 2 本刊物（《成功金字塔》《巫師王之子》）",
+             "note": "收藏卡在接待室廁所、餐廳冰箱上、洗衣房後方；進入〈辦理退房〉後旅館永久鎖住無法再進入"},
             {"id": "chk.c2.guns-back", "cat": "do", "m": "p-pick-up-a-gun",
              "title": "在蓋爾霍恩裝備店的綠色武器櫃免費領回第 1 章槍枝",
              "note": "所有第 1 章買過或存過的槍皆可 $0 取回（第 1 章裝過的改裝配件會重置）"},
             {"id": "chk.c2.moses-car", "cat": "do", "m": "p-moses",
              "title": "〈摩西〉免費烤漆＋免費登記挑一台好車，再做〈日常代步車〉拿免費車庫",
              "note": "免費登記只有這一次；之後可用望尻掃描沒追蹤器的車賣給摩西賺錢（一台約 $1,000 起）"},
+            {"id": "chk.c2.alvan", "cat": "miss", "m": "y-1394969972",
+             "title": "在第 2 章解決〈失蹤遊客〉→〈失蹤人口〉並用傑森撿走阿爾萬的眼鏡",
+             "note": "別拖延太久以免偷窺狂札克成為第 4 名受害者；讓露西亞單人赴約觸發礦坑救援劇情，傑森救下後才能撿眼鏡，切忌拖到第 3 章造成切換角色異常"},
+            {"id": "chk.c2.attr", "cat": "do", "m": "y-1747845821",
+             "title": "第 2 章屬性上限配置：凱爾草莓給傑森（耐力）、生態學家打蜥蜴給露西亞（專注力）",
+             "note": "凱爾第 2 段〈取得化學藥劑〉只有第一次吃草莓有效且建議選「不給錢直接搶或議價」；帶 $500 去蓋爾霍恩港東側遇生態學家打蜥蜴提升專注力；外星人基地救援則讓雙主角三圍全升"},
             {"id": "chk.c2.old-stash", "cat": "do", "m": "p-whats-in-the-bag",
              "title": "可選回本：溜回礁島群舊家臥室地板拿 $5,000 預備金＋舊照片",
              "note": "第 2 章可從屋後船坡道避開警察摸進去（或等第 3～4 章再去）；用露西亞拿照片可加感情，樓梯下還能看到活下來的寵物蛇"},
@@ -100,7 +120,7 @@ CHAPTER_CHECKLISTS = [
         "items": [
             {"id": "chk.c3.yago", "cat": "miss", "m": "p-welcome-to-vice-city",
              "title": "看到地圖沙漏圖示立刻做〈Race Against Yago〉",
-             "note": "第 3 章限時街頭賽車（傑森限定），收到簡訊當天就跑並接續做完〈Brother to Brother〉，避免錯過陌生人支線"},
+             "note": "第 3 章限時街頭賽車（傑森限定），收到簡訊當天就跑並接續做完〈支援亞戈〉，拿免費亞戈的輓歌，避免錯過陌生人支線"},
             {"id": "chk.c3.halifax", "cat": "miss", "m": "p-dubious-provenance",
              "title": "〈來歷不明〉交出雕像並追完哈利法克斯第 2～3 部後續",
              "note": "古董店答應可得 1972 Crowex 名錶，若拒絕記得在第 3 章結束前主動致電補接！第 2 部旅館選信任可開啟第 3 部，領約 $2,500 現金珠寶與免費 '32 Hustler 老爺車（最後放過他不傷側寫）"},
@@ -110,6 +130,9 @@ CHAPTER_CHECKLISTS = [
             {"id": "chk.c3.growler", "cat": "miss", "m": "p-welcome-to-vice-city",
              "title": "破解海灣公寓 201 臥室筆電，領免費粉紅超跑與隱藏車庫（92665）",
              "note": "走廊紀念照拿「Muffins」、梳妝台便條正反面拿「Queen」與「15」解開筆電讀「Unknown」對話，再到 La Perle Auntie's Place 旁車庫輸 92665 開走免費粉紅色 Pfister Growler 超跑與免費車庫（第 4 章搬家後就回不去公寓筆電！）"},
+            {"id": "chk.c3.1010", "cat": "miss", "m": "p-south-leonida-real-estate",
+             "title": "主線進度 40%～50%（進第 4 章前）搶拍 Snapmatic @1010 的 5 幅壁畫",
+             "note": "進度超過 50% 就不再推送！看到 @1010 貼文立刻點讚＋看留言接探索任務，拍完 5 幅壁畫開索爾頓車庫（密碼 1010）永久領取隱藏超跑古羅帝 1010 獵豹"},
             {"id": "chk.c3.lorena", "cat": "prep", "m": "p-send-money-to-lorena",
              "title": "預留兩筆 $5,000 支票帳戶現金匯給洛蕾娜",
              "note": "共 $10,000 主線必要匯款，不算進家庭儲蓄"},
@@ -119,18 +142,24 @@ CHAPTER_CHECKLISTS = [
             {"id": "chk.c3.credit", "cat": "do", "m": "p-credit-check",
              "title": "完成〈信用調查〉拿染色包干擾器（報酬 $6,000）並搶 2 間發薪日貸款店",
              "note": "開啟 14 間小銀行搶劫；替亞斯馬尼搶 2 間發薪日貸款店後，就能付 $10,000 買運鈔車情報"},
+            {"id": "chk.c3.tyrone-labs", "cat": "do", "m": "y-1980847971",
+             "title": "幫泰朗摧毀 16～20 間貓砂實驗室，解鎖「最高」違禁品收價＋泰朗 W-10",
+             "note": "看見紫色煙即為實驗室（巴爾塞羅鐵門密碼 1999），收集 3 份文件推進〈轉飛天〉，完成後回泰朗珍珠區公寓廚房拿獨特衝鋒槍"},
             {"id": "chk.c3.sneakers", "cat": "do", "m": "p-ride-or-die",
              "title": "〈不飆則死〉進庫房免費拿球鞋＋順手撿架上收藏卡",
              "note": "從結帳區旁員工門進庫房，架上有收藏卡，紅門休息室圓桌直接免費拿鞋（向黃牛殺價則為 $1,200）"},
             {"id": "chk.c3.randy", "cat": "do", "m": "p-clonin-keys",
-             "title": "解鎖鑰匙複製器與「蘭迪願望清單」超跑支線",
-             "note": "每台清單超跑無損交付可賺 $30,000+，全部交完可拿獎盃〈供需法則〉"},
+             "title": "解鎖鑰匙複製器與「蘭迪願望清單」16 台高檔車支線＋〈商場鼠竄〉保險箱 4207",
+             "note": "清單收價一台 $3,150～$20,200，解鎖〈上吧，曼巴！〉後才能自己登記進階追蹤器超跑；比利支線〈商場鼠竄〉珠寶店後室輸 4207（酬金 $12,000）"},
+            {"id": "chk.c3.drequan-dubsta", "cat": "miss", "m": "p-clonin-keys",
+             "title": "〈商場鼠竄〉逃出商場會合前順手搶「德瑞冠寬體 Dubsta」",
+             "note": "完成 〈複製鑰匙，爽賺銀子〉並交車開通比利支線 〈商場鼠竄〉後，衝出美食廣場與比利車隊會合前可搶走這台限定豪車，過完支線就拿不到"},
             {"id": "chk.c3.safeword-gun", "cat": "miss", "m": "p-safe-word",
              "title": "〈安全詞〉選拒絕參與拍片＋結尾務必開完保險箱拿 Gil's Kalinga .50",
              "note": "選不參與拍片保兩人感情；妮可帶妳練開保險箱時別提早退出，鑽孔→導線→拉開門就能拿永久獨特手槍 Gil's Kalinga .50 ＋ $1,500"},
             {"id": "chk.c3.monty-gun", "cat": "miss", "m": "p-the-missing-link",
              "title": "〈失落環節〉清完第一個敵人立刻回頭撿地上的 Monty's 1992 手槍",
-             "note": "打倒第一名敵人馬上回剛才拍照房間的地板撿走這把金色獨特手槍，往前推進就拿不到了！（審問別把蒙提全浸進水裡保專業評價）"},
+             "note": "打倒第一名敵人馬上回剛才拍照房間的地板撿走這把金色獨特手槍，往前推進就拿不到了！審問等蒙提說出「289」後再扔水裡即可「完全審訊」"},
             {"id": "chk.c3.bricked-bricks", "cat": "miss", "m": "p-bricked-up",
              "title": "〈磚斷毒行〉出第一個房間前務必撿桌尾紅袋拿 $3,500",
              "note": "警察攻進來後出第一間房前撿走波比的紅袋貨物，過關多賺 $3,500 且保冷靜專業加分；車記得停紅圈外防被扣"},
@@ -138,8 +167,8 @@ CHAPTER_CHECKLISTS = [
              "title": "離開第 3 章前拿齊海灣公寓 2 本限定雜誌＋順手偷 Y 飯店車道高級車",
              "note": "浴室浴缸旁《Passion B.C.》與客廳電視前《Two Pricks in the Bush》搬家後永久鎖閉；Y 飯店成為第 4 章住處後車道也不再免費刷高價車（第 3 章先開走多台可賣 $10,000+ 或解蘭迪清單）"},
             {"id": "chk.c3.heist-prep", "cat": "prep", "m": "p-the-cartel-heist",
-             "title": "〈搶劫販毒集團〉乾淨脫身 4 大準備＋開打前手動存檔",
-             "note": "〈公司資產〉全貨保住 ＋ 〈電信炸騙〉3 座基地台全炸 ＋ 〈安全詞〉練開保險箱 ＋ 金庫警報前先搶中間 10 疊大鈔"},
+             "title": "〈搶劫販毒集團〉完美／普通雙結局抉擇＋開打前手動存檔",
+             "note": "〈公司資產〉全貨不掉箱 ＋ 〈失落環節〉說出 289 ＋ 〈電信炸騙〉3 座基地台全炸 ＋ 開簡化小遊戲並等探鉤「叮」一聲（進金庫顯示 55 秒）即為完美撤退；注意不完美撤退雖少人活命卻反而多了追車戲、復仇支線與新載具"},
             {"id": "chk.c3.leave-apt", "cat": "prep", "m": "p-the-cartel-heist",
              "title": "進第 4 章（回公寓開〈海洋沙灘〉）前手動另存一格",
              "note": "搬進飯店後就回不去海灣公寓；遇到「凱利郡失蹤人口」隨機事件前也建議先手動存檔"},
@@ -153,21 +182,30 @@ CHAPTER_CHECKLISTS = [
             {"id": "chk.c4.abe-75k", "cat": "prep", "m": "p-pay-abes-fee",
              "title": "支票帳戶預留 $75,000 付〈付亞伯的律師費〉；別給艾迪 $50,000",
              "note": "艾迪．阿科斯塔要的 $50,000 投資是詐騙（只換來沒用的 NFT），直接拒絕"},
+            {"id": "chk.c4.gym-mag", "cat": "miss", "m": "p-blood-sweat-and-gear",
+             "title": "〈血汗與裝備〉進阿賈克斯健身房創傷中心必拿《遙距突擊》雜誌",
+             "note": "一樓大廳走到底進雙開門、右轉撞球桌紅水壺旁；全遊戲僅露西亞在該任務進得去"},
             {"id": "chk.c4.bad-driver", "cat": "miss", "m": "p-bad-driver",
              "title": "開始〈權力遊戲〉前必做〈爛駕駛！〉（找菲利佩）",
              "note": "〈終極狂歡〉後開啟，一進〈權力遊戲〉就會永久消失！殺掉拿 $20,000，放走會送你專屬車"},
             {"id": "chk.c4.shayna", "cat": "miss", "m": "p-free-call",
              "title": "用露西亞看到沙漏立刻做〈這是一通免付費電話，來自…〉接獄友夏娜",
-             "note": "第 4 章限時可選任務，錯過就無法補做"},
+             "note": "第 4 章限時可選任務，勸她冷靜對付 3 名幫派可讓她存活並平分 $5,000 貨物；錯過就無法補做"},
+            {"id": "chk.c4.raul-vault", "cat": "do", "m": "p-another-life",
+             "title": "第 4 章返回大圍欄空置的拉烏爾窩點拿遺物槍、墨鏡＋$11,000",
+             "note": "窩點不再具劇情用途後回去，卡里姆房間桌上有拉烏爾的 1922 獨特手槍與墨鏡，打壞旁邊通風口可再拿 $11,000 應急款；另有 Y 飯店 12 樓派對吧台的鑽石狗項圈（$2,000）"},
             {"id": "chk.c4.vaults", "cat": "do", "m": "p-thats-where-the-money-is",
-             "title": "做〈錢就在那裡…〉解鎖 8 間大銀行金庫，衝刺 $2,000,000 家庭儲蓄",
-             "note": "跟蹤運鈔車或向亞斯馬尼買情報趁保全開門衝入金庫，每間可賺 $65,000～$205,000，是湊結局 200 萬最快方法"},
+             "title": "做〈錢就在那裡…〉解鎖 8 間大銀行金庫（單次 $65,000～$205,000）",
+             "note": "跟蹤運鈔車或向亞斯馬尼買情報趁保全開門衝入金庫，是目前最快把資金衝上百萬的搶錢路線"},
+            {"id": "chk.c4.savings-order", "cat": "prep", "m": "p-thats-where-the-money-is",
+             "title": "黑級帳戶順序：先存支票帳戶 $1,500,000 解〈儲蓄養老〉、買完改車再轉家庭儲蓄",
+             "note": "家庭儲蓄一轉入就領不出來！挑戰〈儲蓄養老〉看的是元交支票帳戶滿 $1,500,000，記得在領〈日落〉留言凍結帳戶前先把支票、購物與 $2,000,000 儲蓄順序規畫好"},
             {"id": "chk.c4.profile", "cat": "prep", "m": "p-vcia-takedown",
              "title": "盯緊兩人的犯罪側寫，絕不要掉到永久性的「十惡不赦」",
-             "note": "十惡不赦無法挽回、警察見面就開槍且會鎖死壞結局；多用非致命、少傷平民"},
+             "note": "十惡不赦無法挽回、警察見面就開槍、失去投降能力且會鎖死壞結局；多用非致命、少傷平民"},
             {"id": "chk.c4.sunset", "cat": "prep", "m": "p-sunset",
-             "title": "去 Y 飯店櫃檯問留言（觸發〈日落〉）前：手動另存一格！",
-             "note": "〈日落〉是第 4 章不歸點，會連打〈從零開始〉進入第 5 章；帳戶雖會暫時凍結，但第 5 章〈野性榮耀行動〉後會全數歸還"},
+             "title": "去 Y 飯店櫃檯問留言（觸發〈日落〉）前：手動另存一格！＋ 逃離船屋拿拉烏爾 CQB 556",
+             "note": "〈日落〉是第 4 章不歸點，進〈從零開始〉時帳戶會暫時凍結並於第 5 章〈野性榮耀行動〉後全數歸還（外加 $50,000）；記得在〈日落〉逃出船屋前打開拉烏爾槍櫃拿走武器"},
         ],
     },
     {
@@ -183,16 +221,16 @@ CHAPTER_CHECKLISTS = [
              "note": "家庭儲蓄轉進去就領不出來，記得留一筆零用錢買最後一戰的彈藥、防彈衣與喪必斯"},
             {"id": "chk.c5.romance", "cat": "end", "m": "p-unfinished-business",
              "title": "最好結局條件 ②：傑森與露西亞感情拉到最高級「炙熱相伴」",
-             "note": "多切換兩人一起約會、用餐與互動；感情太差會在〈保護性拘留〉開頭觸發分手路線"},
+             "note": "多切換兩人一起約會、用餐與互動（單人獨處超過 18 分鐘記得按住 ⟦→⟧「關心一下」防掉階）；感情太差會在〈保護性拘留〉開頭觸發分手路線"},
             {"id": "chk.c5.profile", "cat": "end", "m": "p-unfinished-business",
              "title": "最好結局條件 ③：兩人的犯罪側寫都壓低（冷靜專業或鐵石心腸）",
-             "note": "兩位主角各自計算，進最終戰前務必兩邊都檢查一次"},
+             "note": "兩位主角各自計算，進最終戰前務必兩邊都檢查一次；看到心理變態圖示出現斜線就立刻改射四肢非致命回復"},
             {"id": "chk.c5.save-end", "cat": "prep", "m": "p-protective-custody",
              "title": "走進亞伯事務所開始〈保護性拘留〉前：獨立手動另存一格＋補滿裝備",
              "note": "之後連打兩關直到片尾不能存檔；留著這格獨立存檔，破關後隨時可重讀體驗各種結局分支"},
             {"id": "chk.c5.choice", "cat": "end", "m": "p-the-end-of-the-road",
              "title": "最好結局選法：拒絕門德茲交易 → 選「游過去」並及時撤離；片尾字幕別跳過",
-             "note": "片尾名單後面還有一段收尾畫面，點繼續即可回到自由探索"},
+             "note": "片尾名單後面還有一段收尾畫面，點繼續即可回到自由探索（破關前達 $2,000,000 會再拿 $200,000 利息）"},
         ],
     },
     {
@@ -208,16 +246,17 @@ CHAPTER_CHECKLISTS = [
              "note": "加上第 1 章陽台冥想共 18 次，解鎖獎盃〈正向心態〉"},
             {"id": "chk.post.trophies", "cat": "do",
              "title": "補齊特殊技巧獎盃：海洋沙灘騎機車 60 秒內踢倒 10 人、搶運鈔車、偷坦克與客機",
-             "note": "騎機車按 ⟦□⟧／X 踢人；在罪惡市國際機場登機門偷客機飛離 1 公里；偷犀牛坦克並交戰"},
+             "note": "騎機車按 ⟦□⟧／X 踢人；在罪惡市國際機場登機門偷客機飛離 1 公里；偷犀牛坦克並交戰；若結局選保護路線可回哈姆雷特布萊恩車庫領回第一台勁牛與 1922 手槍"},
             {"id": "chk.post.cheats", "cat": "prep",
              "title": "玩秘技前先另開獨立存檔！",
-             "note": "破關後可陸續解鎖 61 組秘技，但啟用任何秘技後該次遊玩會停用獎盃與存檔"},
+             "note": "破關後可陸續解鎖 61 組秘技（靶場解 3 組彈藥、各類挑戰滿 5/10 項解載具、全 80 項解天煞戰鬥機），啟用任一秘技該次遊玩即停用獎盃與存檔"},
         ],
     },
 ]
 
 # 掛在關鍵任務節點卡內的行內提醒（引用上方同一組 chk.* ID，兩邊勾選即時同步！）
 MISSION_TODOS = {
+    "p-pipework": ["chk.c1.pipework-loot"],
     "p-just-a-scratch": ["chk.c1.scratch"],
     "p-island-dreams": ["chk.c1.shark"],
     "p-building-a-life": ["chk.c1.crab-outpost", "chk.c1.bunker-rpg"],
@@ -225,35 +264,41 @@ MISSION_TODOS = {
     "p-down-to-earth": ["chk.c1.meditation"],
     "y-793266265": ["chk.c1.shirley"],
     "p-swamped": ["chk.c1.donnie-pay"],
-    "p-don-gone": ["chk.c1.donnie-gun"],
+    "p-don-gone": ["chk.c1.donnie-gun", "chk.c1.donnie-glasses"],
     "p-donnies-lost-drugs": ["chk.c1.donnie-wreck"],
-    "p-recalibration": ["chk.c1.bed-cash", "chk.c1.save-money"],
-    "p-tourist-trap": ["chk.c1.meditation", "chk.c1.bed-cash", "chk.c1.save-money"],
+    "p-recalibration": ["chk.c1.bed-cash", "chk.c1.mags", "chk.c1.save-money"],
+    "p-tourist-trap": ["chk.c1.meditation", "chk.c1.bed-cash", "chk.c1.mags", "chk.c1.save-money"],
     "p-whats-in-the-bag": ["chk.c2.motel-loot", "chk.c2.old-stash"],
     "p-overnight-charges": ["chk.c2.linda-first", "chk.c2.wyman"],
+    "p-girls-trip": ["chk.c2.vicki-dance"],
     "p-pick-up-a-gun": ["chk.c2.guns-back"],
     "p-moses": ["chk.c2.moses-car"],
     "p-ambulance-chaser": ["chk.c2.ambulance"],
+    "y-1394969972": ["chk.c2.alvan"],
+    "y-1747845821": ["chk.c2.attr"],
     "p-prepare-for-vice-city": ["chk.c2.keep-15k"],
-    "p-checking-out": ["chk.c2.motel-loot", "chk.c2.wyman", "chk.c2.keep-15k", "chk.c2.checkout"],
+    "p-checking-out": ["chk.c2.motel-loot", "chk.c2.wyman", "chk.c2.alvan", "chk.c2.keep-15k", "chk.c2.checkout"],
     "p-welcome-to-vice-city": ["chk.c3.yago", "chk.c3.growler"],
     "p-dubious-provenance": ["chk.c3.halifax"],
     "p-yasmanis-jewelry-jobs": ["chk.c3.jewelry"],
     "p-top-billing": ["chk.c3.club-vip"],
     "p-credit-check": ["chk.c3.credit"],
-    "p-clonin-keys": ["chk.c3.randy"],
+    "p-clonin-keys": ["chk.c3.randy", "chk.c3.drequan-dubsta"],
     "p-ride-or-die": ["chk.c3.sneakers"],
+    "y-1980847971": ["chk.c3.tyrone-labs"],
     "p-safe-word": ["chk.c3.safeword-gun"],
     "p-the-missing-link": ["chk.c3.monty-gun"],
     "p-bricked-up": ["chk.c3.bricked-bricks"],
-    "p-south-leonida-real-estate": ["chk.c3.growler", "chk.c3.bayside-mags"],
-    "p-the-cartel-heist": ["chk.c3.growler", "chk.c3.bayside-mags", "chk.c3.heist-prep", "chk.c3.leave-apt"],
+    "p-south-leonida-real-estate": ["chk.c3.growler", "chk.c3.1010", "chk.c3.bayside-mags"],
+    "p-the-cartel-heist": ["chk.c3.growler", "chk.c3.1010", "chk.c3.bayside-mags", "chk.c3.heist-prep", "chk.c3.leave-apt"],
+    "p-another-life": ["chk.c4.raul-vault"],
     "p-pay-abes-fee": ["chk.c4.abe-75k"],
+    "p-blood-sweat-and-gear": ["chk.c4.gym-mag"],
     "p-bad-driver": ["chk.c4.bad-driver"],
     "p-free-call": ["chk.c4.shayna"],
     "p-power-play": ["chk.c4.bad-driver"],
-    "p-thats-where-the-money-is": ["chk.c4.vaults"],
-    "p-sunset": ["chk.c4.bad-driver", "chk.c4.shayna", "chk.c4.sunset"],
+    "p-thats-where-the-money-is": ["chk.c4.vaults", "chk.c4.savings-order"],
+    "p-sunset": ["chk.c4.bad-driver", "chk.c4.shayna", "chk.c4.gym-mag", "chk.c4.sunset"],
     "p-unfinished-business": ["chk.c5.abe-fee", "chk.c5.2m", "chk.c5.romance", "chk.c5.profile"],
     "p-pay-abes-fee-ch5": ["chk.c5.abe-fee"],
     "p-protective-custody": ["chk.c5.2m", "chk.c5.romance", "chk.c5.profile", "chk.c5.save-end"],
@@ -366,17 +411,31 @@ MISSION_OVERRIDES = {
             "若找店內黃牛買鞋，原價 $1,580 選「**殺價**」可砍到 **$1,200**；到 VIP 區給保鑣看鞋即可放行（沒鞋可花 $250 賄賂或等德瑞冠出面）",
         ],
     },
+    "p-the-missing-link": {
+        "keys": [
+            "**會錯過**：開始替安德莉亞清路後，打倒第一個敵人就**先回剛才拍照的房間地板撿走 Monty's 1992 手槍**，往前推進即拿不到",
+            "**完美審訊（攸關第 3 章銀行大案完美撤退）**：用挖土機逼問蒙提時**別太早沉進水裡**，等他親口說出「**289**」後再丟進水池，右上角才會跳出【已完全審訊】；丟早了立刻讀檢查點重來",
+        ],
+    },
     "p-the-cartel-heist": {
         "keys": [
-            "**乾淨脫身 4 條件**：〈公司資產〉全貨保住 ＋ 〈電信炸騙〉3 座基地台全炸 ＋ 〈安全詞〉練開保險箱 ＋ 別提早觸發警報、進金庫先拿齊中間 **10 疊大鈔（$1,000 萬）**",
-            "開打前務必**手動另存一格**；打完後進公寓開〈海洋沙灘〉就會搬離海灣公寓進入第 4 章",
+            "**完美無追車撤退 4 條件**：①〈公司資產〉貨箱絕不掉落 → ②〈失落環節〉完美審訊（說出 289）→ ③〈電信炸騙〉3 座基地台全炸 → ④ 開「**簡化小遊戲**」用最快速度勾住發光機關且必須聽到「**叮**」一聲（進金庫顯示 **55 秒**即成功）",
+            "**先別盲目追求完美撤退**：完美行動妮可存活且無追車戲，但**不完美撤退反而多出精彩追車橋段、專屬復仇支線與新載具**；強烈建議進任務前**手動另存一格**，兩邊都體驗！",
+            "開打前務必另存，進金庫警報響前先裝齊中間 10 疊大鈔；打完回公寓開〈海洋沙灘〉即進第 4 章",
         ],
     },
     "p-bad-driver": {
         "sum": "會錯過！〈終極狂歡〉後開放，開始〈權力遊戲〉就會永久消失；殺掉菲利佩拿 $20,000，放走會送你專屬車",
         "keys": [
             "**永久錯過警示**：一進入〈權力遊戲〉這個任務就會直接消失，務必在這之前先做完",
-            "找到菲利佩後的選擇：殺掉立刻拿 **$20,000**；放走他之後會留下他的車給你領取",
+            "找到菲利佩後的選擇：殺掉立刻拿 **$20,000**；放走他之後會留下他的車（黑色 '80 絕緻穿刺者）給你領取",
+        ],
+    },
+    "p-headliners": {
+        "keys": [
+            "VIP 桌**決定報酬**：建議選唐納泰羅的助理、遊戲開發者、KD（切忌給門口的麻煩人物），之後要請走一桌就請走遊戲開發者賺最高收益；換桌時**別動馬利克那桌**",
+            "**會錯過武器**：任務尾聲選擇**留下**時，離場前到 DJ 台後方樓梯左側的儲藏室裡間撿起獨特手槍 **DWNPLY's K17**",
+            "樓上大個子近身戰最強且戴著指虎：務必先閃拳，打到一段後拿吧台上的刀捅他",
         ],
     },
     "p-heist-plans-in-place": {
@@ -570,9 +629,13 @@ _TW_TERMS = [
     (re.compile(r"鏈接"), "連結"),
     (re.compile(r"聯繫"), "聯絡"),
     (re.compile(r"拉滿"), "衝滿"),
-    (re.compile(r"網絡"), "網路"),
+    (re.compile(r"網[絡]"), "網路"),
     (re.compile(r"聯網"), "連網"),
     (re.compile(r"路書"), "攻略"),
+    (re.compile(r"後備[箱廂]"), "後車廂"),
+    (re.compile(r"短信"), "簡訊"),
+    (re.compile(r"左搖[杆桿]"), "左類比"),
+    (re.compile(r"右搖[杆桿]"), "右類比"),
     (re.compile(r"任務【([^】]+)】"), r"任務〈\1〉"),
     (re.compile(r"獎盃【([^】]+)】"), r"獎盃〈\1〉"),
     (re.compile(r"【([^】]+)】"), r"〈\1〉"),
@@ -647,7 +710,7 @@ CHAPTER_PONR = {
 # 實測確認的保險箱、門鎖與電腦密碼（依章節分組，自動套用防雷上限）
 # fixed=1 表示主線固定密碼每人相同；據點與探索密碼若個別存檔偶有變動，note 會指明現場線索位置
 SAFE_DOOR_CODES = [
-    # 第 1 章
+    # 第 1 章（任務／早期探索）
     {"id": "code.c1.lab", "ch": 1, "cat": "主線", "fixed": 1, "code": "0420",
      "name": "月長石精品店製毒室門鎖", "where": "第 1 章・〈實驗室費用〉", "m": "p-lab-fees",
      "note": "任務內店員也會提示密碼"},
@@ -655,18 +718,51 @@ SAFE_DOOR_CODES = [
      "name": "布萊恩的儲藏庫小巷門鎖", "where": "第 1 章・〈實驗室費用〉／賣沉船毒品", "m": "p-lab-fees",
      "note": "〈唐尼弄丟的貨〉撈回毒品後同樣送這裡賣 $1,200"},
     {"id": "code.c1.crab-pc", "ch": 1, "cat": "探索", "fixed": 0, "code": "CLEAVES",
-     "name": "螃蟹研究站客廳電腦密碼", "where": "Pelican Valley 廢棄研究站",
+     "name": "佩利肯谷螃蟹研究站電腦密碼", "where": "Pelican Valley 廢棄研究站",
      "note": "先開屋旁電箱通電；密碼刻在臥室木地板上，用完電腦記得按提示躲巨蟹突襲"},
     {"id": "code.c1.crab-safe", "ch": 1, "cat": "探索", "fixed": 0, "code": "0072",
-     "name": "螃蟹研究站屋內保險箱", "where": "Pelican Valley 廢棄研究站",
+     "name": "佩利肯谷螃蟹研究站屋內保險箱", "where": "Pelican Valley 廢棄研究站",
      "note": "電腦提示「成功編號乘以二」，旁邊棚屋實驗紀錄寫 0036 × 2 = 0072"},
     {"id": "code.c1.crab-door", "ch": 1, "cat": "探索", "fixed": 0, "code": "0212",
-     "name": "螃蟹研究站木棧道盡頭船屋門鎖", "where": "Pelican Valley 廢棄研究站",
+     "name": "佩利肯谷螃蟹研究站船屋白門", "where": "Pelican Valley 廢棄研究站",
      "note": "開門可免費拿獨特衝鋒槍 Crabshack VF5 ＋ $10,000 贓物袋，門旁開關可開閘門開走水上摩托車"},
     {"id": "code.c1.party-garage", "ch": 1, "cat": "探索", "fixed": 0, "code": "092319",
-     "name": "蘭托礁島派對屋車庫門鎖", "where": "蘭托礁島（Key Lento）",
-     "note": "自由探索密碼，若個別存檔不同請掃描現場筆記"},
-    # 第 2 章
+     "name": "蘭托礁島派對別墅車庫門鎖（非凡蛛網風情）", "where": "蘭托礁島（Dolphin Drive）",
+     "note": "車庫靠水那側鍵盤；廚房左牆紅色跑車照片右下角印著 09/23/19（開頭的 0 也要輸入）"},
+    {"id": "code.c1.flush", "ch": 1, "cat": "探索", "fixed": 1, "code": "8554013",
+     "name": "〈最後一沖〉CANTCLONETHIS89 總部鐵捲門", "where": "葛洛麗安納礁島汙水處理廠（掃公廁 QR 觸發）",
+     "note": "WhatUp 群組「拒沖分子」約見面後開灰色鐵捲門用；完成可永久提升角色體力上限"},
+    {"id": "code.c1.horsemen", "ch": 1, "cat": "探索", "fixed": 0, "code": "7304",
+     "name": "〈四騎士紀念碑〉塔拉洛哥湖第 6 間小屋二樓門鎖", "where": "塔拉洛哥湖西側 Evergreen 小屋",
+     "note": "內含獨特「塔拉洛哥儀式小刀」與 $67,000+ 珠寶（可賣給亞斯馬尼）；游過湖從山坡繞哨兵上樓"},
+    {"id": "code.c1.orchard", "ch": 1, "cat": "探索", "fixed": 0, "code": "360782",
+     "name": "紅蘋果園農場車庫鍵盤", "where": "Red Apple Orchard",
+     "note": "自由探索密碼門"},
+    {"id": "code.c1.blackeagle-door", "ch": 1, "cat": "探索", "fixed": 0, "code": "789987",
+     "name": "黑鵰倉庫（Black Eagle）後辦公室門鎖", "where": "Black Eagle Warehouse",
+     "note": "進入後室內還有第二組保險箱密碼 031462"},
+    {"id": "code.c1.blackeagle-safe", "ch": 1, "cat": "探索", "fixed": 0, "code": "031462",
+     "name": "黑鵰倉庫（Black Eagle）後辦公室保險箱", "where": "Black Eagle Warehouse",
+     "note": "開頭的 0 要輸入"},
+    {"id": "code.c1.frampton", "ch": 1, "cat": "探索", "fixed": 0, "code": "3612",
+     "name": "法蘭普頓群島山坡地堡門", "where": "Frampton Islands",
+     "note": "自由探索地堡入口密碼"},
+    {"id": "code.c1.gabriella", "ch": 1, "cat": "探索", "fixed": 0, "code": "0521",
+     "name": "沉船加芙列拉號艦橋 Titanvault 保險箱", "where": "Gabriella Shipwreck",
+     "note": "無法用黏彈或火箭筒炸開，只能輸入密碼 0521（開頭的 0 必按）"},
+    {"id": "code.c1.burg1", "ch": 1, "cat": "探索", "fixed": 0, "code": "80085",
+     "name": "水下研究站 BURG 設施 1 保險箱", "where": "BURG Facility 1（水下）",
+     "note": "潛水進入水下設施開啟保險箱"},
+    {"id": "code.c1.emerald", "ch": 1, "cat": "探索", "fixed": 0, "code": "23554",
+     "name": "翡翠泉（Emerald Springs）廢棄房屋保險箱", "where": "凱利郡・Emerald Springs",
+     "note": "自由探索密碼"},
+    {"id": "code.c1.keyline", "ch": 1, "cat": "探索", "fixed": 0, "code": "3401",
+     "name": "輪廓繪師塗裝廠（Keyline Paint Shop）保險箱", "where": "Keyline Paint Shop",
+     "note": "個別存檔可能略有不同，開不起來請看店內現場紙條"},
+    {"id": "code.c1.stormy", "ch": 1, "cat": "探索", "fixed": 0, "code": "7869",
+     "name": "Stormy 保險箱", "where": "自由探索地點",
+     "note": "線索寫在屋內電腦的電子郵件中"},
+    # 第 2 章（汽車旅館＆蓋爾霍恩港據點）
     {"id": "code.c2.delights", "ch": 2, "cat": "主線", "fixed": 1, "code": "2008",
      "name": "Delights 俱樂部辦公室保險箱", "where": "第 2 章・〈午後歡豔〉", "m": "p-afternoon-delight",
      "note": "任務開始後維吉會傳簡訊告知密碼，須推進到此任務才可開啟"},
@@ -675,50 +771,140 @@ SAFE_DOOR_CODES = [
      "note": "進大門左轉上樓撞球桌旁；密碼寫在船廠右側辦公室牆上地圖（同張地圖會一次列出保齡球館與旅館密碼）"},
     {"id": "code.c2.kingpin", "ch": 2, "cat": "據點", "fixed": 0, "code": "0300",
      "name": "霸道保齡球館辦公室保險箱", "where": "蓋爾霍恩港・Kingpin Bowling", "m": "p-hit-kingpin-bowling",
-     "note": "在儲藏室旁辦公室左後角；注意密碼寫在 Brooks Boatworks 牆上地圖（不在保齡球館內），部分版本亦可能為 0330"},
+     "note": "在儲藏室旁辦公室左後角（開頭 0 必打）；注意密碼寫在 Brooks Boatworks 牆上地圖（不在保齡球館內），部分版本為 0330"},
     {"id": "code.c2.cascara", "ch": 2, "cat": "據點", "fixed": 0, "code": "6969",
-     "name": "La Cascara 汽車旅館頂樓保險箱", "where": "蓋爾霍恩港・Kolt & Associates 據點",
-     "note": "在頂樓中央小房內；若個別存檔不同可回 Brooks Boatworks 牆上地圖確認"},
+     "name": "La Cascara 汽車旅館頂樓副手房保險箱", "where": "蓋爾霍恩港・Kolt & Associates 據點",
+     "note": "頂樓西北側房間（放獨特衝鋒槍房間隔壁）；炸開會燒掉部分現金，輸入 6969 最划算"},
     {"id": "code.c2.sunrise", "ch": 2, "cat": "據點", "fixed": 0, "code": "6769",
      "name": "日出露營公園碼頭屋保險箱", "where": "Sunrise RV Park・翠鳥幫據點",
-     "note": "據點碼頭建築內；若無效請檢查據點內桌面筆記"},
+     "note": "南側碼頭最裡面建築；紙條放在櫃檯後方小保險箱處（看過手機筆記會自動記下）"},
     {"id": "code.c2.nova", "ch": 2, "cat": "據點", "fixed": 0, "code": "7777",
      "name": "Nova 汽車報廢場車庫保險箱", "where": "哈姆雷特（Hamlet）・M7 據點",
-     "note": "廢棄校車旁車庫儲藏室內；密碼印在同車庫內 77 年老爺車車牌上"},
+     "note": "廢棄校車旁車庫儲藏室內；密碼漆在保險箱後方／對面牆上"},
     {"id": "code.c2.farmfix", "ch": 2, "cat": "據點", "fixed": 0, "code": "2121",
      "name": "Farm Fix 製毒廠二樓辦公室保險箱", "where": "貝爾維爾（Belville）・Final Chapter 據點",
-     "note": "主廠房二樓天橋辦公室；現場密碼寫在後房發光櫃右側工作台記事本"},
+     "note": "做完凱爾任務線可讓他幫忙清空敵人；紙條寫在一樓後房包裝工作台筆記本"},
+    {"id": "code.c2.biker", "ch": 2, "cat": "據點", "fixed": 0, "code": "1982",
+     "name": "摩托幫巢穴（渴狼酒吧）撞球廳後室保險箱", "where": "貝爾維爾（Belville）・Final Chapter 據點",
+     "note": "黑旗幫派成立年份 1982（印在牆上旗幟）；旁邊可順手撿〈自由馳騁霍克與立德 .38〉＋騎走紫摩"},
+    {"id": "code.c2.fish", "ch": 2, "cat": "據點", "fixed": 0, "code": "1886",
+     "name": "龐馬漁業倉庫（Palmer Fishing）二樓保險箱", "where": "山貓礁島・La Polilla Negra 據點",
+     "note": "一樓互動電腦取得（部分存檔為 1887）"},
+    {"id": "code.c2.watson", "ch": 2, "cat": "據點", "fixed": 0, "code": "1819",
+     "name": "華森灣藏身處二樓廚房微波爐下保險箱", "where": "華森灣・La Polilla Negra 據點",
+     "note": "廚房窗邊筆電郵件有寫"},
+    {"id": "code.c2.laundromat", "ch": 2, "cat": "據點", "fixed": 0, "code": "62412",
+     "name": "貝維爾廢棄自助洗衣店加固保險箱", "where": "貝爾維爾西北部・摩托幫巢穴南側",
+     "note": "密碼看貨架塗鴉或收藏卡下方"},
     {"id": "code.c2.cottonmouth", "ch": 2, "cat": "探索", "fixed": 0, "code": "44017",
-     "name": "Cottonmouth 湖拖車保險箱", "where": "Cottonmouth Lake",
-     "note": "密碼藏在拖車牆上照片堆之間"},
+     "name": "Cottonmouth 湖廢棄拖車微波爐下保險箱", "where": "Cottonmouth Lake（南側小島燒毀營地）",
+     "note": "五位數密碼，藏在拖車牆上照片堆之間"},
     {"id": "code.c2.vamos", "ch": 2, "cat": "探索", "fixed": 0, "code": "2727",
-     "name": "藏有 '74 Vamos 的上鎖車庫", "where": "Grayson",
-     "note": "自由探索密碼，開啟可免費開走經典車款"},
-    # 第 3 章
+     "name": "摩露西邊巴默思車庫（藏 '74 瓦魔獅）側門", "where": "Grayson（摩西偷車目標／自由探索）",
+     "note": "左側大屋門後牆上到處貼著 2727，到右側車庫側門輸入即可開走免費 '74 瓦魔獅"},
+    {"id": "code.c2.moreau", "ch": 2, "cat": "探索", "fixed": 0, "code": "6156",
+     "name": "摩露拖車屋車庫門鎖", "where": "Grayson / Moreau",
+     "note": "自由探索密碼"},
+    {"id": "code.c2.belpoint", "ch": 2, "cat": "探索", "fixed": 0, "code": "731997",
+     "name": "貝爾嶼〈極限男力靜修營〉翻覆遊艇保險箱", "where": "卡普里以西・Belpoint Island",
+     "note": "破解貝爾嶼火鶴屠殺謎題期間的遊艇保險箱"},
+    {"id": "code.c2.ambrosia-garage", "ch": 2, "cat": "探索", "fixed": 0, "code": "120113",
+     "name": "安柏希亞西側房屋外部車庫鍵盤", "where": "安柏希亞（Ambrosia）以西",
+     "note": "內停〈克萊斯科解放者公馬〉"},
+    {"id": "code.c2.gellhorn-trailer", "ch": 2, "cat": "探索", "fixed": 0, "code": "5710",
+     "name": "蓋爾霍恩港拖車屋小保險箱", "where": "蓋爾霍恩港",
+     "note": "個別存檔可能略有不同，請兼看現場紙條"},
+    {"id": "code.c2.mcd", "ch": 2, "cat": "探索", "fixed": 0, "code": "4242",
+     "name": "大天汽車旅館 115 號房浴室旁保險箱", "where": "格雷森一帶",
+     "note": "可得武器〈癮君子 K17 MCD〉"},
+    {"id": "code.c2.marina", "ch": 2, "cat": "探索", "fixed": 0, "code": "招牌電話末四碼",
+     "name": "皇家灣小碼頭（Royal Bay Marina）二樓保險箱", "where": "皇家灣小碼頭",
+     "note": "依每個存檔隨機：進倉庫前看正面招牌電話末四碼（含開頭 0，常見如 0135）"},
+    # 第 3 章（罪惡市主線、珠寶、銀行、蘭迪、總統地堡與隱藏車庫）
     {"id": "code.c3.first", "ch": 3, "cat": "主線", "fixed": 1, "code": "2404",
      "name": "〈第一印象〉開場車庫門鎖", "where": "第 3 章・〈第一印象〉", "m": "p-first-impressions",
-     "note": "主線固定密碼"},
+     "note": "主線固定密碼，手機備忘錄也有記"},
     {"id": "code.c3.pawn", "ch": 3, "cat": "主線", "fixed": 1, "code": "1680",
      "name": "Casa de Empeño 當鋪保險箱", "where": "第 3 章・〈亞斯馬尼的珠寶活〉", "m": "p-yasmanis-jewelry-jobs",
-     "note": "建議先搶這家可順手拿撬鎖槍；日後自由再搶同一家時密碼可能會重新隨機"},
+     "note": "建議先搶這家換取撬鎖槍；任務外自由重搶時密碼會隨機重抽（記得現場問店員或看紙條）"},
     {"id": "code.c3.richardson", "ch": 3, "cat": "主線", "fixed": 1, "code": "6815",
      "name": "Richardson 珠寶店保險箱", "where": "第 3 章・〈亞斯馬尼的珠寶活〉", "m": "p-yasmanis-jewelry-jobs",
-     "note": "主線搶劫固定密碼"},
+     "note": "主線搶劫固定密碼（日後重搶要現場找）"},
     {"id": "code.c3.donovan", "ch": 3, "cat": "主線", "fixed": 1, "code": "0104",
      "name": "Donovan Banks & Co. 珠寶店保險箱", "where": "第 3 章・〈亞斯馬尼的珠寶活〉", "m": "p-yasmanis-jewelry-jobs",
-     "note": "主線搶劫固定密碼"},
+     "note": "主線搶劫固定密碼（開頭 0 必按）"},
+    {"id": "code.c3.kowalski", "ch": 3, "cat": "主線", "fixed": 1, "code": "1282",
+     "name": "科瓦斯基珠寶店（Kowalski）保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼珠寶差事任務期間固定，日後重搶請找現場紙條或威脅店員"},
+    {"id": "code.c3.skala", "ch": 3, "cat": "主線", "fixed": 1, "code": "2407",
+     "name": "絲卡拉珠寶（Skala）大廳旁房保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定"},
+    {"id": "code.c3.rococo", "ch": 3, "cat": "主線", "fixed": 1, "code": "5853",
+     "name": "富麗洛可可（Rococo Rich）鍵盤保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定"},
+    {"id": "code.c3.covgari", "ch": 3, "cat": "主線", "fixed": 1, "code": "0502",
+     "name": "絝格麗（Covgari）店內保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定（開頭 0 必按）"},
+    {"id": "code.c3.roval", "ch": 3, "cat": "主線", "fixed": 1, "code": "7256",
+     "name": "羅瓦珠寶（Roval Jewelry）店內保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定"},
+    {"id": "code.c3.blanc", "ch": 3, "cat": "主線", "fixed": 1, "code": "1632",
+     "name": "布蘭吉魯（Blanc & Giroux）店內保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定"},
+    {"id": "code.c3.icegem", "ch": 3, "cat": "主線", "fixed": 1, "code": "2532",
+     "name": "冰寶鑽石與名錶（Icegem）保險箱", "where": "第 3 章・亞斯馬尼任務期間", "m": "p-yasmanis-jewelry-jobs",
+     "note": "僅限亞斯馬尼任務期間固定"},
+    {"id": "code.c3.bank-ocean", "ch": 3, "cat": "據點", "fixed": 0, "code": "0161",
+     "name": "海濱銀行・海洋沙灘分行（銀行線報期間）", "where": "Ocean Beach Shorefront", "m": "p-credit-check",
+     "note": "僅限向亞斯馬尼購買小型銀行線報當次有效（開頭 0 必按）"},
+    {"id": "code.c3.bank-down", "ch": 3, "cat": "據點", "fixed": 0, "code": "3101",
+     "name": "海濱銀行・市中心分行（銀行線報期間）", "where": "Downtown Shorefront", "m": "p-credit-check",
+     "note": "僅限購買亞斯馬尼線報當次有效"},
+    {"id": "code.c3.bank-amb", "ch": 3, "cat": "據點", "fixed": 0, "code": "7468",
+     "name": "海濱銀行・安柏希亞分行（銀行線報期間）", "where": "Ambrosia Shorefront", "m": "p-credit-check",
+     "note": "僅限購買亞斯馬尼線報當次有效"},
+    {"id": "code.c3.bank-fleeca", "ch": 3, "cat": "據點", "fixed": 0, "code": "9283",
+     "name": "全福銀行・海洋沙灘分行（銀行線報期間）", "where": "Ocean Beach Fleeca", "m": "p-credit-check",
+     "note": "僅限購買亞斯馬尼線報當次有效"},
+    {"id": "code.c3.mallrats", "ch": 3, "cat": "探索", "fixed": 1, "code": "4207",
+     "name": "〈商場鼠竄〉珠寶店後室保險箱", "where": "第 3 章・比利支線〈商場鼠竄〉", "m": "p-clonin-keys",
+     "note": "僅限該支線任務中開啟，逃出會合比利車隊前順手搶走德瑞冠寬體 Dubsta"},
+    {"id": "code.c3.randy", "ch": 3, "cat": "探索", "fixed": 0, "code": "5270",
+     "name": "蘭迪清單 '96 煉獄魔：跨城區警局停車場 7 樓南側樓梯門", "where": "第 3 章・蘭迪願望清單", "m": "p-clonin-keys",
+     "note": "向蘭迪討取該車提示時他會傳給你這組門鎖密碼"},
+    {"id": "code.c3.kittylitter", "ch": 3, "cat": "探索", "fixed": 1, "code": "1999",
+     "name": "〈摧毀實驗室〉巴爾塞羅北側實驗室鐵捲門", "where": "罪惡市・巴爾塞羅", "m": "y-1980847971",
+     "note": "門旁牆寫 Billboard 與箭頭，抬頭看大型廣告看板即可看到 1999"},
+    {"id": "code.c3.1010", "ch": 3, "cat": "探索", "fixed": 1, "code": "1010",
+     "name": "1010 隱藏車庫（古羅帝 1010 獵豹）", "where": "索爾頓南端（Slator Towing 搶點正北）",
+     "note": "第 3 章進度 40%～50% 內互動 Snapmatic @1010 貼文並拍齊 5 幅壁畫後輸 1010 開車庫"},
     {"id": "code.c3.sneaker", "ch": 3, "cat": "據點", "fixed": 0, "code": "4124",
-     "name": "非法球鞋交易據點保險箱", "where": "罪惡市・San4San 據點",
-     "note": "幫派據點密碼，若個別存檔有變動請查看現場線索"},
+     "name": "非法球鞋買賣據點（對面黃公寓 12 號房）保險箱", "where": "La Perle・San4San 據點",
+     "note": "紙條藏在球鞋店後室小保險箱裡（店內那個不用密碼）"},
     {"id": "code.c3.janjak", "ch": 3, "cat": "據點", "fixed": 0, "code": "4444",
-     "name": "Janjak 車庫保險箱", "where": "La Perle・San4San 據點",
-     "note": "幫派據點密碼"},
+     "name": "尚雅克汽車修理廠後室保險箱", "where": "La Perle・San4San 據點",
+     "note": "紙條貼在冰箱門上；屋頂艙口旁另可撿〈霍克與立德裁決者〉"},
     {"id": "code.c3.guardia", "ch": 3, "cat": "據點", "fixed": 0, "code": "1965",
-     "name": "Casa Guardia 保險箱", "where": "小古巴（Little Cuba）・Guardia 兄弟據點",
-     "note": "幫派據點密碼"},
-    {"id": "code.c3.saber", "ch": 3, "cat": "據點", "fixed": 0, "code": "8046",
-     "name": "Saber 貨運場保險箱", "where": "小古巴（Little Cuba）・Guardia 兄弟據點",
-     "note": "幫派據點密碼"},
+     "name": "Casa Guardia 二樓保險箱", "where": "小古巴・Guardia 兄弟據點",
+     "note": "密碼記在〈賽勃海運設施〉牆上地圖"},
+    {"id": "code.c3.saber-yard", "ch": 3, "cat": "據點", "fixed": 0, "code": "8046",
+     "name": "賽勃海運貨櫃場（Saber Shipping Yard）保險箱", "where": "小古巴・Guardia 兄弟據點",
+     "note": "密碼記在〈賽勃海運設施〉牆上地圖"},
+    {"id": "code.c3.saber-fac", "ch": 3, "cat": "據點", "fixed": 0, "code": "1122",
+     "name": "賽勃海運設施（Saber Shipping Facility）樓梯旁辦公室保險箱", "where": "巴爾塞羅・Guardia 兄弟據點",
+     "note": "潛行未被發現時保險箱本就敞開；被發現鎖上則輸 1122"},
+    {"id": "code.c3.leonida-carrier", "ch": 3, "cat": "據點", "fixed": 0, "code": "9256",
+     "name": "雷歐奈達運輸倉庫保險箱（軍火走私犯卡馬喬）", "where": "巴爾塞羅・Guardia 據點",
+     "note": "隔壁房筆記本有寫；搶完可拿點金手名錶、GRX556 步槍與自帶絞盤的卡馬喬越野車"},
+    {"id": "code.c3.cigar", "ch": 3, "cat": "據點", "fixed": 0, "code": "1426",
+     "name": "雪茄進口偽裝門面（La Perle 酒行後門）", "where": "La Perle 南側 Palmis Liquor",
+     "note": "沒先記密碼也能用槍威脅收銀員問出"},
+    {"id": "code.c3.chatfield", "ch": 3, "cat": "據點", "fixed": 0, "code": "5800",
+     "name": "查特菲爾德倉儲物流公司二樓保險箱", "where": "沃克斯曼島・Pay 'n' Spray 北側",
+     "note": "密碼寫在場地北側貨櫃內筆電上；對面武器箱拿〈四分之一英里 ES9〉＋門口黃箱拿紫水艾梅魯斯"},
+    {"id": "code.c3.carter", "ch": 3, "cat": "據點", "fixed": 0, "code": "現場綠色便條",
+     "name": "卡特礦業船庫（Carter Mining）進門左後方保險箱", "where": "拉莫克斯郡最北端 Bonanza",
+     "note": "每個存檔隨機不同（常見 9842／0886／6019／2416），務必看附近木桌上的綠色便條"},
     {"id": "code.c3.auntie", "ch": 3, "cat": "探索", "fixed": 0, "code": "92665",
      "name": "La Perle 隱藏車庫（免費粉紅 Pfister Growler）", "where": "La Perle・Auntie's Place 旁（Del Rio Blvd）", "m": "p-welcome-to-vice-city",
      "note": "需先在海灣公寓 201 解開臥室筆電（走廊照 Muffins ＋ 梳妝台便條正面 Queen ＋ 反面 15）並讀過「Unknown」訊息後才開得動！第 3 章限定，搬家後失效"},
@@ -726,8 +912,27 @@ SAFE_DOOR_CODES = [
      "name": "Marbelle 飯店保險箱（沉默之丘彩蛋）", "where": "Crosstown・NW 8th St",
      "note": "從後門進廢棄飯店上樓觸發異世界驚魂、屋頂舊紙條記著密碼；內含現金與 Crowex Ambassador 'Breakfast' 收藏名錶"},
     {"id": "code.c3.kalaga", "ch": 3, "cat": "探索", "fixed": 0, "code": "69185",
-     "name": "卡拉加山國家公園上鎖門", "where": "卡拉加山國家公園（Mount Kalaga）",
-     "note": "自由探索門鎖密碼"},
+     "name": "卡拉加山石丘防火瞭望塔棚屋（滑行的人日誌）", "where": "卡拉加山國家公園（Mount Kalaga）",
+     "note": "棚屋內有〈石丘日誌〉，是滑行的人與 UFO 綁架謎題關鍵線索之一"},
+    {"id": "code.c3.russo-gate", "ch": 3, "cat": "探索", "fixed": 1, "code": "010317",
+     "name": "總統地堡 ①・鯊牙島門口密碼鎖", "where": "鯊牙島（消沙北側）",
+     "note": "需從市中心老兵問起後依線索解鎖第一座總統地堡"},
+    {"id": "code.c3.russo-safe", "ch": 3, "cat": "探索", "fixed": 1, "code": "2975",
+     "name": "總統地堡 ①・總統辦公室保險箱（魯索 1922 手槍）", "where": "鯊牙島總統地堡內",
+     "note": "收音機念 5297 配合桌上手寫協議 #2（2341 重排為 2975），內含〈魯索的 1922〉與第二座地堡線索"},
+    {"id": "code.c3.russo-hatch", "ch": 3, "cat": "探索", "fixed": 1, "code": "085355",
+     "name": "總統地堡 ②・北馬里亞納郡樹上鍵盤（開地上艙門）", "where": "北馬里亞納郡大松鎮 / Tora Cove",
+     "note": "對應第一座保險箱照片背面 OBSESS 密碼；地堡內有〈冷戰 556〉＋ 出眾坦克"},
+    {"id": "code.c3.russo-lab", "ch": 3, "cat": "探索", "fixed": 1, "code": "090607",
+     "name": "總統地堡 ②・洗腦計畫地下實驗室鍵盤", "where": "刺殺盧梭總統秘密關卡內（過去時間線）",
+     "note": "與前台時鐘互動切回過去後輸入 090607（部分顯示為 90607）開啟門鎖"},
+    {"id": "code.c3.russo-pc", "ch": 3, "cat": "探索", "fixed": 1, "code": "0612",
+     "name": "總統地堡 ②・洗腦計畫電腦密碼（President Russo 0612）", "where": "刺殺盧梭總統秘密關卡內",
+     "note": "電腦登入選「Find the Source」→ 查看未來實驗室照片與取槍 → 返回過去選「Break the Cycle」擊殺總統，獲得〈洗腦者 1922〉＋ 永久提升專注力"},
+    # 第 4 章
+    {"id": "code.c4.pete", "ch": 4, "cat": "探索", "fixed": 0, "code": "3718",
+     "name": "飛行員彼特日落私人機場機庫後室保險箱", "where": "第 4 章〈最後一哩：薪火相傳〉・Sundown 私人機場", "m": "p-pool-day",
+     "note": "第 4 章〈泳池日〉後等彼特來電開啟空投支線，由傑森進行；開紅門後方辦公室保險箱與〈彼特的 KZ-59〉"},
 ]
 
 # 各篇實用攻略的防雷安全章節（0=開局隨時安全，1~5=該章起安全，6=破關後）
@@ -744,6 +949,11 @@ NOTE_META = {
     "mechanics":     {"minCh": 1},
     "money":         {"minCh": 1},
     "money-glitch":  {"minCh": 1},
+    "glitches-meta": {"minCh": 1},
+    "attr-caps":     {"minCh": 1},
+    "hidden-cars":   {"minCh": 1},
+    "story-collects":{"minCh": 1},
+    "hunting-guide": {"minCh": 2},
     "aircraft":      {"minCh": 1},
     "weapons":       {"minCh": 1},
     "early-weapons": {"minCh": 1},
@@ -1018,8 +1228,10 @@ SPECIAL_SECRETS = [
              "d": "唯一不在家裡主機的街機，可到世界各地機台遊玩（例如蓋爾霍恩港的「Bargain World」服飾店門口）。"},
             {"k": "s4", "t": "家裡電視主機 ④：《Tenebrae Lux》普通結局（4 大隨機謎題）",
              "d": "極具深度的黑白第一人稱獨立解謎：① 海灘順時針解 3 處木屋金字塔推箱面板開地堡（按 ⟦△⟧／Y 可重置）→ ② 地堡循環 6 個十月日期找房間裡唯一變化的數字（羅馬柱、唱片數字相加、鐘面夾角相加、摩斯燈號等），依日期先後排成 6 碼撥電話按 **#** → ③ 廢墟把 7 座拱門符號對應下方物品，照詩詞出場順序走過橋 → ④ 燈塔永遠走「離路人最遠」的門即破關。"},
-            {"k": "s5", "t": "《Tenebrae Lux》真正隱藏結局（11 張筆記＋22 分鐘速通）",
-             "d": "開海灘 2 個可選面板門收齊前 9 張筆記 → 回地堡開另一門在床上拿第 10 張並解日曆電話碼 → 依前 10 張順序再解一組電話碼 → 到橋上拿第 11 張解碼開海灘秘門 → 最後重開一輪普通結局並在 **22 分鐘內破關**！"},
+            {"k": "s5", "t": "《Tenebrae Lux》真正隱藏結局（17 選 9 筆記＋月相＋兩組撥號＋20 分鐘速通）",
+             "d": "① 在海灘（含第 4、5 個可選棋盤棚屋與貨櫃）、地堡（含電話房左側木箱、閥門後）、遺跡（火盆點觸發紋身對白開橋右小屋）共 17 個候選點中找齊當輪隨機生成的 9 張初始筆記 → ② 回地堡進電話控制台左門看床下月相順序，對照日曆日期（兩位數拆開相加換單數）撥第一組碼+**#**拿第 10 張 → ③ 依筆記選單 **「目前拾取順序（筆記 1～10）」** 代入各頁謎面數字（**0～9 各用一次**，Foundation 是 **0**）撥號+**#**，電話喊出「watcher」即回橋上拿第 11 張（Da'at）→ ④ 最後**不看拾取順序**，固定按生命之樹閃電路徑撥 **`2617583409#`** → ⑤ 回海灘碼頭盡頭進孤立門、點壁爐用筆電重開流程，直接直衝聖露西亞燈塔在 **20 分鐘內**解最終門破關！"},
+            {"k": "s6", "t": "生命之樹（卡巴拉）10 頁筆記謎面數字對照表（撥 **`2617583409#`**）",
+             "d": "**Crown（雙生／鏡像）= 2** ・ **Wisdom（1+2+3=1×2×3）= 6** ・ **Understanding（唯一）= 1** ・ **Mercy（七者）= 7** ・ **Severity（感官／拳頭）= 5** ・ **Beauty（高八度倍頻）= 8** ・ **Victory（三元）= 3** ・ **Splendour（四季／四花色）= 4** ・ **Foundation（空／迴圈起點）= 0** ・ **Kingdom（九命／繆斯）= 9**。提示：第一次撥號照你當輪撿到的筆記 1～10 頁順序代數字；第二次固定按此順序撥 `2617583409#`。"},
         ],
     },
     {
@@ -1123,6 +1335,110 @@ SPECIAL_SECRETS = [
              "d": "路邊偷開 Coil 牌電動車時，自動駕駛會把車門反鎖直接載你去最近警局（或原地鎖死等警察），想逃只能硬打破車窗爬出去！"},
         ],
     },
+    {
+        "id": "sec.russo",
+        "cat": "陰謀地堡",
+        "ch": 3,
+        "title": "總統雙地堡＆刺殺喬．盧梭總統（洗腦計畫秘線）",
+        "sub": "解開古巴國旗公寓、兩座秘密地堡與時空穿梭暗室，帶走傳奇坦克、冷戰 556 與兩把 1922 獨特手槍",
+        "reward": "盧梭的 1922、冷戰 556 步槍、豪納斯裡奇威坦克、洗腦者 1922 ＋ 永久提升專注力",
+        "steps": [
+            {"k": "s1", "t": "小古巴取地堡藍圖與第一座地堡密碼 **010317**",
+             "d": "到罪惡市中心東側加泰羅尼亞大道「自由之友」找老兵何塞．貝穆德斯問真相 → 前往小古巴西北 4 街掛古巴國旗的鮭魚色公寓二樓，記下牆上藍圖、收音機密碼與照片「鯊齒島」日期 → 到晚寧沙地正北島嶼輸入 **010317** 開地堡大門。"},
+            {"k": "s2", "t": "第一座地堡啟動收音機開保險箱 **2975**",
+             "d": "進地堡右轉開電、左側房間坐辦公桌開抽屜對電話說話 → 聽別間收音機的 4 個數字並按辦公桌機密檔「2 號協議」順序 **2341** 排列成 **2975** 開保險箱，領取 **盧梭的 1922 手槍** 與寫著「OBSESS」的照片（對應 **085355**）。"},
+            {"k": "s3", "t": "第二座地堡 IAA 黑牢領坦克與冷戰 556（**085355**）",
+             "d": "到北馬里亞納郡托拉灣南部武裝國度南方，找樹上鍵盤輸 **085355** 下地面艙門進 IAA 黑牢，最左側通電循嗶聲找錄音並按按鈕開機庫，帶走 **冷戰 556 突擊步槍** 與 **豪納斯裡奇威坦克**。"},
+            {"k": "s4", "t": "重返北地堡開洗腦計畫（**090607** ／ **President Russo 0612**）",
+             "d": "回北馬里亞納郡地堡，在開正門的同一台終端再按另一顆隱藏鈕 → 下走廊靠左進螢幕房按住 ⟦R2⟧ 坐椅子進入洗腦事件：先接醒來房紅電話 → 出接待台看時鐘切到未來 → 進辦公破碎窗接紅電話 → 看時鐘回過去輸 **090607** 接紅電話並登入電腦輸 **President Russo 0612** 選 **Find the Source**。"},
+            {"k": "s5", "t": "擊殺盧梭打破循環拿洗腦者 1922 ＋ 永久專注力",
+             "d": "右轉進實驗室接紅電話 → 再用時鐘去未來實驗室對牆上照片按 ⟦L2⟧ 並用 ⟦R2⟧ 放大到畫面變紅、低頭撿手槍 → 回過去進電腦選 **Break the Cycle**，一路追殺狂奔的盧梭總統（必須致命擊斃），永久提升專注力並獲得 **洗腦者 1922 手槍**！"},
+        ],
+    },
+    {
+        "id": "sec.horsemen",
+        "cat": "懸案解謎",
+        "ch": 1,
+        "title": "四馬紀念碑陰謀謎題（塔拉洛哥湖 **7304** 光明會密室）",
+        "sub": "追蹤雷奧奈達至上紀念碑遭雷擊引爆的四色駿馬線索與 Corey Stuart 密碼表",
+        "reward": "塔拉洛哥刀 ＋ $67,000 珠寶贓物（賣亞斯馬尼）",
+        "steps": [
+            {"k": "s1", "t": "雷奧奈達至上紀念碑觸發閃電劈裂球體",
+             "d": "沿 73 號州道從蓋爾霍恩港北上前往路莫科斯郡的方尖碑，**午夜後**抵達耐心等到雷雨閃電劈裂頂端球體，掃描雕像並記下 4 匹馬頭與基座符號（並可查閱薩爾頓紀念碑島、道爾頓島、塔拉洛哥圓形劇場）。"},
+            {"k": "s2", "t": "沃森灣 Poppers 便利商店電腦拍下密碼表",
+             "d": "進沃森灣東南部 Poppers 便利商店辦公室看 Corey Stuart 筆電，找 Marcus Fielding 寄來的四希臘神祇與 A=0 密碼表拍照保存，並看水中網站與 Snapmatic @REALEONIDA 詩句。"},
+            {"k": "s3", "t": "四色密碼解讀為 **7304**",
+             "d": "依詩句順序：金色薩爾頓布蘭科（慾望・H=7）→ 青銅道爾頓宏偉入口（和諧・D=3）→ 黑色塔拉洛哥圓形劇場鐘樓（恐懼・A=0）→ 綠色紀念碑駿馬開槍打掉頭上交通錐（畏懼・E=4），合併密碼 **7304**。"},
+            {"k": "s4", "t": "潛入塔拉洛哥湖西側 6 間小屋第 6 間輸入 **7304**",
+             "d": "游過塔拉洛哥湖從山坡繞過哨兵進西側整排 6 間度假小屋的第 6 間「長青小屋」，一樓拿收藏卡，二樓鍵盤門輸入 **7304** 檢視幻燈片，帶走地上獨特武器 **塔拉洛哥刀** 與價值 **$67,000** 的珠寶箱。"},
+        ],
+    },
+    {
+        "id": "sec.catcemetery",
+        "cat": "靈異探索",
+        "ch": 1,
+        "title": "格雷森幽靈黑貓戈麥斯、寵物墓園與殭屍鹿刺青",
+        "sub": "致敬史蒂芬．金《寵物墳場》的超自然事件：白日追幻影貓、夜晚探凶宅",
+        "reward": "殭屍鹿刺青圖案 ＋ 復活可愛黑貓戈麥斯可撫摸餵食",
+        "steps": [
+            {"k": "s1", "t": "格雷森 3 處出現點先目擊至少 2 次幽靈黑貓",
+             "d": "不分時段但白天更好找：① 主路左側第一家商店門前 ② 噴漆店與加油站後方 ③ 通往斜坡的側路。靠近黑貓會化為淡藍煙霧消失。"},
+            {"k": "s2", "t": "21:00 後進入本森房地產搜案與掃描刺青",
+             "d": "見過兩次後於 **21:00 後**回到街上原本上鎖的本森房地產辦公樓，大門會打開：翻看桌上撒旦儀式紀錄，並蹲下用 WAiNK 掃描桌子下方振動提示處，解鎖傑森的 **殭屍鹿刺青**。"},
+            {"k": "s3", "t": "尾隨門外黑貓至寵物墓園點蠟燭復活",
+             "d": "走出辦公樓跟緊門口的黑貓前往寵物墓園，掃描墓園奇景並點亮祭壇剩餘蠟燭觸發過場，死去的黑貓 **戈麥斯** 會奇蹟復活並可隨時撫摸與餵零食。"},
+        ],
+    },
+    {
+        "id": "sec.scarface",
+        "cat": "電影致敬",
+        "ch": 1,
+        "title": "《疤面煞星》中午電鋸旅館與櫻桃明日之星神車",
+        "sub": "只在中午 12:00～13:00 狹窄視窗出現的經典電影致敬路線（拿小朋友 W-10＋襯衫＋車）",
+        "reward": "沃瑟姆小朋友 W-10 微型衝鋒槍 ＋ 亞班尼櫻桃明日之星 ＋ 紅虎紋夏威夷襯衫",
+        "steps": [
+            {"k": "s1", "t": "12:00～13:00 單人造訪海洋沙灘日光／鮑比颶風汽車旅館",
+             "d": "切記 **必須單人** 且提前到肌肉沙灘健身房附近蹲點；12:00 整沿二樓走道摸一下右側第一扇上鎖門，再跑到走道盡頭從對面樓梯下樓看門口紅敞篷車疾馳過場。"},
+            {"k": "s2", "t": "回二樓房內拿獨特衝鋒槍「小朋友 W-10」",
+             "d": "進房可見電影電鋸浴室慘案彩蛋，並在桌上免費領取消音獨特衝鋒槍 **小朋友 W-10**（沃瑟姆微型衝鋒槍改版）。"},
+            {"k": "s3", "t": "沃克斯曼島開走紅色敞篷車與紅虎紋襯衫",
+             "d": "隨後前往沃克斯曼島碼頭餐廳旁，開走獨特名稱跑車 **亞班尼櫻桃明日之星**（噴漆店登記僅 **$4,900**），同時開啟後車廂領取雙主角通用的 **紅虎紋夏威夷襯衫**！"},
+        ],
+    },
+    {
+        "id": "sec.belpoint",
+        "cat": "孤島奇譚",
+        "ch": 2,
+        "title": "貝爾岬島屠殺謎案＋卡拉加水庫 7 天排水",
+        "sub": "探索地圖西端神秘火烈鳥孤島與北側需睡滿 7 天才能親眼見底乾涸的水庫機構",
+        "reward": "兩顆外星隕石＋幫派贓物＋獨特武器〈改款主教 DRX〉與隱藏帽",
+        "steps": [
+            {"k": "s1", "t": "貝爾岬島（Belpoint Island）：夜訪派對燈火下的屠殺案",
+             "d": "地圖西端卡普里正西狹長孤島：調查舞台綠幕前無頭屍與海岸燃燒貨櫃幻覺區，爬燈塔開槍打壞燈具並敲碎頂端紅鶴雕像拿貨物、搜南岸紅卡車後車廂貨物。"},
+            {"k": "s2", "t": "貝爾岬島北端：找「雄光無限好老哥」對話＋碼頭撿隕石",
+             "d": "到最北獨立小木屋正門左側窗戶看見人頭按住 ⟦L2⟧／LT 對話聽完整自白 → 對話完立刻去木碼頭下方聖誕老人雕像旁撿紫光 **隕石**（肯頓會傳簡訊教賣出）。"},
+            {"k": "s3", "t": "卡拉加水庫：屋頂艙口按 LOW 啟動 7 天排水",
+             "d": "卡拉加水庫北側路口鎖門控制站：翻右圍欄踩左側黃色發電機上屋頂，跳進敞開艙口後左側按 **LOW** 鈕＋中間控制台觸發過場 → 屋後撿第二顆 **隕石** 並搭皮划艇離開。"},
+            {"k": "s4", "t": "推進 7 個遊戲日退水後領水底神裝（也可直接潛水拿）",
+             "d": "回家連睡幾輪或玩滿 **7 天** 後回卡拉加南側，整個水庫乾涸見底露出損毀沉車，可撿獨特帽子與獨特武器 **改款主教 DRX 手槍**（心急其實直接潛水也能拿）。"},
+        ],
+    },
+    {
+        "id": "sec.sexbot",
+        "cat": "奇遇解密",
+        "ch": 1,
+        "title": "羞羞機器人夜倉・靈媒緋紅占卜・傑克遜「肉盾」泳褲",
+        "sub": "三個超鬧隨機遇見卻各有實質獎勵（$57,000 投資分紅／收藏卡／隱藏服飾／破第四面牆）",
+        "reward": "約 $57,000（退本＋$50,000）＋傑森防彈泳褲＋《全美超雞大賽》收藏卡",
+        "steps": [
+            {"k": "s1", "t": "珠光區東北 17 號街：夜晚傑森單人闖「羞羞機器人倉庫」",
+             "d": "僅限 **夜晚且單人操控傑森** 前往（ATM 與公車站旁）捲簾門會留縫隙引誘進入；轉角連按 ⟦□⟧／X 掙脫機器人伏擊，記得先拿桌上《全美超雞大賽》收藏卡再連按脫困出門與露西亞對話。"},
+            {"k": "s2", "t": "格雷森鎮路邊遇靈媒「緋紅太陽」觸發打破第四面牆",
+             "d": "先到西南格雷森鎮路邊找靈媒緋紅對話，數日後應邀赴約占卜；進行途中她會突然抬頭直視螢幕外的「玩家本人」嚇到尖叫開車狂逃！"},
+            {"k": "s3", "t": "葛里芬靶場連打初級賽遇見傑克遜（賺 $57,000＋解鎖泳褲）",
+             "d": "開羅傑斯／葛里芬靶場後，在巴爾塞羅北邊的 **葛里芬靶場** 花 $5 買免責連刷約 4 場初級挑戰（如 3 點靶、環形靶），走出門就會遇到傑克遜．斯特拉普找你投資：答應並開車去哈珀．西蒙斯大樓威脅兩名投資人，再應要求朝他胯下開一槍驗證防彈內褲「肉盾」→ 先收約 $7,000，過陣子再收本金與 **$50,000 分紅**，並可到海洋沙灘 **德盧奇泳裝店樓上** 買同款隱藏泳褲！"},
+        ],
+    },
 ]
 
 # 新增實用攻略：特別互動彩蛋與隱藏玩法總覽（與 #/secrets 互補）
@@ -1190,6 +1506,211 @@ EARLY_WEAPONS_NOTE = {
     ],
 }
 
+ATTR_CAPS_NOTE = {
+    "slug": "attr-caps",
+    "cat": "survive",
+    "title": "隱藏第 5 級屬性封頂分配・健身／用餐・全戰鬥招式＆隱藏操作",
+    "sub": "兩主角生命／耐力／專注力封頂路線、8 處健身房與飲食增益、雙主角近戰摔技、全臉面具瞬滿專注",
+    "badge": "實用",
+    "minCh": 1,
+    "blocks": [
+        "健身 App 畫面上顯示的上限是**第 4 級**，但透過特定支線與彩蛋可突破到**隱藏第 5 級封頂**。單角色某項已封頂後再吃同一獎勵會直接浪費（只有跳提示卻沒加長度），務必按下方分配給最需要的人。",
+        {"h": "雙主角隱藏第 5 級屬性完美分配", "l": 2},
+        {"ul": [
+            "**耐力上限分配（關鍵！）**：① **公廁掃碼博士沖馬桶任務**，傑森跟露西亞「兩個人各去沖一次」都能吃到；② **凱爾第 2 段吃草莓** 只有第一個吃的人有效，務必給**傑森**；③ **貨櫃跑酷** 交給**傑森**，這樣傑森＝草莓＋沖馬桶＋跑酷滿耐力。④ **露西亞**靠後面的**外星人三部曲**（手操露西亞＋雙人同行）＋沖馬桶即滿耐力。",
+            "**生命上限分配**：只要完整吃過一次永久生命上限事件通常就能封頂。**傑森**拿**下地獄打撒旦**（蓋爾霍恩港午夜 00:00～04:00），**露西亞**拿**外星人三部曲**；另第 4 章主線後露西亞還會解鎖力量上限。",
+            "**專注力上限分配**：**傑森**預設即接近／達到隱藏 5 級專注；**露西亞**則把**外星人三部曲**、野外遇見的**打蜥蜴支線**（碰到即觸發，失敗會消失，建議路過前先手動存檔）以及**靶場 42 面金牌**（每打完一場永久微升）全交給她補滿。",
+            "**補缺保險**：北馬里亞納郡地堡的**總統洗腦計畫**破關也會永久提升專注力；外星人救出時務必讓需要補齊三維的**露西亞親自操控且雙人同行**。",
+        ]},
+        {"h": "健身房 8 處會員＆用餐效果", "l": 2},
+        {"ul": [
+            "**統計欄共 8 處健身房會員可收集**：地圖「活動 → 啞鈴」有明確列出 3 間（**Vice Seven 公寓健身房** $450：電梯選 **BAR** 出露天露台找藍色健身球玻璃門；**Grand Majestic 宏偉至尊**；**Zenith 天頂**），其餘知名館如華盛頓海灘 **AJAX 健身房**（會員費 **$1,800**，重訓與有氧器材最齊全，可先兩人同行一次練好）。",
+            "**不花錢進健身房只能看**：沒買會員也能走進去，但所有器材都會顯示掛鎖；買完會員大重量（如 100/120 磅飛鳥、200/230 磅夾胸）仍需隨力量成長逐步解鎖。切勿訓練中途退出，必須完成整組才會鎖定成長收益。",
+            "**用餐增益（持續到死亡或重開遊戲）**：① 打槍戰／搶劫前先去傑森家或藏身處冰箱免費喝咖啡吃蛋白粉，能**臨時提高生命與耐力上限** ② 重訓前先吃東西能縮減訓練次數，練完喝蛋白粉可縮短冷卻等待 ③ **別暴飲暴食**，熱量過高會發胖並反降力量等級，定期看手機健身 App。",
+        ]},
+        {"h": "全臉面具瞬滿專注力（跳過抽菸動畫）", "l": 2},
+        "長按 ⟦L1⟧／LB 切出「裝備」抽香菸、雪茄或電子煙原本要慢慢抽好幾口；只要戴上**嘴部無開口的全臉面具**（單孔滑雪面罩 $115～140 或曲棍球面具 $89），系統會直接略過動畫並**瞬間把專注力補到全滿**！購買地點：**阿琳舊貨店**（珍珠區泰龍點西側）、**郊區服飾**（罪惡市中心鞋店旁）。注意：蒙面巾、第 3 章老人／誇張面具嘴部有開口，**無法觸發**。",
+        {"h": "全近戰戰鬥招式表（含雙主角專屬技）", "l": 2},
+        {"tb": [
+            ["招式名稱", "PS5 按法", "Xbox 按法"],
+            ["輕／重攻擊", "點按／按住 ⟦□⟧", "點按／按住 ⟦X⟧"],
+            ["閃避／格擋／反擊", "點按 ⟦×⟧／按住 ⟦×⟧／閃避後按 ⟦□⟧", "點按 ⟦A⟧／按住 ⟦A⟧／閃避後按 ⟦X⟧"],
+            ["經典控制對調", "⟦□⟧ 改 ⟦○⟧ 攻擊・⟦×⟧ 改 ⟦□⟧ 閃避", "⟦X⟧ 改 ⟦B⟧ 攻擊・⟦A⟧ 改 ⟦X⟧ 閃避"],
+            ["擒抱／環境猛摔", "按住 ⟦R2⟧／牆邊或欄杆旁按住 ⟦R2⟧+⟦□⟧", "按住 ⟦RT⟧／牆邊或欄杆旁按住 ⟦RT⟧+⟦X⟧"],
+            ["背後潛行制服", "背後按住 ⟦R2⟧＋按住或點按 ⟦□⟧", "背後按住 ⟦RT⟧＋按住或點按 ⟦X⟧"],
+            ["定向投擲／斷頭台", "⟦R2⟧+左類比+點 ⟦R2⟧／敵踉蹌時 ⟦R2⟧+⟦□⟧", "⟦RT⟧+左類比+點 ⟦RT⟧／敵踉蹌時 ⟦RT⟧+⟦X⟧"],
+            ["側踢／飛身踢／晾衣繩", "中距或衝刺 ⟦L3⟧ 時點或按住 ⟦□⟧", "中距或衝刺 ⟦LS⟧ 時點或按住 ⟦X⟧"],
+            ["露西亞踢拳（前／側／飛／膝）", "拉開距離推各方向左類比＋按住 ⟦□⟧", "拉開距離推各方向左類比＋按住 ⟦X⟧"],
+            ["露西亞三角絞／折臂／掃腿", "⟦R2⟧ 配左類比向後／朝手臂／向上＋⟦□⟧", "⟦RT⟧ 配左類比向後／朝手臂／向上＋⟦X⟧"],
+            ["傑森襯衫擒抱＆德式背摔", "⟦R2⟧+按住 ⟦□⟧ 轉至背對，反向推左類比＋⟦□⟧", "⟦RT⟧+按住 ⟦X⟧ 轉至背對，反向推左類比＋⟦X⟧"],
+            ["傑森正面鎖喉／抱摔", "⟦R2⟧＋左類比左下（連按 ⟦□⟧）／向上（點 ⟦□⟧）", "⟦RT⟧＋左類比左下（連按 ⟦X⟧）／向上（點 ⟦X⟧）"],
+        ], "hd": 1},
+        {"h": "必學實用隱藏操作指令", "l": 2},
+        {"ul": [
+            "**引擎不熄火下車**：快速連按兩次 ⟦△⟧／Y 下車，逃跑上車免重發動；搭檔同行時**長按** ⟦△⟧ 直接進後座。",
+            "**躲方向盤下避警＆倚靠休息**：低調停車後**長按** ⟦○⟧／B 俯身藏在方向盤下躲警察；站在欄杆或牆邊**長按** ⟦○⟧／B 可倚靠休息觀察環境。",
+            "**方向燈／快關電台／下船錨**：開車點按 ⟦←⟧／⟦→⟧ 打方向燈（AI 來車會禮讓）；**雙按兩次 ⟦←⟧** 瞬間開關收音機或耳機；**長按 ⟦←⟧** 開載具選單可控制車窗、車頂或幫船隻**下錨**防漂走。",
+            "**開車 door slap ／ 騎車踢人**：開車擦身敵人或單車按 ⟦□⟧／X 用車門撞擊；騎雙輪車按 ⟦□⟧／X 側踢。",
+            "**帶第二台車接應搶劫**：兩人同行時長按 ⟦→⟧ 叫搭檔上車 → 自己開另一台再長按 ⟦→⟧ 選跟隨，同時帶兩台車移動。",
+            "**豎中指＆望遠鏡視角**：徒步按住 ⟦L2⟧+⟦R1⟧（或開車直接按 ⟦R1⟧）豎中指；靜止按住 ⟦L2⟧+⟦R3⟧ 用第一人稱視角配合 ⟦R2⟧ 放大看遠處招牌。",
+        ]},
+    ],
+}
+
+HIDDEN_CARS_NOTE = {
+    "slug": "hidden-cars",
+    "cat": "farm",
+    "title": "蘭迪 16 台高檔車・8 車庫 14 改車店・防彈車／痛車／可登記警車",
+    "sub": "進階偷車登記完全指南：蘭迪清單位置與後續三任務、防彈車 3 台、涉水喉警車、二次元痛車＆雙人無損偷車",
+    "badge": "實用",
+    "minCh": 1,
+    "blocks": [
+        "第 2 章開啟雷歐奈達汽車世界（蘭迪）後，用手機 WAiNK 掃描載具看到綠色 **RK** 就代表蘭迪收這台。交滿 5～7 台開〈上吧，曼巴！〉後，**玩家就能自己花錢登記進階追蹤器超跑**，不一定要全交給蘭迪。",
+        {"h": "蘭迪的高檔車清單 16 台＆交付後 3 段任務", "l": 2},
+        "標「提示」的必須回巴爾塞羅車行找蘭迪要任務提示才會固定刷出；路邊搶到同款一樣收，交車前先把車修好、甩掉警星再開進車庫門（別開太慢，進階追蹤器滿條會報警）。",
+        {"tb": [
+            ["車款", "基本收價／加成", "取得位置"],
+            ["戈弗瑪．佐盧索", "$21,225＋完好 $10,000", "第 3 章主線〈複製鑰匙，爽賺銀子〉自動交付"],
+            ["佩嘉西．維塔羅", "$17,150", "蘭迪提示：殘沙鎮東南火鶴公園道豪宅右側車庫（有狗）"],
+            ["'96 佩嘉西．煉獄魔", "$15,600", "蘭迪提示：跨城區警局停車大樓 7 樓，南側門密碼 **5270**"],
+            ["白金漢．溫德莎開篷版", "$7,100", "灣濱「名流進口汽車」展示間（常駐兩台）"],
+            ["佩嘉西．奔牛", "$13,250", "南區六角形展示間中間棟／天堂美酒酒莊／特確斯塔住宅"],
+            ["佩嘉西．泰皮斯達", "$16,300", "蘭迪提示：北邊塔拉洛哥度假村網球場右邊第 2 棟小屋"],
+            ["阿斯柯特．帕拉岡", "$14,755", "蘭迪提示：貝維爾北邊塞勒里卡莊園豪宅飛機旁"],
+            ["歐斯洛．咽喉", "$9,650＋完好 $5,000", "貝維爾北住宅區 X 型四屋最南棟上鎖車庫（屋主有槍）"],
+            ["白金漢．皇禧", "$15,650＋完好 $5,000", "灣濱「名流進口汽車」櫃台後方"],
+            ["古羅帝．義塔力 RSX", "$16,600", "灣濱「名流進口汽車」店內南角"],
+            ["菲斯特．怒吼者", "$12,100", "南區六角形展示間最北棟（馬林魚車業）"],
+            ["冒險家．鐵腕地獄之火", "$9,200", "蘭迪提示：哈姆雷特新星廢車場南側（M7 幫派見人就打）"],
+            ["皮契亞．狂怒者", "$20,200", "蘭迪提示：孔雀莊園帕拉迪亞巷豪宅車庫（武裝警衛）"],
+            ["貝飛特．迪布達", "$5,650", "名流進口汽車入口左側固定兩台"],
+            ["冒險家．女妖", "$3,150", "蘭迪提示：南區日出尊榮車業展示間（僅白天出現）"],
+            ["悠遊行者 ST-D", "$20,200", "南區青年大道 Gallivanter 車行門口"],
+        ], "hd": 1},
+        {"ul": [
+            "**交車後三段任務（跳獎盃〈供需法則〉）**：① 交 5～7 台開 **〈上吧，曼巴！〉**（高爾夫南端豪宅先去客廳沙發後紅托盤拿鑰匙偷曼巴 GT，$12,150，完成後**可自留登記進階追蹤器超跑**）→ ② 全交完約一天開 **〈瑟雷斯豪宅〉**（搭船／直升機去道爾頓島 Spa 拱門偷車從北渡輪碼頭逃，$31,510）→ ③ **〈出貨日〉**（選曼巴 GT 或瑟雷斯護送到港口，$25,000＋獎盃），之後巴爾塞羅國產木材車庫再送免費車位＋泰皮斯達。",
+            "**第 3 章公寓筆電免費豪車＋車庫**：在露西亞公寓臥室筆電輸入 **MuffinsQueen15** → 手機按 ⟦R1⟧ 看連絡人 **unknown** 並拍照存證 → 去拉佩爾車庫入口輸密碼 **92665**，免費拿**粉色咆哮者**＋額外車庫格（第 3 章結束後進不去，務必先拿）。",
+            "**邪修雙人無損偷車**：雙人同行偷無損好車後讓兩人上車 → 自己下車留搭檔在車內 → 自己搭計程車選賣車點附近並**長按跳過行程**，下車時搭檔會直接把零損傷好車開到面前！",
+        ]},
+        {"h": "必搶 3 台可登記防彈車・可登記警車・4 台二次元痛車", "l": 2},
+        {"tb": [
+            ["分類／車名", "登記費用與特色", "取得位置與注意事項"],
+            ["防彈・冒險家鐵腕", "$8,500（僅車窗防彈）", "安柏希亞噴漆室旁「野豚星車行」（終章幫據點）內直接開走"],
+            ["防彈・波本溫莎", "$9,500（前後窗＋輪胎皆防彈）", "大圍欄「血寨之聲錄音室」片場內（長按 ⟦←⟧ 升起車頂窗戶）"],
+            ["防彈・海嘯佐盧索", "$87,400（僅輪胎防彈・需進階權限）", "孔雀灣最南豪宅翻門開進車庫內（需鑰匙克隆器權限）"],
+            ["可登記警車（裝涉水喉潛水）", "$8,250（米爾波特噴漆室）", "若未刷出可讀檔重刷；帶去雷奧納郡北邊「獨眼威利」裝**涉水喉**可直接在水中開"],
+            ["現成痛車・絕致阿卡尼", "$5,250（青綠紫色動漫塗裝）", "蘭托礁島甘比特灣海豚車道旁、門口掛旗魚標本的住宅拉開捲簾門（別改條紋會覆蓋原圖）"],
+            ["自改痛車（罪惡汽車改裝）", "塗裝「外觀 → 自訂塗裝／專業套組」", "**丁卡斯國一**（Güffy 貓娘）、**皇霸天王者**（貓娘）、**'90 愛尼仕挽歌**（$26,470 女僕特工 X／CSI）、**培羅艾梅魯斯**（CPR 動漫）"],
+        ], "hd": 1},
+        {"h": "8 間可買車庫（獎盃〈小盒子大亨〉）＆ 14 間改裝店", "l": 2},
+        {"ul": [
+            "**8 間車庫（第 2 章〈日常代步車〉後 App 買，金級帳戶打 8 折）**：米契爾車坊 $4,000（凱利郡）、毅力路 $7,600（貝維爾）、第七大街 $12,000（索爾頓）、快閃置物 $16,800（安柏希亞）、懷亞特車業 $21,600（聯晶）、費拉羅塔道 $24,000（卡普里）、邦尼塔廣場 $34,000（罪惡沙灘）、大西洋公寓 $40,000（海洋沙灘）。",
+            "**14 間改裝店重點分工**：開該車型看地圖藍色圖示即專精店。**機車專屬 3 間**：雙輪之怒（南區，運動重機）、泥地商人（蓋爾霍恩港，越野機車）、萊德弗（路莫斯郡，美式巡航）；**罪惡汽車改裝**（街車與底盤燈，頭尾底盤燈要第 3 章跑贏 9 場肇逃團街頭賽進前三）；**獨眼威利**（北雷奧納郡第 1 章可去，越野＆每車專屬 $995 手繪神秘塗裝＆警車涉水喉）。",
+        ]},
+    ],
+}
+
+HUNTING_GUIDE_NOTE = {
+    "slug": "hunting-guide",
+    "cat": "farm",
+    "title": "11 隻傳奇動物賞金・35 種魚餌釣點（含糖魚攻略）",
+    "sub": "布列特 15 組狩獵＋9+2 傳奇動物完整位置與完美毛皮賞金、挑戰〈傳奇獵人〉〈專業垂釣者〉全魚餌對照",
+    "badge": "清單",
+    "minCh": 2,
+    "blocks": [
+        "狩獵與釣魚很容易把幾個數字搞混：**15 組**是布列特依序派給你的 100% 必做清單（完成送布列特的叛逆男女皮卡）；**9 隻**是收簡訊才出的傳奇動物；加上不用等簡訊的**蟹體鱟與幫派山獅共 11 隻**；挑戰〈傳奇獵人〉只要「8 隻」，9 隻簡訊怪全打最穩。",
+        {"h": "11 隻傳奇動物＆巨型螃蟹位置與賞金", "l": 2},
+        {"tb": [
+            ["傳奇動物", "完美／良好賞金", "出沒地點＆觸發條件"],
+            ["獨特公鹿", "$11,250 ／ $6,400", "格雷森東北方海岸線（需先收布列特簡訊）"],
+            ["獨特鱷魚", "$28,250 ／ $16,250", "韋特曼灣東南小島、卡藤茂斯湖西邊（需收簡訊）"],
+            ["高爾夫球場短吻鱷", "$25,000 ／ $14,250", "綠葉高爾夫球場第 4 洞附近（需收簡訊）"],
+            ["獨特野豬", "$18,250 ／ $10,500", "野豬角舊雷達站附近（蓋爾霍恩港西，需收簡訊）"],
+            ["獨特沼澤短吻鱷", "$13,750 ／ $7,900", "鹿皮沼澤（Buckskin）深處（罪惡市西，需收簡訊）"],
+            ["獨特黑熊", "$12,000 ／ $6,800", "哈姆雷特南邊山林（需收簡訊）"],
+            ["獨特郊狼", "$16,750 ／ $9,500", "貝維爾北邊農田（需收簡訊）"],
+            ["獨特白狐", "$18,250 ／ $10,500", "愛瑪洛泉北部乳品廠附近農田（需收簡訊）"],
+            ["獨特山獅", "$15,000 ／ $8,600", "貝爾岬島（Belpoint Island）中央（需收簡訊）"],
+            ["蟹體鱟（免簡訊）", "$20,250 ／ $11,500", "韋特曼灣內、蘭托礁島北邊；向牠開槍後拍照傳給布列特領賞"],
+            ["幫派山獅（免簡訊）", "$13,000 ／ $7,400", "地圖最東北方群島東南側，打倒後交給布列特"],
+        ], "hd": 1},
+        {"h": "釣魚技巧＆最容易卡的「糖魚」特殊魚餌", "l": 2},
+        {"ul": [
+            "**糖魚兩步拿法（挑戰〈專業垂釣者〉最容易卡）**：① 先去**安柏希亞西南**貼滿反對糖廠抗議標語的小屋，屋後白色車庫內紅車旁工作檯撿取**拐杖糖魚餌** ② 再去**雷歐奈達湖中央**（安柏希亞東北）下竿即上鉤！",
+            "**操作與獎勵**：魚只能放生不能賣（僅卡爾劇情任務能帶走），但**每釣一條都加專注力**、計入「研究 100 種動物」、釣滿 100 條解〈魚眼〉濾鏡；設定裡可把收線改為「按住」。卡爾〈我釣超大〉要在甘比特灣紫色圈內用小型海水餌釣 >2 磅綠鸚鯛並拍照。",
+        ]},
+        {"h": "35 種魚餌＆對應釣點總表", "l": 2},
+        {"tb": [
+            ["魚餌類型", "涵蓋魚種與推薦釣點"],
+            ["小型淡水（5 種）", "**大口黑鱸**（咽喉沼澤）・**北美吸口魚**（塔拉洛哥湖）・**紅胸太陽魚**（凱利郡愛瑪洛河北段）・**紅鰭帶紋狗魚**（鹿皮沼澤西南）・**藍鰓太陽魚**（馬里亞納郡北內爾林河）"],
+            ["中型淡水（4 種）", "**雷歐奈達雀鱔**（綠茵河區／哈姆雷特西）・**河內鯰魚**（鹿皮沼澤）・**美洲鰻**（卡藤茂斯湖）・**鹽魚**（北雷奧納郡雷歐奈達湖）"],
+            ["小型海水（6 種）", "**小頭蘆鯛**（庫德群島南）・**岩海鱸**（華森灣西）・**綠鸚鯛**（赤腳礁島東南／甘比特灣紫圈）・**高體鰤**（道爾頓島東南外海）・**藍仿石鱸**（艾畢斯摩礁島）・**黃敏尾笛鯛**（零哩航空站與艾畢斯摩間）"],
+            ["中型海水（9 種）", "**大西洋棘白鯧**（雷歐奈達海峽）・**點紋裸胸鯙**（雷奧納郡東外海）・**銀花鱸魚**（北鷓鴣灣）・**西大西洋笛鯛**（雷歐奈達灣西北）・**龍虎斑**（德雷珀灣西）・**隆頭魚**（蘭托東北／甘比特灣東）・**鋸蓋魚**（罪惡沙灘小島間）・**魔鬼簑鮋**（包坎西邊）・**黑石斑魚**（零哩航空站北）"],
+            ["大型海水（8 種）", "**大西洋大海鰱**（蓋爾霍恩港西北）・**大西洋後絲鯡**（罪惡沙灘東北外海）・**巴拉金梭魚**（蘭托附近海峽）・**海鱺**（罪惡沙灘東外海）・**綠裸胸鯙**（東岸米爾波特海盆）・**鐮鰭鯧鰺**（罪惡戴爾郡南海峽）・**鬼頭刀**（瑞克薩斯南）・**黃鰭鮪魚**（托拉灣西）"],
+            ["特殊／特殊海域（3 種）", "**糖魚**（雷歐奈達湖中央＋拐杖糖魚餌）・**橢斑馬鮫**（蘭托礁島南靠海峽海水餌）・**多鬚石首魚**（地圖西北奧奇羅哈灣）"],
+        ], "hd": 1},
+    ],
+}
+
+GLITCHES_META_NOTE = {
+    "slug": "glitches-meta",
+    "cat": "farm",
+    "title": "01.003.001 最新有效刷錢／無敵漏洞＆第 3 章大搶案完美撤離",
+    "sub": "12-08 更新後仍能用的 6 招新邪修與已修掉清單、第 3 章銀行劫案雙撤離分支利弊與拉烏爾窩點遺物",
+    "badge": "實用",
+    "minCh": 1,
+    "blocks": [
+        "**版本重大分水嶺（01.003.001，12-08 更新）**：原本最省事的「蹲下丟藏貨袋再撿翻倍」以及「小熊貨車倉庫讀檔重刷」都已在 **11-30 / 12-08 更新後確定修掉**！新版改用以下實測仍可用的替代法。",
+        {"h": "01.003.001 更新後「仍可用」的 6 招", "l": 2},
+        {"ul": [
+            "**① 交出藏貨袋兩次（新版翻倍替代法）**：兩名主角同行時，把藏貨袋交給搭檔的動作瞬間安插一次**找掩護或蹲下**，系統判定還沒轉移完畢又能再交一次，袋內價值直接翻倍。",
+            "**② 車庫叫車複製超跑賣蘭迪**：需要有空車位且手機開叫車：開一輛好車停空車庫外（或開空車庫出來）同時拿出手機叫另一台車複製出第二輛開進蘭迪車行販售，單輪約入帳 +$30,000+（記得開通巴爾塞羅車行後再刷）。",
+            "**③ 沼澤廢車後車廂古柯鹼重刷**：開荒期去沼澤廢棄車後車廂撿古柯鹼袋後，拉遠再回來撿可從 $4,800 漲到 $8,000。",
+            "**④ 賽車集合區搶 NPC 超跑直接登記（第 3 章後仍可用）**：先用手機 WAiNK 掃追蹤器狀態，用「賽道維修區＋鑰匙複製器」或錢袋炸車技巧把無價跑車開回噴漆店登記永久擁有。",
+            "**⑤ 改裝商店切角色無敵（NPC 與警察視而不見）**：雙人同行先用個人車卡住改裝商店鐵門，再開另一輛車撞進店門，留搭檔在車上、自己上車瞬間切角色再退出商店切回；此時搶銀行或逛街警察只會圍觀不開槍（仍會升星、受傷，操作前務必手動另存）。",
+            "**⑥ 無人機計時賽無敵穿軍事基地與銀行**：在頂趣廂型車旁丟手榴彈，趁爆炸前按開任一場**計時賽**（不能選自由操控），被炸死復活後進入打不死且不會通緝的狀態，軍事基地與各大銀行隨你搜刮，切去另一主角還能正常存檔！",
+        ]},
+        {"h": "已修掉別再白試的舊漏洞", "l": 2},
+        {"ul": [
+            "**蹲下丟藏貨袋再撿翻倍（12-08 修掉）**：含後車廂存讀檔版、雙袋版、隱形背包皆失效。",
+            "**阿波羅倉庫小熊貨車藏貨存檔重刷（11-30 修掉）**：第一次仍能拿，但讀檔與切角不再重刷。",
+            "**Xbox Series X 120Hz 快速繼續提幀（11-30 修掉）**；強制全程第一人稱、穿脫護甲變裝、車庫換車卡第一人稱則陸續有人回報失效，試前務必手動存檔。",
+        ]},
+        {"h": "第 3 章〈銀行劫案〉完美撤離 vs 普通撤離怎麼選？", "l": 2},
+        "注意：**第 3 章最終大搶案「不完美（普通撤離）」反而多了一整段追車大戲、一個額外復仇支線任務和一輛新載具！** 完美撤離只保住搭檔性命但少了後續內容；建議搶劫前先手動另存一格，兩種都體驗最划算。",
+        {"ul": [
+            "**完美撤離硬性 3 個前置條件（少一項就沒）**：① **〈與布萊恩會面／運輸爆炸物〉**露西亞護航時皮卡貨箱**一箱都不能被撞掉**（一掉立刻重試檢查點），後面才能炸全 3 座塔 ② **〈缺失的一環〉**鱷魚池審問必須等對方說出箱號 **「289」** 跳出〈已完全審訊〉提示後再丟進水裡 ③ **〈暗中悄炸〉**東（工地高架上升降梯）、西（巷內雙開門坐電梯到底）、南（停車場開專注找發亮電梯去泳池頂樓）**三座信號塔全放炸藥**。",
+            "**正式搶劫完美流程關鍵**：① 開設定打開**「簡化小遊戲」**（會大幅降低破拆金庫難度！）② 炸塔後**不必換車**直接開黑車到銀行 ③ 大廳只擊暈前台保全與右辦公室不聽話黑衣 NPC，**絕不開槍殺任何人質或警察**，持槍掃射威脅帶粉紅箭頭的人質聚攏 ④ 切露西亞下樓威脅保全解警報（跳〈已解除警報〉再擊殺）⑤ 切傑森清三批敵人從電梯爬頂樓梯子殺控制台敵人（務必看到字幕**「我還沒弄完呢！開槍！」**才算來得及）⑥ 切回露西亞快速撞勾發亮機關，**必須聽到破門關鍵的「叮」一聲音效**且進金庫倒數為 **55 秒** 才算完美成功！",
+        ]},
+        {"h": "第 4 章前必回大圍欄〈拉烏爾窩點〉領遺物", "l": 2},
+        "第 3 章尾〈日落〉事件後窩點已無人看守，務必回到罪惡市傍灣區與大圍欄交界的拉烏爾策劃室：上樓梯進卡里姆房間桌面直接拿**獨特〈拉烏爾的 1922 手槍〉**與**拉烏爾墨鏡**，並破壞旁邊**通風口**搜走應急私房錢 **$11,000**！",
+    ],
+}
+
+STORY_COLLECTS_NOTE = {
+    "slug": "story-collects",
+    "cat": "ref",
+    "title": "會錯過的劇情建築 10 本雜誌＆白金收集查核表",
+    "sub": "第 1～4 章住處與任務建築一旦上鎖就拿不到的 10 本雜誌精準位置，以及與 100% 連動項目",
+    "badge": "防錯過",
+    "minCh": 1,
+    "blocks": [
+        "世界上的收藏卡／雜誌通關後多半能補，但**以下這 10 本放在劇情建築裡的雜誌只要推進過章節（或錯過特定任務）就會永遠鎖門**！還好 100% 只看總本數而且別處大多找得到複本，但強迫症想原點收齊務必趁離開該章前檢查一輪。",
+        {"tb": [
+            ["章節／地點", "期限提醒", "雜誌與位置"],
+            ["第 1 章・傑森家（共 5 本）", "進〈遊客陷阱〉前全拿齊", "①《榮耀餘燼》臥室梳妝台 ②《致命設計》餐桌 ③《虎鯨部隊：勇猛回憶錄》窗邊收音機櫃 ④《樣板身材》陽台烤肉架與壺鈴中間桌 ⑤《釣魚達人》樓下儲藏室櫃台"],
+            ["第 2 章・初星汽車旅館（共 2 本）", "第 2 章結束進不去前拿", "⑥《幫我幫你：成功金字塔》接待處門邊桌 ⑦《巫師王之子》餐廳門邊桌"],
+            ["第 3 章・灣濱公寓（共 2 本）", "第 3 章結束前拿", "⑧《西元前激情》浴室浴缸旁 ⑨《叢中二鳥》客廳電視前玻璃桌"],
+            ["第 4 章・阿賈克斯健身房（1 本）", "僅〈鮮血、汗水和打藥〉任務內", "⑩《遙距突擊：現代軍事回憶錄》露西亞進一樓大廳往更衣室走到底雙開門的創傷中心，進門右手邊撞球桌上紅水壺旁"],
+        ], "hd": 1},
+        {"h": "10 類收藏品與白金必做快篩（補漏用）", "l": 2},
+        {"ul": [
+            "**圖鑑 1,250+ 項＆世界彩蛋 190+ 處**：建議直接切到底部「圖鑑」與「百科 → 彩蛋地點」，每項都內建「已收集／已逛過」勾選器並自動計算總進度與章節防雷篩選。",
+            "**不會錯過的與限定提醒**：黑洞殘骸 11 個、動物研究（選 100 種含魚）、2 個隱藏電台海報（The Vault＋The Sniper of La Perle）全破後皆可補；但**章節建築雜誌 10 本**、第 1 章傑森家〈唐尼車後車廂左輪〉、第 3 章〈失落環節〉蒙提 1992、〈安全詞〉吉爾 .50、以及公寓筆電 `MuffinsQueen15` → `92665` 車庫務必當章順手解決。",
+        ]},
+    ],
+}
+
 
 def _clean_deep(obj, skip_keys=("id", "slug", "url", "i", "map", "href", "tick", "imgBase", "builtOn", "sourceUpdated", "cat", "ch", "m", "see", "covers", "aliases", "code")):
     if isinstance(obj, str):
@@ -1246,6 +1767,18 @@ def _patch_notes(notes):
         idx = next((i for i, n in enumerate(notes) if n["slug"] == "events"), len(notes))
         notes.insert(idx, dict(SPECIAL_EGGS_NOTE))
         by_slug["special-eggs"] = notes[idx]
+    for anchor, note_obj in (
+        ("stats", ATTR_CAPS_NOTE),
+        ("cars", HIDDEN_CARS_NOTE),
+        ("hidden-cars", HUNTING_GUIDE_NOTE),
+        ("money-glitch", GLITCHES_META_NOTE),
+        ("collectibles", STORY_COLLECTS_NOTE),
+    ):
+        slug = note_obj["slug"]
+        if slug not in by_slug:
+            idx = next((i + 1 for i, n in enumerate(notes) if n["slug"] == anchor), len(notes))
+            notes.insert(idx, dict(note_obj))
+            by_slug[slug] = notes[idx]
     if "controls" in by_slug:
         by_slug["controls"]["blocks"].insert(0, {"ul": [
             "**畫面防暈**：把動態模糊（Motion Blur）調為 **0**、鏡頭晃動（Camera Shake）關掉、鏡頭微晃（Camera Bob）調在 **3～5**，長時間玩舒服很多。",
@@ -1253,21 +1786,87 @@ def _patch_notes(notes):
             "**叫出介面**：畫面預設動態隱藏血條與錢，**短按十字鍵下**就會馬上叫出左上三條、小地圖與現金。",
         ]})
         by_slug["controls"]["blocks"].insert(0, {"h": "開局先改這幾項設定（PS5／Xbox）", "l": 2})
+    if "patches" in by_slug:
+        by_slug["patches"]["sub"] = "最新是 12-08 的 01.003.001（Xbox 1.0.3.1）；舊版蹲下丟袋翻倍已修掉，改用〈交出藏貨袋兩次〉"
+        pblocks = [b for b in by_slug["patches"]["blocks"] if not (isinstance(b, str) and b.startswith("**最新是 11-23"))]
+        pblocks = [
+            "**最新是 12-08 的 01.003.001（Xbox 1.0.3.1，Title Update 930.087.001）**：修好〈全餐供應〉清單出現兩次與完成當機、〈優勢團隊〉拍不了與白板卡住、〈搶劫販毒集團〉死亡後廂型車炸藥袋消失、喬伊改裝店卡死與用手機穿牆；同時修掉了舊版蹲下丟藏貨袋翻倍，最新有效邪修見〈01.003.001 最新有效刷錢／無敵漏洞〉。",
+            {"h": "近期重大更新與主機防雷警告", "l": 2},
+            {"tb": [
+                ["版本", "日期", "重點修正"],
+                ["**01.003.001**（Xbox 1.0.3.1）", "12-08", "修好〈全餐供應〉〈優勢團隊〉〈搶劫販毒集團〉卡關、喬伊改裝店卡死、手機穿牆、自動存檔與通緝異常；舊版蹲下丟袋翻倍失效"],
+                ["**01.003.000**（Xbox 1.0.3.0）", "11-30", "修好百餘項：飛車特技不登記、小熊倉庫重刷、天氣時間卡住、游泳沒氧氣、終極版獎勵缺漏、電話相簿已滿（1010 壁畫）、Xbox 120Hz 幀率異常"],
+                ["**01.002.002**（Xbox 1.0.2.2）", "11-23", "修好主線電話沒來、通緝退不掉、搭檔不交藏貨袋、自動存檔異常"],
+            ], "hd": 1},
+            {"ul": [
+                "**主機社群截圖／動態停權注意**：Sony 與 Xbox 規範皆禁止分享含裸露角色畫面；拍攝天體營或完成第 2 章成就〈胸、臀、毒品錢〉後，切勿用 PSN 訊息傳送且建議關掉主機自動上傳與動態發布。",
+                "**PS5 閃退 CE-108255-1**：先確認 PS5 系統軟體與遊戲皆為最新，重要推圖點請輪流手動存多個欄位，別只依賴單格自動存檔。",
+            ]},
+        ] + pblocks
+        by_slug["patches"]["blocks"] = pblocks
     if "money" in by_slug:
-        by_slug["money"]["sub"] = "各階段實用賺錢路線、搶劫收益與資金規劃"
+        by_slug["money"]["sub"] = "各階段賺錢路線、元交支票上限與 $2M 家庭儲蓄順序"
+        by_slug["money"]["blocks"].insert(0, {"ul": [
+            "**儲蓄順序先別搞反**：挑戰〈儲蓄養老〉看的是**元交支票帳戶 $1,500,000**（第 4 章黑級上限升到 $2,000,000 才夠存），**不是**家庭儲蓄！家庭儲蓄一轉進去就領不出來，先衝支票滿 $1.5M＋買好車庫改裝後，第 5 章〈老實亞伯〉前再把 **$2,000,000** 轉進家庭儲蓄（支票另留 $150,000 給亞伯，先選「延後」另存一格再選「繼續」）。",
+            "**帳戶各章上限與凍結警告**：第 1 章（$15,000 支票／$5,000 儲蓄，章末現金會清空，接到電話後先在屋外手動存檔再轉儲蓄花掉餘額）→ 第 2 章銀級（$100,000，覓騎 8 折）→ 第 3 章金級（$500,000，買車庫 8 折）→ 第 4 章黑級（$2,000,000，〈從零開始〉會凍結帳戶直到〈野性榮耀行動〉後解凍並另匯入 $50,000）→ 第 5 章（$2,000,000 儲蓄＋$200,000 利息）。",
+            "**帳戶滿了怎麼辦**：跳「待處理」款項會保留，花掉或升章節上限就自動入帳；跳「無法出售」則代表整筆超限，先花錢騰空間再賣。",
+        ]})
+        by_slug["money"]["blocks"].insert(0, {"h": "元交支票上限＆$2M 家庭儲蓄順序（防踩坑）", "l": 2})
     if "endings" in by_slug:
         by_slug["endings"]["sub"] = "最終章結局分歧條件與分歧點存檔說明"
         by_slug["endings"]["blocks"].insert(0,
             "**最好結局實測確認條件**：BuckMe 家庭儲蓄達 **$2,000,000** ＋ 兩人感情滿級「炙熱相伴」 ＋ 兩人犯罪側寫維持低檔（冷靜專業或鐵石心腸） ＋ 拒絕門德茲交易 ＋ 最終選擇「游過去」並及時按下撤離。若感情過低會在〈保護性拘留〉開頭觸發分手路線。")
+    if "mechanics" in by_slug:
+        by_slug["mechanics"]["blocks"].insert(0, {"ul": [
+            "**第 4 級「心理變態」的斜線警戒**：圖示出現一道斜線代表已到臨界點，下一步就會永久墜入**「十惡不赦」**無法回頭（並可能造成兩人感情永久隔閡且無法對警察投降）。一看到斜線務必馬上改打敵人四肢致殘或停止殺害平民把側寫拉回！",
+            "**高低檔專注力手感差異**：在「冷靜專業／鐵石心腸」檔位，**非致命擊傷四肢**與**路上摸貓狗**就會漲專注力；在「凶狠暴戾」以上則是**爆頭**才漲專注力，但高檔位會讓警察見面開槍加快。",
+            "**兩人各自獨立但同行會互相影響**：單獨亂殺只影響當事人，但兩人同行時其中一人大鬧也會牽動另一人，記得常用右鍵或選單檢查兩人狀態。",
+        ]})
+        by_slug["mechanics"]["blocks"].insert(0, {"h": "實戰最該注意的三條側寫規則", "l": 2})
     if "romance" in by_slug:
-        by_slug["romance"]["blocks"].insert(0,
-            "**感情會影響結局分支**：保持互動、約會與送禮可把感情升到最高級「炙熱相伴」（最好結局必要條件）；若長期冷落使感情過低，會在第 5 章〈保護性拘留〉開頭觸發分手路線。")
+        cleaned_rom = []
+        for b in by_slug["romance"]["blocks"]:
+            if isinstance(b, str) and (
+                "第二級的名字以" in b or "愛心數只有" in b or "遊戲畫面截圖為準" in b
+            ):
+                continue
+            cleaned_rom.append(b)
+        by_slug["romance"]["blocks"] = [
+            "**感情會影響結局分支**：保持互動、約會與送禮可把感情升到最高級「炙熱相伴」（最好結局必要條件）；若長期冷落使感情過低，會在第 5 章〈保護性拘留〉開頭觸發分手路線。於第 5 章〈保護性拘留〉選「繼續」並打過結局後，地圖愛心會帶**鎖形圖示永久鎖定**。",
+            {"h": "隱藏 18 分鐘獨處衰減＆ 5 大秘密浪漫事件", "l": 2},
+            {"ul": [
+                "**18 分鐘獨處衰減計時（重要！）**：單人離隊閒逛／做單人謎題約現實 **18 分鐘**沒聯絡，感情會直接掉一檔！獨自行動期間記得隨時**按住十字鍵右選「關心一下」**（傳訊、打電話或拍自拍）就能立刻刷新隱藏計時器。",
+                "**「想回家嗎？」親熱過場＆酒吧乾杯**：達到「為愛癡狂（3/4）」以上一起外出約會、打高爾夫、喝酒或搶據點約 20～30 分鐘，住處會變成粉色愛心，呼叫覓騎回家即可看親密過場（看過一輪後只會黑屏）；也可兩人去酒吧各自點酒碰杯觸發「+♥」。",
+                "**5 個不推主線才會錯過的浪漫地標**：① **老歌利亞樹**（安柏希亞西北）：兩人同行且**裝備小刀**可在樹幹刻字 ② **碼頭餐廳摩天輪**（罪惡市中心船塢）：坐進座艙後**完全別按任何按鍵**靜待自動對話 ③ **殘墨紋身公司**（罪惡市）：為露西亞選刺青後換傑森坐椅，讓露西亞替傑森設計**情侶對紋** ④ **戀人瞭望台**（卡拉加山西南、感情 ≥2 級）：走愛心絲帶小徑向許願井投幣並走到樹枝拱門相擁 ⑤ **第 3 章公寓鋼管舞**：傑森於 **18:00～21:00**（露西亞睡前）單獨回家觸發公寓限定熱舞。",
+            ]},
+        ] + cleaned_rom
+    if "choices" in by_slug:
+        by_slug["choices"]["blocks"].insert(0, {"ul": [
+            "**第 1 章感情／錢關鍵**：〈打卡下班〉**下午 4 點前開車**接她才加感情；修傑森家牆欄與樓梯（沒修、沒多買啤酒或跟唐尼吸毒各扣感情）；〈HEY，阿諾！〉放走之後布萊恩匯 $10,000 且側寫偏專業；〈島之夢〉救多布斯加專注；〈身陷沼澤〉回家記得主動告訴露西亞布萊恩退休（不說扣 1 點）。",
+            "**第 2 章重點**：〈摩西〉**只有第一次免費登記**，挑沒有追蹤器且登記費最貴的車；〈姊妹淘之旅〉連選兩次平息偏專業；〈乘人之危〉不殺駕駛記非致命；〈午後歡豔〉幫法蘭基免在店裡開打。",
+            "**第 3 章重點**：〈來歷不明〉拒交雕像**務必第 3 章前補電哈利法克斯**，後面信不信皆通同倉庫（記得先手動存檔；最後放走偏專業）；〈毒家自選〉選高純度免開戰；〈安全詞〉拒絕拍片免扣露西亞感情。",
+            "**第 4～5 章重點**：〈保姆大冒險〉他遞的酒必喝；〈爛駕駛！〉殺菲利佩拿 **$20,000** vs 放他拿專屬支線黑色 **'80 絕緻穿刺者**；〈增肌特訓〉不用類固醇為預設（用會輕鬆過但對體格長期影響各說紛紜）；〈保護性拘留〉亞伯門口準備好前先選「延後」，存完手動檔再選「繼續」。",
+        ]})
+        by_slug["choices"]["blocks"].insert(0, {"h": "全章高影響選擇速查表（一分鐘重點版）", "l": 2})
+    if "challenges" in by_slug:
+        by_slug["challenges"]["blocks"].insert(0, {"ul": [
+            "**8 類各做滿 5 項／10 項解鎖載具秘技（破關後可用）**：戰鬥（5: 飆速號 700 GT ／ 10: 冒險家女妖）、犯罪（5: 麥霸子桑切斯 ／ 10: 西部搥屍者）、探索（5: 長崎海雀 ／ 10: 長崎碳纖 RS）、健身（5: 特浮 BMX ／ 10: '65 威皮公路霸者）、購物（5: 麥霸子步輪速 ／ 10: 特盧菲瑟雷斯）、運動（5: 威皮史塔尼亞 G2 ／ 10: 威皮磺火高球車）、生存（5: 風鱷風扇艇 09 ／ 10: 豪納斯犀式坦克）、載具（5: 鴴翼綠頭鴨 ／ 10: 培羅艾默瑞思）；**80 全破再解〈豪納斯 P-996 天煞〉**！",
+            "**最常卡的兩項提醒**：〈儲蓄養老〉算的是**元交支票帳戶存到 $1,500,000**（非家庭儲蓄）；〈油門到底〉條件是時速 161 公里以上**開滿 3.2 公里（2 英里）**，不是撐兩分鐘。建議挑〈公路之旅〉〈停機坪〉〈力量／心肺計畫〉〈兩次一桿進洞〉〈專業垂釣者〉〈列車／躍上列車〉當可跳 10 項（籃球 100 框若追 100% 只差 10 框可順便）。",
+        ]})
+        by_slug["challenges"]["blocks"].insert(0, {"h": "80 項分類秘技獎勵＆避坑提醒", "l": 2})
+    if "ranges" in by_slug:
+        by_slug["ranges"]["blocks"].insert(0, {"ul": [
+            "**最速刷專注力法**：羅傑斯牧場先花 **$5 買免責**，重複打**〈手槍．市場．初級〉（約 5 秒一場）**，每打到結算畫面就永久漲專注！",
+            "**羅傑斯計分場 6 關絕竅**：**市場（手槍）**＝不瞄紅心越快打完越好；**殭屍（衝鋒槍／步槍）**＝衝鋒打身體別穿爆頭掉倍率；**狩獵（尤其大師手槍）**＝小動物爆頭不能空，大熊先打身體 **3～4 槍疊到 5 倍**再打紅點；**酒館**＝先打帽子再爆頭；**警察與搶匪**＝全爆頭勿傷警察；**外星人**＝身體兩槍再補爆頭。",
+            "**葛里芬計時場 6 關（3 點式／鉤形／環形／迷宮／據點／別墅）**：全場改換跑速快的**露西亞**；紅心扣 1 秒但跑順快打更穩；鉤形與環形 5 顆旋轉小紅靶從最上面順時針打、最後 2 顆開專注慢動作。",
+        ]})
+        by_slug["ranges"]["blocks"].insert(0, {"h": "雙靶場 42 面金牌速刷要訣", "l": 2})
     if "cheats" in by_slug:
         by_slug["cheats"]["title"] = "秘技一覽"
         by_slug["cheats"]["sub"] = "主線破關後才可用，61 組（含立刻拿 $250,000 與切換天氣）"
     if "stats" in by_slug:
         by_slug["stats"]["blocks"].insert(0,
-            "**補血規則**：自然回血只會補到血條白線；按住 ⟦L1⟧＋⟦□⟧（Xbox：LB＋X）吃**喪必斯**可越過白線繼續回血（最多帶 5 瓶，短時間連吃效果會暫時減弱）。粉紅愛心食物補血、橘色愛心食物暫時加血量上限、睡覺補滿。")
+            "**補血規則**：自然回血只會補到血條白線；按住 ⟦L1⟧＋⟦□⟧（Xbox：LB＋X）吃**喪必斯**可越過白線繼續回血（最多帶 5 瓶，短時間連吃效果會暫時減弱）。粉紅愛心食物補血、橘色愛心食物暫時加血量上限、睡覺補滿。想把雙主角上限撐到隱藏第 5 級看〈隱藏第 5 級屬性封頂分配〉。")
     if "events" in by_slug:
         for b in by_slug["events"]["blocks"]:
             if isinstance(b, dict) and b.get("h") == "本站還沒核對的":
@@ -1280,7 +1879,7 @@ def _patch_notes(notes):
 
 
 def _patch_codex(codex):
-    """修訂圖鑑、彩蛋與 HUD 中已查證的項目，並清理分類名稱成台灣用語。"""
+    """修訂圖鑑、彩蛋與 HUD 中已查證的項目，補齊全部世界彩蛋地點，並清理分類名稱成台灣用語。"""
     for g in codex.get("groups", []):
         for c in g.get("cats", []):
             if c.get("slug") == "cheat":
@@ -1293,7 +1892,9 @@ def _patch_codex(codex):
                 it.pop("tag", None)
     # 補齊已查證的重大互動彩蛋（2002 罪惡都市傳送門、撒旦 Boss 戰、沉默之丘飯店與 2 個隱藏電台）
     existing_egg_ids = set()
+    by_region = {}
     for grp in codex.get("eggs", []):
+        by_region[grp.get("region", "")] = grp
         for it in grp.get("items", []):
             existing_egg_ids.add(it.get("id"))
             eid = it.get("id")
@@ -1311,6 +1912,27 @@ def _patch_codex(codex):
                 it["n"] = "Marbelle 飯店的沉默之丘彩蛋"
                 it["gift"] = "Crowex Ambassador 'Breakfast' 收藏名錶＋現金"
                 it["a"] = "罪惡市 Crosstown 南側 NW 8th St 廢棄飯店，從後門進入。一樓保險箱先略過，上樓進自動打開的房門觸發熄燈、血紅符號與詭異低語；踹門上屋頂可看見整座罪惡市籠罩濃霧，地上舊紙條圈著保險箱密碼 **955214**，回一樓開啟拿名錶與現金。"
+    # 合併 extra_eggs.json 中補齊的全地圖世界彩蛋＆隨機怪事件
+    extra_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_eggs.json")
+    if os.path.exists(extra_path):
+        with open(extra_path, encoding="utf-8") as ef:
+            extra_groups = json.load(ef)
+        eggs_list = codex.setdefault("eggs", [])
+        insert_pos = next((i for i, g in enumerate(eggs_list) if str(g.get("region", "")).startswith("不用找")), len(eggs_list))
+        for eg in extra_groups:
+            reg = eg["region"]
+            new_items = [dict(it) for it in eg.get("items", []) if it.get("id") and it["id"] not in existing_egg_ids]
+            if not new_items:
+                continue
+            for it in new_items:
+                existing_egg_ids.add(it["id"])
+            if reg in by_region:
+                by_region[reg].setdefault("items", []).extend(new_items)
+            else:
+                new_grp = {"region": reg, "items": new_items}
+                eggs_list.insert(insert_pos, new_grp)
+                by_region[reg] = new_grp
+                insert_pos += 1
     for grp in codex.get("eggs", []):
         if "電台" in grp.get("region", ""):
             if "egg.radio-vault" not in existing_egg_ids:

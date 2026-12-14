@@ -1,0 +1,1302 @@
+[
+  {
+    "region": "罪惡市",
+    "items": [
+      {
+        "id": "egg.hitman-herbert",
+        "cat": "怪事件",
+        "n": "戴可區的過氣老混混：殺手賀伯特",
+        "en": "Hitman Herbert",
+        "a": "第一次見面聽他罵完就好，不用打；之後再經過，他會拉你去嬉品士咖啡店鬧事，最後發現他在那家店拖地",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-509",
+        "url": "https://oplay.cc/gta6/c/egg.hitman-herbert"
+      },
+      {
+        "id": "egg.sewer-voice",
+        "cat": "怪事件",
+        "n": "下水道裡的怪聲",
+        "en": "Strange Voice in the Sewer",
+        "a": "罪惡市有四個排水溝會傳出同一個人的聲音，一處聽一段，四段剛好是一個完整故事。沒有東西拿，順路經過再聽就好",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-284",
+        "url": "https://oplay.cc/gta6/c/egg.sewer-voice"
+      },
+      {
+        "id": "egg.y-hotel-andre",
+        "cat": "怪事件",
+        "n": "Y 飯店的富二代 DJ 安德列．芮",
+        "en": "Andre Ye (Y Hotel)",
+        "a": "坐電梯到 12 樓闖進他的頂樓派對，吧台上的鑽石狗項圈拿去賣給亞斯馬尼有 $2,000；不用先認識他",
+        "map": "https://oplay.cc/gta6/map?p=Bsafehouse-004",
+        "url": "https://oplay.cc/gta6/c/egg.y-hotel-andre"
+      },
+      {
+        "id": "egg.y-hotel-celine",
+        "cat": "怪事件",
+        "n": "Y 飯店剛整完形的貴婦席琳",
+        "en": "Celine (Y Hotel)",
+        "a": "白天在 Y 飯店的三個吧台晃就會遇到她；陪她喝一杯、摔倒時扶她一把，專注力會補一小段，之後再到電梯、健身房、泳池、水療室碰她",
+        "map": "https://oplay.cc/gta6/map?p=Bsafehouse-004",
+        "url": "https://oplay.cc/gta6/c/egg.y-hotel-celine"
+      },
+      {
+        "id": "egg.sausage-selfie",
+        "cat": "怪事件",
+        "n": "冷凍庫裡拿香腸自拍的店員",
+        "en": "The Sausage Photoshoot (Vetiver Minimarket)",
+        "a": "從後門進香草根迷你市場，打開冷凍庫的門嚇到他；這時候店裡一個店員都沒有，貨架上的東西可以直接拿",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-500",
+        "url": "https://oplay.cc/gta6/c/egg.sausage-selfie"
+      },
+      {
+        "id": "egg.dealership-theft",
+        "cat": "怪事件",
+        "n": "名流進口汽車的偷車賊",
+        "en": "Car Theft at Status Auto Imports",
+        "a": "別急著搶車，先跟到瓦克斯曼島：多一個能搶的據點，門口還有一台沒上鎖的跑車",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-259",
+        "url": "https://oplay.cc/gta6/c/egg.dealership-theft"
+      },
+      {
+        "id": "egg.swat-cash-raid",
+        "cat": "怪事件",
+        "n": "特警攻堅後沒找到的錢",
+        "en": "SWAT Raid: Missed Cash",
+        "a": "有兩份錢：警車後車廂的袋子約 $3,200，警察走後二樓通風口裡的現金約 $3,500。只想安全拿，拿通風口那份就好",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-173",
+        "url": "https://oplay.cc/gta6/c/egg.swat-cash-raid"
+      },
+      {
+        "id": "egg.hotel-rager",
+        "cat": "怪事件",
+        "n": "點金八樓的通宵派對",
+        "en": "Rob the Party",
+        "a": "一根菸換一個地點：給宿醉女生菸，她會說出點金飯店八樓的派對，趁裡面的人睡死進去拿東西",
+        "map": "https://oplay.cc/gta6/map?p=M1096695",
+        "url": "https://oplay.cc/gta6/c/egg.hotel-rager"
+      },
+      {
+        "id": "egg.storage-prank",
+        "cat": "怪事件",
+        "n": "倉儲間的整人節目〈嚇到挫屎〉",
+        "en": "Scared Shit Drink Prank (Big House Storage)",
+        "a": "一個人進去，喝掉貼著紅色貼紙那一間的紫色飲料；醒來人在半空中，馬上開傘才活得下來，紅色連身服一定拿得到",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-038",
+        "url": "https://oplay.cc/gta6/c/egg.storage-prank"
+      },
+      {
+        "id": "egg.scarface-chainsaw-motel",
+        "cat": "致敬",
+        "n": "疤面煞星的電鋸旅館",
+        "en": "Scarface chainsaw motel",
+        "a": "中午 12 點到下午 2 點之間，去海洋沙灘的日光汽車旅館二樓敲門，再從另一頭下樓繞回馬路。拿得到消音衝鋒槍小朋友 W-10，之後還有一台與眾不同載具和一件紅色夏威夷襯衫",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-039",
+        "url": "https://oplay.cc/gta6/c/egg.scarface-chainsaw-motel"
+      },
+      {
+        "id": "egg.agency-sniper-chain",
+        "cat": "傳說",
+        "n": "停車場狙殺：三個機構的狙擊手 拿到 IAA SMS-01",
+        "en": "UFO murder mystery (parking garage sniper chain)",
+        "a": "晚上到華盛頓沙灘愛知公寓旁的停車場頂層，看完狙殺，再爬對面三棟樓頂撿三把獨特狙擊槍",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.agency-sniper-chain"
+      },
+      {
+        "id": "egg.beach-influencer-oil",
+        "cat": "怪事件",
+        "n": "幫海灘網紅抹油、拍屁股照",
+        "en": "Beach Lotion Mishap",
+        "a": "答應幫她拍，用她毛巾上的鯨魚油抹勻背，再趁天還亮把油亮的屁股拍進去；沒有獎勵，看海鳥攻擊她最好笑",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.beach-influencer-oil"
+      },
+      {
+        "id": "egg.bikini-pawn-heist",
+        "cat": "怪事件",
+        "n": "被自己鎖在當鋪裡的比基尼二人組",
+        "en": "Bikini Robbers",
+        "a": "撬開門鎖放她們出來，再進店把貨搬光，還拿得到薄荷綠三孔滑雪面罩",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.bikini-pawn-heist"
+      },
+      {
+        "id": "egg.dui-stop",
+        "cat": "怪事件",
+        "n": "路邊酒測",
+        "en": "Roadside Sobriety Test",
+        "a": "遇到哭喊爸爸的女生，等她被押上警車就把整台警車開走，別殺警察，她爸之後會傳訊謝你",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.dui-stop"
+      },
+      {
+        "id": "egg.flash-robbery",
+        "cat": "怪事件",
+        "n": "扣扳機少年$ 快閃洗劫便利商店",
+        "en": "Flash Robbery",
+        "a": "幫店員把人趕走，但別殺人，他會報答你一個扣扳機少年$ 的據點位置",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.flash-robbery"
+      },
+      {
+        "id": "egg.gang-car-bomb",
+        "cat": "怪事件",
+        "n": "幫派在你車上裝炸彈",
+        "en": "Gang Car Bomb (\"Nice car. Enjoy it!\")",
+        "a": "人在室內時收到不明號碼說你的車很讚，就別走回車子旁邊：一靠近它就爆，生命只剩五分之一。先補滿血，從別的門出去",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gang-car-bomb"
+      },
+      {
+        "id": "egg.gang-scatter",
+        "cat": "怪事件",
+        "n": "警察來，小弟一哄而散",
+        "en": "Cops Scatter the Crew",
+        "a": "別幫任何一邊，警察一跑去追人就開後車廂，三包古柯鹼賣 $3,600",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gang-scatter"
+      },
+      {
+        "id": "egg.gator-bite-driver",
+        "cat": "怪事件",
+        "n": "手被鱷魚咬住的司機",
+        "en": "Gator Skin Cowboy Hat Stranger",
+        "a": "用槍打死咬住他的鱷魚，別打到人，他會送你鱷魚皮牛仔帽",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gator-bite-driver"
+      },
+      {
+        "id": "egg.grandpa-atm",
+        "cat": "怪事件",
+        "n": "哄老先生領錢的兩個女生",
+        "en": "Girls Robbing the Old Man at the ATM",
+        "a": "想拿錢就等她們領完再搶，約 $1,000；想幫老先生就擋在提款機前不讓開",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.grandpa-atm"
+      },
+      {
+        "id": "egg.hungover-car-sleeper",
+        "cat": "怪事件",
+        "n": "睡在你車上的宿醉男",
+        "en": "Hungry Stranger in Your Car",
+        "a": "去買一份熱食（熱狗最好）帶回來給他，他就下車，還給你回禮",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.hungover-car-sleeper"
+      },
+      {
+        "id": "egg.kitty-claps",
+        "cat": "怪事件",
+        "n": "坐在你車上拍片的小野貓鼓掌",
+        "en": "Kitty Claps",
+        "a": "不趕時間就等她拍完自己走；趕時間就搶她的手機丟掉，她會自己跑去找",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.kitty-claps"
+      },
+      {
+        "id": "egg.looney-tunes-fake-tunnel",
+        "cat": "致敬",
+        "n": "樂一通的假隧道壁畫",
+        "en": "Looney Tunes fake tunnel mural",
+        "a": "珍珠區橋下一整面畫成隧道的壁畫，其實是實心牆，開車撞上去車會壞",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.looney-tunes-fake-tunnel"
+      },
+      {
+        "id": "egg.party-girls",
+        "cat": "怪事件",
+        "n": "載兩個派對女孩去豪宅",
+        "en": "Give Two Girls a Ride Home",
+        "a": "載她們到威斯普奇豪宅，路上選「搜刮豪宅」換到潛入路線。沒有現金可拿，只想搶豪宅的話直接去就行",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.party-girls"
+      },
+      {
+        "id": "egg.police-car-escape",
+        "cat": "怪事件",
+        "n": "鑽出警車車窗逃跑的女人",
+        "en": "Rookie Cop Shoots His Partner",
+        "a": "人跑了不用管，值錢的是她留下的非凡風情 D10（賣 $8,500）和後車廂的毒品，等警察走開再動手",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.police-car-escape"
+      },
+      {
+        "id": "egg.ptt-crash-bag",
+        "cat": "怪事件",
+        "n": "直播飆車翻車，袋子忘在路上",
+        "en": "PTT Youngin$ Car Crash",
+        "a": "什麼都不用打，等翻車的人跑掉，路上的袋子和步槍都是白撿的；袋子賣泰朗最划算",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.ptt-crash-bag"
+      },
+      {
+        "id": "egg.repo-man",
+        "cat": "怪事件",
+        "n": "車主痛打拖車員",
+        "en": "Repo Man Beatdown",
+        "a": "兩邊都別幫，搶走拖車上那台泰皮斯達，完好交給蘭迪約 $26,260",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.repo-man"
+      },
+      {
+        "id": "egg.scooter-granny-race",
+        "cat": "怪事件",
+        "n": "跟代步車老太太哈蒂賭車",
+        "en": "Memaw's Turf",
+        "a": "騎電動代步車經過她就會被挑戰，先到木棧道另一頭，她的代步車就是你的；她會作弊、不好贏，輸了要交出自己的",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.scooter-granny-race"
+      },
+      {
+        "id": "egg.selfie-clerk",
+        "cat": "怪事件",
+        "n": "邊被搶邊自拍的店員",
+        "en": "Selfie Clerk",
+        "a": "別對玻璃開槍，繞到櫃台側邊把門打開，她馬上道歉，東西隨你拿",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.selfie-clerk"
+      },
+      {
+        "id": "egg.shady-deal",
+        "cat": "怪事件",
+        "n": "談不攏就開火的毒品交易",
+        "en": "Deal Gone Wrong",
+        "a": "一槍都先別開，讓兩邊自己打到剩一個人，整筆交易約 $8,800 就是你的",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.shady-deal"
+      },
+      {
+        "id": "egg.store-holdup-woman",
+        "cat": "怪事件",
+        "n": "你在店裡時有人持槍進來搶",
+        "en": "Store Hold-Up",
+        "a": "貼上去打昏她，店員當場辭職走人，收銀機和店裡的東西都給你拿",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.store-holdup-woman"
+      },
+      {
+        "id": "egg.ten-dollar-interview",
+        "cat": "怪事件",
+        "n": "問你敢不敢打他的街訪網紅",
+        "en": "Street Interview",
+        "a": "用露西亞去才打得到他：第三題選「好」，再自己動手打他一巴掌",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.ten-dollar-interview"
+      },
+      {
+        "id": "egg.wallet-dog",
+        "cat": "怪事件",
+        "n": "叼走錢包的狗",
+        "en": "Thieving Dog",
+        "a": "狗是在帶路，跟著牠到藏寶處：$300、一支名錶，再摸牠一下專注力 +3%",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.wallet-dog"
+      }
+    ]
+  },
+  {
+    "region": "凱利郡",
+    "items": [
+      {
+        "id": "egg.tower-watcher",
+        "cat": "怪事件",
+        "n": "電塔裡的監視者南茜",
+        "en": "The Woman in the Cell Tower (Nancy)",
+        "a": "第一次去只會被擴音器和電話趕走，睡兩天以上再回來，小屋就開了；裡面的電腦有密碼 6156，能開她家車庫，拿一台與眾不同載具和約 $6,000 被標記的鈔票",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-445",
+        "url": "https://oplay.cc/gta6/c/egg.tower-watcher"
+      },
+      {
+        "id": "egg.bathrobe-husband",
+        "cat": "怪事件",
+        "n": "浴袍女人與吊架上的丈夫",
+        "en": "Farm Wife Asking for Help",
+        "a": "扛朗尼去河邊，他醒來就跟他回屋，再幫他掛回吊架，事後入帳約 $3,000 起",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-083",
+        "url": "https://oplay.cc/gta6/c/egg.bathrobe-husband"
+      },
+      {
+        "id": "egg.jumbo-gator",
+        "cat": "怪事件",
+        "n": "便利商店的鱷魚金霸",
+        "en": "Jumbo",
+        "a": "到店最裡面拿一根熱狗餵牠，牠吃完自己會走，還多專注力 +3%",
+        "map": "https://oplay.cc/gta6/map?p=M1090182",
+        "url": "https://oplay.cc/gta6/c/egg.jumbo-gator"
+      },
+      {
+        "id": "egg.zach-neighbor",
+        "cat": "怪事件",
+        "n": "初星汽車旅館的怪鄰居札克",
+        "en": "Creepy Neighbour Zach (Starlet Motel)",
+        "a": "第二章住初星汽車旅館時一個人在停車場晃，有機會撞見他偷看窗戶、戳死動物或翻垃圾桶；想留他一命，失蹤人口案就別拖",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-138",
+        "url": "https://oplay.cc/gta6/c/egg.zach-neighbor"
+      },
+      {
+        "id": "egg.prison-tunnel",
+        "cat": "怪事件",
+        "n": "監獄越獄地道",
+        "en": "Prison Escape Tunnel (Escaped Prisoners)",
+        "a": "一個人去，先到地道盡頭拿槍、看車庫密碼；往回走時洞口會被人用木板封死，別慌，開槍打掉木板就能爬出來",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-040",
+        "url": "https://oplay.cc/gta6/c/egg.prison-tunnel"
+      },
+      {
+        "id": "egg.cat-house",
+        "cat": "怪事件",
+        "n": "貓屋與犁田的太太",
+        "en": "Cat House (Delirious Farmer)",
+        "a": "先進屋看客廳的椅子，再去田裡跟開牽引機的太太說她先生死了；隨時能去，沒有獎勵，屋後溫室的大麻可以順手帶走",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-032",
+        "url": "https://oplay.cc/gta6/c/egg.cat-house"
+      },
+      {
+        "id": "egg.apple-shot",
+        "cat": "怪事件",
+        "n": "牛拍射蘋果",
+        "en": "Apple Shot",
+        "a": "選「提議載送」載他到泥地俱樂部，用美式足球把兩個人都砸中",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.apple-shot"
+      },
+      {
+        "id": "egg.bridge-jumpers",
+        "cat": "怪事件",
+        "n": "激你跳橋、偷車的情侶檔",
+        "en": "Bridge Jumpers",
+        "a": "值得跳：感情會變好，車被開走但多半就撞在附近，騎橋下的全地形車追得回來",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.bridge-jumpers"
+      },
+      {
+        "id": "egg.cashier-fake-robbery",
+        "cat": "怪事件",
+        "n": "店員要你揍他一拳演假搶劫",
+        "en": "Cashier Cooperates",
+        "a": "選「接受交易」，揍他一拳，他就讓你開收銀機和後面的保險箱；拿完快走，他會報警",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.cashier-fake-robbery"
+      },
+      {
+        "id": "egg.gang-execution",
+        "cat": "怪事件",
+        "n": "幫派私刑救人",
+        "en": "Gang Execution",
+        "a": "先打倒動手的兩個人再鬆綁。在凱利郡、安柏希亞、殘沙鎮遇到的最值得救，會換到一處終章幫據點",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gang-execution"
+      },
+      {
+        "id": "egg.harper-dog",
+        "cat": "怪事件",
+        "n": "狗日子",
+        "en": "Dog Days",
+        "a": "載哈珀到君彥倉庫、陪她進去放狗，守衛清光後整間的現金、槍和藥丸都歸你",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.harper-dog"
+      }
+    ]
+  },
+  {
+    "region": "罪惡戴爾郡",
+    "items": [
+      {
+        "id": "egg.manhunt-tattoo",
+        "cat": "致敬",
+        "n": "刺青〈絕命追獵〉",
+        "en": "Manhunt tattoo",
+        "a": "$990",
+        "map": "https://oplay.cc/gta6/map?p=M1091307",
+        "url": "https://oplay.cc/gta6/c/egg.manhunt-tattoo"
+      },
+      {
+        "id": "egg.atm-muggers",
+        "cat": "怪事件",
+        "n": "提款機旁的四種搶匪",
+        "en": "ATM Mugger",
+        "a": "別給錢。叫得最兇的那個拿的是假槍；他們只搶得到身上的現金，用提款機時順手把錢存進元交，損失最少",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.atm-muggers"
+      },
+      {
+        "id": "egg.atm-tow-thieves",
+        "cat": "怪事件",
+        "n": "拖走提款機的笨賊",
+        "en": "ATM Thieves with a Tow Truck",
+        "a": "錢其實就在地上：他們看不懂的扁盒子是收銀箱，把人趕走再打破，有人拿到 $6,500",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.atm-tow-thieves"
+      },
+      {
+        "id": "egg.car-thief",
+        "cat": "怪事件",
+        "n": "發動你車子的偷車賊",
+        "en": "Car Thief",
+        "a": "留他活口比打死他值錢：問得出瓦克斯曼島的收贓據點，之後可以去搶",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.car-thief"
+      },
+      {
+        "id": "egg.carjack-ambush",
+        "cat": "怪事件",
+        "n": "路上持槍攔車的搶匪",
+        "en": "Attempted Carjacking",
+        "a": "車還能動就直接開走，打贏也沒什麼值錢的可拿，不值得停下來",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.carjack-ambush"
+      },
+      {
+        "id": "egg.guardia-getaway",
+        "cat": "怪事件",
+        "n": "載瓜迪亞搶匪甩掉警察",
+        "en": "Guardia Getaway Ride",
+        "a": "載他，先甩掉三顆星，再送到小古巴，停在路邊就給錢",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.guardia-getaway"
+      },
+      {
+        "id": "egg.gun-nut-clerk",
+        "cat": "怪事件",
+        "n": "先摸槍才給錢的槍迷店員",
+        "en": "Can I Hold Your Gun?",
+        "a": "拿槍搶店，他問能不能拿你的槍時選「給予槍枝」，他聊完槍就把收銀機的錢給你",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gun-nut-clerk"
+      },
+      {
+        "id": "egg.maruzawa-jetski",
+        "cat": "怪事件",
+        "n": "載丸澤精去偷船",
+        "en": "WizzyJ!z Needs a Ride",
+        "a": "開船載他去甜派星空家偷船，甩掉追來的母子再送他靠岸，船就是你的",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.maruzawa-jetski"
+      },
+      {
+        "id": "egg.overpass-streamer",
+        "cat": "怪事件",
+        "n": "高架橋上的直播主凱登歐",
+        "en": "Caden O's Overpass Stunt",
+        "a": "他吊在橋邊時要先幫他拍照，才肯讓你拉上來；救到有專注力 +1%，有人說犯罪側寫也會往好的方向靠",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.overpass-streamer"
+      },
+      {
+        "id": "egg.special-delivery",
+        "cat": "怪事件",
+        "n": "配送中",
+        "en": "Out for Delivery",
+        "a": "答應幫她送最後三件包裹，每件放到門口、拍一張照就算送達",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.special-delivery"
+      }
+    ]
+  },
+  {
+    "region": "蘭托礁島",
+    "items": [
+      {
+        "id": "egg.wonder-whale-bros",
+        "cat": "怪事件",
+        "n": "幫三個觀光客跟鯨魚拍照",
+        "en": "Bros on the Wonder Whale",
+        "a": "答應幫他們拍照，拍完別走，等老水手吉米拿魚矛槍把他們射下來；沒有東西拿，純看戲",
+        "map": "https://oplay.cc/gta6/map?p=M1091260",
+        "url": "https://oplay.cc/gta6/c/egg.wonder-whale-bros"
+      },
+      {
+        "id": "egg.fatal-incursion-plaque",
+        "cat": "致敬",
+        "n": "致命入侵牌匾",
+        "en": "Fatal Incursion Plaque",
+        "a": "蘭托礁島公路旁的紀念碑，悼念墜機全滅的小丑樂團 Fatal Incursion；周圍塗鴉裡有一句是 GTA5 麥可的兒子吉米留的",
+        "map": "https://oplay.cc/gta6/map?p=M1091672",
+        "url": "https://oplay.cc/gta6/c/egg.fatal-incursion-plaque"
+      },
+      {
+        "id": "egg.bad-advice",
+        "cat": "怪事件",
+        "n": "賣爛建議的毒蟲",
+        "en": "Paid Advice from a Meth Head",
+        "a": "五次都是玩笑，總共 $1,116。想聽完就帶夠現金，之後把她打昏，搜身能全部拿回來",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.bad-advice"
+      },
+      {
+        "id": "egg.broken-down-woman",
+        "cat": "怪事件",
+        "n": "不准你看後車廂的拋錨女人",
+        "en": "Lady with a Broken Car",
+        "a": "好心幫忙沒有報酬，真正值錢的是她不准你看的後車廂：一袋毒品約 $1,280 起",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.broken-down-woman"
+      },
+      {
+        "id": "egg.cigarette-flip",
+        "cat": "怪事件",
+        "n": "用嘴翻香菸的傢伙",
+        "en": "Cigarette Trick",
+        "a": "身上帶著香菸，給他一根就表演給你看",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.cigarette-flip"
+      },
+      {
+        "id": "egg.gang-hopout",
+        "cat": "怪事件",
+        "n": "幫派下車堵人",
+        "en": "Kingfisher Intimidation",
+        "a": "不用出手救人，等獵魚王走了再問被堵的人，他會說出釣魚小屋在哪",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gang-hopout"
+      },
+      {
+        "id": "egg.immortal-man",
+        "cat": "怪事件",
+        "n": "不死男",
+        "en": "Immortal Man",
+        "a": "他比割喉後馬上掛到梯子上等 90 秒，音樂停了再打倒他，身上有 $2,000",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.immortal-man"
+      },
+      {
+        "id": "egg.police-hood-chocolate",
+        "cat": "怪事件",
+        "n": "爬上警車引擎蓋的巧克力瘋子",
+        "en": "Dancing on a Cop Car",
+        "a": "站遠一點看十幾秒就好，他會被電倒帶走；靠太近換你被通緝",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.police-hood-chocolate"
+      },
+      {
+        "id": "egg.trunk-thief",
+        "cat": "怪事件",
+        "n": "翻你後車廂的小偷",
+        "en": "Trunk Thief",
+        "a": "用威脅的，不要用討的：選「威脅」他就把袋子還你，不用開槍",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.trunk-thief"
+      },
+      {
+        "id": "egg.vr-gamer-house",
+        "cat": "怪事件",
+        "n": "戴 VR 頭盔的宅男",
+        "en": "VR Gamer (random event)",
+        "a": "他看不到你，門也沒鎖：走廊保險箱有名錶和約 $1,000，車庫還有一台動漫塗裝車",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.vr-gamer-house"
+      }
+    ]
+  },
+  {
+    "region": "蓋爾霍恩港",
+    "items": [
+      {
+        "id": "egg.cannon-smokers",
+        "cat": "怪事件",
+        "n": "Cannon Smokers",
+        "en": "Cannon Smokers",
+        "a": "兩張收藏卡：一張在橘色沙發上，另一張要對大砲抽兩口、昏倒後在水塔頂醒來才拿得到",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-341",
+        "url": "https://oplay.cc/gta6/c/egg.cannon-smokers"
+      },
+      {
+        "id": "egg.atv-jump-bet",
+        "cat": "怪事件",
+        "n": "全地形車跳台賭局",
+        "en": "ATV Jump Bet",
+        "a": "身上和帳戶加起來超過 $3,000 再來，賭注才是 $500；騎史凱奇的車飛過販賣部就贏",
+        "map": "https://oplay.cc/gta6/map?p=M1089714",
+        "url": "https://oplay.cc/gta6/c/egg.atv-jump-bet"
+      },
+      {
+        "id": "egg.trailer-newlyweds",
+        "cat": "怪事件",
+        "n": "拖車屋的新婚夫妻",
+        "en": "The Newlyweds of Port Gellhorn",
+        "a": "路過就先在門外聽一次，之後隔幾個遊戲日再來兩次；第三次可以進屋拿收藏卡，院子裡會多一台被噴漆的與眾不同載具",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-117",
+        "url": "https://oplay.cc/gta6/c/egg.trailer-newlyweds"
+      },
+      {
+        "id": "egg.alley-ambush",
+        "cat": "怪事件",
+        "n": "死巷被一群人堵住要錢",
+        "en": "Alley Ambush",
+        "a": "別給錢也別開火。手上有槍再開口勸，跟空手勸的結果完全相反",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.alley-ambush"
+      },
+      {
+        "id": "egg.car-theft-helper",
+        "cat": "怪事件",
+        "n": "偷車偷不成的女人",
+        "en": "Homeless Woman's Car Theft",
+        "a": "選「提供幫助」替她開車門，讓她上車，犯罪側寫會往冷靜專業靠一點；想要車就自己坐進去",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.car-theft-helper"
+      },
+      {
+        "id": "egg.dick-shot-clerk",
+        "cat": "怪事件",
+        "n": "嗑嗨的迪克開槍打傷店員",
+        "en": "Crazy Dick holds up the store",
+        "a": "到後面房間開急救藥箱，回來給店員打腎上腺素，店裡的東西從此隨你拿",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.dick-shot-clerk"
+      },
+      {
+        "id": "egg.dirty-cop-shakedown",
+        "cat": "怪事件",
+        "n": "黑警勒索市民",
+        "en": "Dirty Cop Shakedown",
+        "a": "蓋爾霍恩港的版本最值得：袋子就放在沒人看的警車後車廂。不想被通緝，等他們走了找車主聊，換一個能搶的據點",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.dirty-cop-shakedown"
+      },
+      {
+        "id": "egg.fake-clerk-robber",
+        "cat": "怪事件",
+        "n": "其實是搶匪的「店員」",
+        "en": "Nervous Clerk",
+        "a": "她不是店員。退到門邊等她自己打開收銀機，她要跑的時候打倒她，身上有 $631",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.fake-clerk-robber"
+      },
+      {
+        "id": "egg.follow-gang-car",
+        "cat": "怪事件",
+        "n": "跟著開很快的幫派車",
+        "en": "Follow the Gang Car",
+        "a": "跟到底就好，中途不要動手：一趟一兩分鐘，換一個寇特或血寨的據點",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.follow-gang-car"
+      },
+      {
+        "id": "egg.panic-attack-clerk",
+        "cat": "怪事件",
+        "n": "恐慌症發作的店員",
+        "en": "Panic Attack Clerk",
+        "a": "先到後面拿他的電子菸給他，他冷靜下來就讓你把錢拿走，也不會報警",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.panic-attack-clerk"
+      },
+      {
+        "id": "egg.sal-last-drink",
+        "cat": "怪事件",
+        "n": "上路前再喝一口",
+        "en": "One for the Road",
+        "a": "載薩爾去買一把大槍，陪他打完霸道保齡球館，送他回家就能開走他的奇諾",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.sal-last-drink"
+      },
+      {
+        "id": "egg.sleeping-cashier",
+        "cat": "怪事件",
+        "n": "嗑到睡著的收銀員",
+        "en": "Sleeping Cashier",
+        "a": "別管他，繞到櫃台後面自己開收銀機，連後面的房間都能搜，他不會醒",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.sleeping-cashier"
+      }
+    ]
+  },
+  {
+    "region": "拉莫克斯郡",
+    "items": [
+      {
+        "id": "egg.bud-ufo-believer",
+        "cat": "怪事件",
+        "n": "想認識外星人的巴德 拿到 救活沒有現金",
+        "en": "Bud the UFO Believer",
+        "a": "第二章起夜裡在凱利郡、路莫斯郡的偏僻路邊遇到；第二次碰面他會觸電，及時把他踢開才救得回來",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-421",
+        "url": "https://oplay.cc/gta6/c/egg.bud-ufo-believer"
+      },
+      {
+        "id": "egg.mine-ghost",
+        "cat": "怪事件",
+        "n": "礦坑裡的艾爾文鬼魂",
+        "en": "Alvan's Ghost in the Mine",
+        "a": "在礦坑打死艾爾文幾天後再回去，站到大洞邊就會被他的鬼魂拖下去摔死；沒有獎勵，想看先存檔",
+        "map": "https://oplay.cc/gta6/map?p=S406mine",
+        "url": "https://oplay.cc/gta6/c/egg.mine-ghost"
+      },
+      {
+        "id": "egg.tmnt-storm-drain",
+        "cat": "致敬",
+        "n": "下水道口的忍者龜與老鼠師父",
+        "en": "Teenage Mutant Ninja Turtles storm drain",
+        "a": "晚上 10 點後到塔拉洛哥湖南邊的下水道出口，出水口東側有四隻小烏龜和一隻老鼠",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-095",
+        "url": "https://oplay.cc/gta6/c/egg.tmnt-storm-drain"
+      },
+      {
+        "id": "egg.grayson-ghost-cat",
+        "cat": "隱藏地點",
+        "n": "格雷森的幽靈黑貓與寵物墓園 拿到 傑森的刺青〈喪屍鹿〉",
+        "en": "Grayson Ghost Cat / Pet Cemetery",
+        "a": "格雷森有隻會消失的黑貓：看到牠兩處後，到釣具店東北邊的房子掃描解鎖刺青，再跟牠去寵物墓園",
+        "map": "https://oplay.cc/gta6/map?p=M1091684",
+        "url": "https://oplay.cc/gta6/c/egg.grayson-ghost-cat"
+      },
+      {
+        "id": "egg.bear-tech-tourist",
+        "cat": "怪事件",
+        "n": "被熊追的科技業富豪",
+        "en": "Tourist and the Bear",
+        "a": "他問你怎麼辦時選「猛衝！」，熊會被嚇跑，專注力 +2%。千萬別選「裝死」",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.bear-tech-tourist"
+      },
+      {
+        "id": "egg.redneck-target-practice",
+        "cat": "怪事件",
+        "n": "和鄉巴佬打靶",
+        "en": "Target Practice with Rednecks",
+        "a": "他們舉什麼就射什麼，三樣打完就散場；沒有東西拿，看熱鬧就好",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.redneck-target-practice"
+      }
+    ]
+  },
+  {
+    "region": "馬里亞納郡",
+    "items": [
+      {
+        "id": "egg.python-influencer",
+        "cat": "怪事件",
+        "n": "沼澤裡吞人的蟒蛇",
+        "en": "Influencer eaten by a python",
+        "a": "到岸邊找吞了半個人的大蟒蛇，撿旁邊草叢的手機看她最後的影片；救不了她，也沒有東西拿",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-002",
+        "url": "https://oplay.cc/gta6/c/egg.python-influencer"
+      },
+      {
+        "id": "egg.perineum-sunning",
+        "cat": "怪事件",
+        "n": "曬會陰的裸體養生團",
+        "en": "Naked Sunbathers (Kayaks and Full Moons)",
+        "a": "早上 7 點到下午 3 點、晴天，到華森灣旁的小沙洲；走近問一句「常這麼做？」，他們會很認真地跟你推銷",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-338",
+        "url": "https://oplay.cc/gta6/c/egg.perineum-sunning"
+      },
+      {
+        "id": "egg.swamp-witch",
+        "cat": "怪事件",
+        "n": "沼澤女巫",
+        "en": "Swamp Witch",
+        "a": "一個人、沒下雨的時候去沼澤邊找她，隔幾天再去，一共見三次；全程沒有獎勵，第二次她請你喝的沼澤水只會扣血，別喝",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-022",
+        "url": "https://oplay.cc/gta6/c/egg.swamp-witch"
+      },
+      {
+        "id": "egg.fin-buster",
+        "cat": "怪事件",
+        "n": "爆鰭者電魚器",
+        "en": "Finbuster",
+        "a": "把爆鰭者丟下水再撿回來，海巡問話時自己講：先選「謊話」，再選「藻華」",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.fin-buster"
+      },
+      {
+        "id": "egg.stuck-van-tiger",
+        "cat": "怪事件",
+        "n": "推陷在泥裡的廂型車",
+        "en": "Van Stuck in the Mud",
+        "a": "到車尾按「推」，推出來就收謝禮；後車門別開，裡面是老虎",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.stuck-van-tiger"
+      }
+    ]
+  },
+  {
+    "region": "雷歐奈達礁島群",
+    "items": [
+      {
+        "id": "egg.merman",
+        "cat": "怪事件",
+        "n": "外島沙灘上的人魚男",
+        "en": "Merman encounter",
+        "a": "白天開船到赤腳礁島群的小島，陪人魚男雷聊幾句、幫他的尾巴噴水，會加一點專注力；旁邊那艘彩虹漣漪才是比較值得帶走的東西",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-076",
+        "url": "https://oplay.cc/gta6/c/egg.merman"
+      }
+    ]
+  },
+  {
+    "region": "卡普里",
+    "items": [
+      {
+        "id": "egg.by-invitation-only",
+        "cat": "怪事件",
+        "n": "僅限受邀者（卡普里黑警）",
+        "en": "By Invitation Only",
+        "a": "先存檔，到卡普里圓環惹 1 星再投降，會被黑警關進鐵籠；踢開籠門先衝警車後車廂拿金槍，動作夠快連雕像藝人都救得到",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-319",
+        "url": "https://oplay.cc/gta6/c/egg.by-invitation-only"
+      },
+      {
+        "id": "egg.breaking-bad",
+        "cat": "致敬",
+        "n": "絕命毒師：屋頂披薩與熏蒸房",
+        "en": "Breaking Bad easter egg",
+        "a": "兩處：安柏希亞西邊一棟綠色房子屋頂的披薩、卡普里東南罩著熏蒸帳篷的房子；序章之後隨時都能看",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-045",
+        "url": "https://oplay.cc/gta6/c/egg.breaking-bad"
+      },
+      {
+        "id": "egg.fountain-of-youth",
+        "cat": "怪事件",
+        "n": "青春之泉",
+        "en": "Fountain of Youth",
+        "a": "喝一口，生命、體力、專注力三條一起補滿變長，免費；但只撐到你死掉或重開遊戲，不是永久能力，適合打大任務前順路喝",
+        "map": "https://oplay.cc/gta6/map?p=Bhidden-package-129",
+        "url": "https://oplay.cc/gta6/c/egg.fountain-of-youth"
+      },
+      {
+        "id": "egg.braithwaite-doghouse",
+        "cat": "致敬",
+        "n": "布雷斯偉特莊園狗屋 拿到 狗屋本身沒有獎勵",
+        "en": "Braithwaite Manor doghouse",
+        "a": "卡普里一棟住宅後院，照《碧血狂殺 2》布雷斯偉特莊園蓋的狗屋，住著粉紅貴賓犬格特魯德",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.braithwaite-doghouse"
+      },
+      {
+        "id": "egg.tied-up-date",
+        "cat": "怪事件",
+        "n": "被銬在床上的約會受害者",
+        "en": "Man Tied to the Bed",
+        "a": "先救人再偷：解開手銬拿專注力 +3%，再撬床頭櫃的保險箱，約 $1,080",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.tied-up-date"
+      }
+    ]
+  },
+  {
+    "region": "雷奧納郡",
+    "items": [
+      {
+        "id": "egg.jimmy-seaplane",
+        "cat": "怪事件",
+        "n": "終章幫逼吉米交貨的水上飛機棚",
+        "en": "Jimmy Figg's Seaplane Base",
+        "a": "想賺就跟終章幫開打，那袋貨最值錢；不想打，等他們走了再撬拖車裡的保險箱",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-282",
+        "url": "https://oplay.cc/gta6/c/egg.jimmy-seaplane"
+      },
+      {
+        "id": "egg.cane-field-voice",
+        "cat": "怪事件",
+        "n": "甘蔗田裡的小孩聲音",
+        "en": "The Voice in the Tall Grass",
+        "a": "晚上 10 點到清晨 5 點，一個人下車走進貝維爾北邊的甘蔗田，會有小孩的聲音叫你過去；不會受傷，也沒有東西拿，想聽完整段要先跟再回頭",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-093",
+        "url": "https://oplay.cc/gta6/c/egg.cane-field-voice"
+      },
+      {
+        "id": "egg.jackson-bulletproof-underwear",
+        "cat": "怪事件",
+        "n": "傑克森的防彈內褲 拿到 錢",
+        "en": "Jackson (bulletproof underwear)",
+        "a": "葛里芬靶場同一項挑戰拿滿 3 面金牌才會遇到傑克森；想拿最多，先拒絕開車，等他加到五趴再答應",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.jackson-bulletproof-underwear"
+      }
+    ]
+  },
+  {
+    "region": "哈姆雷特",
+    "items": [
+      {
+        "id": "egg.hamlet-backyard-wrestling",
+        "cat": "怪事件",
+        "n": "哈姆雷特的後院摔角",
+        "en": "Backyard Wrestling",
+        "a": "敲後院的拖車門惹都更推手出來打，跟著提示打贏後進拖車拿摔角手面具；商店買不到，搶劫時能遮臉",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-183",
+        "url": "https://oplay.cc/gta6/c/egg.hamlet-backyard-wrestling"
+      },
+      {
+        "id": "egg.hamlet-store-hostage",
+        "cat": "怪事件",
+        "n": "哈姆雷特倉庫的人質",
+        "en": "Store Hostage Rescue",
+        "a": "重點是獨特霰彈槍：從側門溜進去，先拿桌上槍箱裡那把，再解決兩個 M7、替經理鬆綁",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-082",
+        "url": "https://oplay.cc/gta6/c/egg.hamlet-store-hostage"
+      },
+      {
+        "id": "egg.cigarette-tip",
+        "cat": "怪事件",
+        "n": "跟你討菸的陌生人",
+        "en": "Cigarette for a Gang Tip",
+        "a": "隨身帶一包菸，遇到討菸的就給，一根菸換一個血寨或 M7 的據點",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.cigarette-tip"
+      },
+      {
+        "id": "egg.gang-initiation",
+        "cat": "怪事件",
+        "n": "M7 圍毆想入幫的新人",
+        "en": "M7 Gang Initiation",
+        "a": "別幫忙打，等 M7 走了再扶人起來，一發子彈都不用就拿到新星修車廢棄場的位置",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gang-initiation"
+      },
+      {
+        "id": "egg.gasoline-bath",
+        "cat": "怪事件",
+        "n": "加油站的汽油浴缸",
+        "en": "Gasoline Bath / Gas Redneck",
+        "a": "站遠一點看戲；他那台皮卡一開上路就會爆炸，別跟太近，也別去開",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.gasoline-bath"
+      },
+      {
+        "id": "egg.street-stickup",
+        "cat": "怪事件",
+        "n": "街頭持槍搶錢、搶藏貨袋",
+        "en": "Street Mugging",
+        "a": "他還沒掏槍前先拔槍指著他，很多人會自己走；已經被槍指著就選「拒絕」，連按把槍搶過來",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.street-stickup"
+      }
+    ]
+  },
+  {
+    "region": "愛瑪洛泉",
+    "items": [
+      {
+        "id": "egg.spaceship-sighting",
+        "cat": "怪事件",
+        "n": "目擊太空船",
+        "en": "Spaceship Sighting",
+        "a": "安柏希亞路邊 UFO 迷蓋的太空船造型房子，凌晨 2 點後坐在屋頂的椅子上等 UFO",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-033",
+        "url": "https://oplay.cc/gta6/c/egg.spaceship-sighting"
+      },
+      {
+        "id": "egg.bigfoot-prankster",
+        "cat": "怪事件",
+        "n": "看望遠鏡時衝出來的大腳怪",
+        "en": "Bigfoot Scare (Bigfoot Prankster)",
+        "a": "愛瑪洛泉的觀景望遠鏡，湊上去看一下，就會有人穿大腳怪裝跳出來嚇你。跟哈姆雷特南邊找臭鼬猿的支線沒有關係",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-399",
+        "url": "https://oplay.cc/gta6/c/egg.bigfoot-prankster"
+      },
+      {
+        "id": "egg.hollow-earth",
+        "cat": "怪事件",
+        "n": "地球空心論的兩個攤位",
+        "en": "Hollow Earther's Camp & Hotel Sapphire stall",
+        "a": "想要 T 恤就第一次去時買（兩款，一件 $40），隔幾天那攤就沒了；免費的鴨舌帽在藍寶石飯店的另一攤，桌上直接拿",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-030",
+        "url": "https://oplay.cc/gta6/c/egg.hollow-earth"
+      },
+      {
+        "id": "egg.tractor-revenge",
+        "cat": "怪事件",
+        "n": "牽引機司機的糞肥復仇",
+        "en": "Tractor Revenge (Caleb)",
+        "a": "答應幫醉醺醺的迦勒開牽引機，把前老闆的白房子噴滿糞肥，再載他到沒人的地方停下來，帽子那時候才給",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.tractor-revenge"
+      }
+    ]
+  },
+  {
+    "region": "罪惡沙灘",
+    "items": [
+      {
+        "id": "egg.banana-robber",
+        "cat": "怪事件",
+        "n": "拿香蕉當槍的搶匪",
+        "en": "Banana Robbery",
+        "a": "選「香蕉...」拆穿他，他會嚇跑；等店員說完「算我的」再拿東西，就不用錢",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.banana-robber"
+      },
+      {
+        "id": "egg.crashed-robber-couple",
+        "cat": "怪事件",
+        "n": "翻車的搶匪情侶",
+        "en": "Getaway Crash",
+        "a": "地上的錢只是零頭，跟住那兩個搶匪，他們身上的袋子值 $13,500",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.crashed-robber-couple"
+      },
+      {
+        "id": "egg.manny-lifeguard",
+        "cat": "怪事件",
+        "n": "幫救生員曼尼假裝溺水",
+        "en": "Muscle Manny, Wannabe Influencer Lifeguard",
+        "a": "游到遊艇前面假裝溺水，等他撞炸快艇後找一台船載他回沙灘，就有墨鏡拿",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.manny-lifeguard"
+      }
+    ]
+  },
+  {
+    "region": "殘沙鎮",
+    "items": [
+      {
+        "id": "egg.retirement-home",
+        "cat": "怪事件",
+        "n": "時間之沙安養中心的返老還童",
+        "en": "Sands of Time Retirement Home (Meteorite Lady, Overheard Conversations)",
+        "a": "早上 8 點到傍晚 6 點先去沙灘找拿石頭的女人，接過隕石看她瞬間變老，再進安養中心貼著四個地方偷聽；一趟還能撿到三塊隕石",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-168",
+        "url": "https://oplay.cc/gta6/c/egg.retirement-home"
+      },
+      {
+        "id": "egg.hoa-killer",
+        "cat": "怪事件",
+        "n": "社區管委會殺手凱倫",
+        "en": "Killer Karen (HOA serial killer)",
+        "a": "帶著切割工具、晚上 9 點後一個人去伯納湖畔莊園，看完四張紙條，兇手家的側門才會開；車庫裡那台遺物桑切斯可以騎走",
+        "map": "https://oplay.cc/gta6/map?p=Bstandout-vehicle-195",
+        "url": "https://oplay.cc/gta6/c/egg.hoa-killer"
+      },
+      {
+        "id": "egg.drive-thru-cheese",
+        "cat": "怪事件",
+        "n": "得來速的起司女暴走",
+        "en": "Drive-Thru Cheese Meltdown",
+        "a": "激怒她、把她打昏，再走進店裡，店員會把一頂鴨舌帽放在櫃台上送你",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.drive-thru-cheese"
+      },
+      {
+        "id": "egg.rich-guy-hundred",
+        "cat": "怪事件",
+        "n": "給你一百塊叫你滾的有錢人",
+        "en": "Rich Guy Pays You to Leave",
+        "a": "別急著拿那一百塊，回他一句就變 $200，但只能回一句",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.rich-guy-hundred"
+      }
+    ]
+  },
+  {
+    "region": "米爾波特",
+    "items": [
+      {
+        "id": "egg.four-horsemen-room",
+        "cat": "隱藏地點",
+        "n": "塔拉洛哥湖小屋的四騎士儀式房",
+        "en": "Four Horsemen Ritual Room",
+        "a": "塔拉洛哥湖西側 Evergreen〈長青〉小屋二樓，密碼門輸入 7304；裡面有珠寶和塔拉洛哥小刀",
+        "map": "https://oplay.cc/gta6/map?p=Bsafe-079",
+        "url": "https://oplay.cc/gta6/c/egg.four-horsemen-room"
+      },
+      {
+        "id": "egg.biker-tavern-safe",
+        "cat": "怪事件",
+        "n": "終章幫撬酒館保險箱",
+        "en": "Final Chapter Safe Robbery at Jacob's Tavern",
+        "a": "別在門口開打。跟著他們上二樓，從背後一個一個放倒，保險箱自己撬，約 $1,150",
+        "map": "https://oplay.cc/gta6/map?p=M1091420",
+        "url": "https://oplay.cc/gta6/c/egg.biker-tavern-safe"
+      },
+      {
+        "id": "egg.ghost-ship-lighthouse",
+        "cat": "隱藏地點",
+        "n": "小哈丁島燈塔的幽靈船",
+        "en": "Ghost Ship (Lighthouse Mystery)",
+        "a": "雷奧納郡東北角小哈丁島的燈塔，午夜後四步：看鬼魂打架、讀日誌、潛水撿〈受詛咒的小刀〉、用雙筒望遠鏡看幽靈船",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-093",
+        "url": "https://oplay.cc/gta6/c/egg.ghost-ship-lighthouse"
+      }
+    ]
+  },
+  {
+    "region": "卡拉加山國家公園",
+    "items": [
+      {
+        "id": "egg.kalaga-fireworks",
+        "cat": "怪事件",
+        "n": "卡拉加山的煙火（國旗插上白頭海鵰巢）",
+        "en": "Kalaga flag fireworks easter egg",
+        "a": "卡拉加山單車道一帶有路人拿著美國國旗跑，打倒他撿起國旗，帶到山頂的白頭海鵰巢插上，會放一段煙火過場；沒有獎勵",
+        "map": "https://oplay.cc/gta6/map?p=M1090341",
+        "url": "https://oplay.cc/gta6/c/egg.kalaga-fireworks"
+      },
+      {
+        "id": "egg.floating-van",
+        "cat": "怪事件",
+        "n": "浮在半空的迷幻廂型車",
+        "en": "UFO Van Abduction (Floating Interdimensional Youga)",
+        "a": "白天晚上都能去：走近廢棄營地，浮著的廂型車會自己掉下來，車門開著可以直接開走，是一台獨特載具",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-229",
+        "url": "https://oplay.cc/gta6/c/egg.floating-van"
+      }
+    ]
+  },
+  {
+    "region": "鹿皮沼澤",
+    "items": [
+      {
+        "id": "egg.lickable-toad",
+        "cat": "怪事件",
+        "n": "可以舔的蟾蜍",
+        "en": "Lickable Toad",
+        "a": "鹿皮沼澤最東北邊小島的木屋，打開架上的塑膠箱就能舔；只會頭暈一下、扣一點生命，沒有能力也沒有獎勵",
+        "map": "https://oplay.cc/gta6/map?p=Bhidden-package-107",
+        "url": "https://oplay.cc/gta6/c/egg.lickable-toad"
+      },
+      {
+        "id": "egg.dumpster-lawyer",
+        "cat": "怪事件",
+        "n": "垃圾桶律師",
+        "en": "Dumpster Lawyer",
+        "a": "後巷垃圾箱冒出自稱律師的男人，身上有通緝星時常出現",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-197",
+        "url": "https://oplay.cc/gta6/c/egg.dumpster-lawyer"
+      }
+    ]
+  },
+  {
+    "region": "貝爾嶼",
+    "items": [
+      {
+        "id": "egg.startup-camp",
+        "cat": "怪事件",
+        "n": "貝爾嶼的極限男力靜修營",
+        "en": "Belpoint Island Mystery (Max Manhours)",
+        "a": "開船上貝爾嶼，燈塔下的營地滿地屍體；看完手機影片去南邊翻覆的遊艇，保險箱輸入 731997 拿名錶，最後到北邊小屋聽唯一活口說發生什麼事",
+        "map": "https://oplay.cc/gta6/map?p=Beaster-egg-060",
+        "url": "https://oplay.cc/gta6/c/egg.startup-camp"
+      },
+      {
+        "id": "egg.leviathan-skeleton",
+        "cat": "傳說",
+        "n": "海底巨獸骸骨",
+        "en": "Leviathan skeleton (Aquatic Bones)",
+        "a": "從包坎礁島往西開船，帶水肺潛到海床，就會看到一整副海怪骨頭；沒有錢拿，但算一處水下探索",
+        "map": "https://oplay.cc/gta6/map?p=M1098949",
+        "url": "https://oplay.cc/gta6/c/egg.leviathan-skeleton"
+      }
+    ]
+  },
+  {
+    "region": "瑪尼菲斯特峽谷",
+    "items": [
+      {
+        "id": "egg.apple-farmer-joe",
+        "cat": "怪事件",
+        "n": "蘋果農場的喬",
+        "en": "Joe the Apple Farmer (\"Gay Guide\")",
+        "a": "先爬進穀倉閣樓看那本雜誌再去敲門，對話會多一段；雜誌的期數和日期就是旁邊車庫的密碼 360782",
+        "map": "https://oplay.cc/gta6/map?p=Bstandout-vehicle-294",
+        "url": "https://oplay.cc/gta6/c/egg.apple-farmer-joe"
+      }
+    ]
+  },
+  {
+    "region": "荒野動物園",
+    "items": [
+      {
+        "id": "egg.swearing-birds",
+        "cat": "怪事件",
+        "n": "荒野動物園會罵人的鸚鵡",
+        "en": "Parrot Paradise (Wildland Zoo)",
+        "a": "到荒野動物園走進掛著 PARROT PARADISE 拱門的鳥籠，十隻鸚鵡會照你是誰、在做什麼換著花樣罵；順便用望遠鏡一次登錄五種鸚鵡",
+        "map": "https://oplay.cc/gta6/map?p=S407parrot",
+        "url": "https://oplay.cc/gta6/c/egg.swearing-birds"
+      }
+    ]
+  },
+  {
+    "region": "格雷森",
+    "items": [
+      {
+        "id": "egg.cat-litter-raid",
+        "cat": "怪事件",
+        "n": "特警誤闖的貓砂車庫",
+        "en": "Cat Litter Garage Raid",
+        "a": "什麼都不用打，等警察發現抓錯人離開，工作桌上的錢箱就有 $550 上下",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.cat-litter-raid"
+      }
+    ]
+  },
+  {
+    "region": "艾畢斯摩礁島",
+    "items": [
+      {
+        "id": "egg.swamp-liquor-deal",
+        "cat": "怪事件",
+        "n": "三醺酒行的夜間交貨",
+        "en": "Three Sheets Night Drop",
+        "a": "這兩邊不會自己打起來，要躲遠一點全部打倒：袋子 $1,800，加上車上的現金和槍，一趟快 $3,000",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.swamp-liquor-deal"
+      }
+    ]
+  },
+  {
+    "region": "安柏希亞",
+    "items": [
+      {
+        "id": "egg.freeway-race-challenge",
+        "cat": "怪事件",
+        "n": "公路上找你尬車的人",
+        "en": "Highway Street Race Challenge",
+        "a": "接受後先到指定的出口就贏，對方會告訴你哪裡有車聚；輸了沒有損失，可以放心比",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.freeway-race-challenge"
+      }
+    ]
+  },
+  {
+    "region": "貝維爾",
+    "items": [
+      {
+        "id": "egg.sincere-apology-cyclist",
+        "cat": "怪事件",
+        "n": "加油時要你道歉的單車騎士",
+        "en": "Cyclist Road Rage",
+        "a": "選道歉，他嫌不夠誠懇就再道歉一次，他會滿意地騎車離開",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.sincere-apology-cyclist"
+      }
+    ]
+  },
+  {
+    "region": "藍草",
+    "items": [
+      {
+        "id": "egg.rooftop-influencer",
+        "cat": "怪事件",
+        "n": "電塔頂自拍的網紅",
+        "en": "Tower Influencer (@Sloppyrooftoppy)",
+        "a": "白天爬上藍草天線塔頂，聊個兩輪她會要你幫她拍照，拍完沒有獎勵；要丟鳥巢的彩蛋，先找她再丟",
+        "map": "https://oplay.cc/gta6/map?p=Brandom-event-151",
+        "url": "https://oplay.cc/gta6/c/egg.rooftop-influencer"
+      }
+    ]
+  },
+  {
+    "region": "不用找・路上隨機遇到",
+    "items": [
+      {
+        "id": "egg.slap-me-gambler",
+        "cat": "怪事件",
+        "n": "求你打他巴掌的賭徒",
+        "en": "Slap Me Guy",
+        "a": "徒手打他幾巴掌，他過癮了會跟你要一個擁抱",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.slap-me-gambler"
+      },
+      {
+        "id": "egg.the-johnsons",
+        "cat": "致敬",
+        "n": "《強森一家》",
+        "en": "The Johnsons (Family Guy parody)",
+        "a": "遊戲內電視播的成人動畫影集《約翰遜一家》，戲仿《蓋酷家庭》和《辛普森家庭》",
+        "map": "",
+        "url": "https://oplay.cc/gta6/c/egg.the-johnsons"
+      }
+    ]
+  }
+]

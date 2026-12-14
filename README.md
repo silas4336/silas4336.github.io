@@ -16,8 +16,8 @@
 | `style.css`、`assets/` | 共用樣式；截圖（WebP 為主，部分保留 JPG） |
 | `robots.txt`、`sitemap.xml` | sitemap 只列主站 12 頁 |
 | `math-logic/`、`neko/` | 八大智能活動小遊戲與貓咪數獨 1000 關 App，**不在這裡改**：原始檔在私人 repo `math-logic-games`，用它的 `deploy.sh` 同步過來 |
-| `gta6/` | 自己用的 GTA 6 攻略 PWA（遊民路書風格時間軸、離線；5 章 143 節點、本章重點、28 篇筆記、23 分類圖鑑、彩蛋、HUD 圖示全解、100% 進度儀表板、全站搜尋）。不在 sitemap、首頁沒連結、每頁 `noindex`，網址 `/gta6/`。資料由 `scripts/build_gta6.py` 產生（`data.js`＋`codex.js`），見 [docs/code-map.md](docs/code-map.md) |
-| `scripts/` | 檢查腳本與測試；`fetch_oplay.py` 爬 oplay 進本機快取、`build_gta6.py` 會重寫 `gta6/data.js` 與 `gta6/codex.js` |
+| `gta6/` | 自己用的 GTA 6 攻略 PWA（Leonida 霓虹主題＋時間軸式分關、離線 `v13`；5 章 186 關、104 關 624 張截圖圖文、65 項各章清單、73 組密碼、16 大特別彩蛋、無劇透 8 結局、36 篇實用攻略、23 分類 1,250 則圖鑑、194 則彩蛋、27 個圖示、100% 進度儀表板、防雷引擎與全站搜尋）。不在 sitemap、首頁沒連結、每頁 `noindex`，網址 `/gta6/`。資料由 `scripts/build_gta6.py` 產生（`data.js`＋`codex.js`），見 [docs/code-map.md](docs/code-map.md) |
+| `scripts/` | 檢查腳本與測試；`build_gta6.py`＋`clean_tw.py`＋`extra_eggs.json` 會重寫 `gta6/data.js` 與 `gta6/codex.js` |
 
 ## 檢查
 

@@ -47,6 +47,7 @@ GENERIC_YTAGS = {"主線任務", "支線任務", "搶劫任務", "可選任務",
 
 # 遊民星空的（繁體）任務名 → oplay 的任務代號（story.<代號>），一對多用 tuple（第一個掛圖文，其餘加 see 連結）。
 YOUMIN_TO_SLUG = {
+    # 第 1 章（A1～C）
     "序幕": "prologue",
     "垂釣": "gone-fishing",
     "整裝待發": "gear-up",
@@ -71,6 +72,7 @@ YOUMIN_TO_SLUG = {
     "遊客陷阱": "tourist-trap",
     "甜蜜的家": "home-sweet-home",
     "出院時間": "discharge-time",
+    # 第 2 章（D1～G5）
     "包中何物": "whats-in-the-bag",
     "欠繳房費": "overnight-charges",
     "初來乍到": "just-moved-in",
@@ -80,10 +82,27 @@ YOUMIN_TO_SLUG = {
     "付房錢、初遇懷曼": "behind-on-payments",
     "追擊救護車": "ambulance-chaser",
     "尋找止痛藥": "painkiller-supplier",
+    "穩操鄧券": "slam-dunk",
+    "代步座駕": "daily-driver",
+    "早餐行動": "breakfast-run",
+    "咖啡小憩": "coffee-break",
+    "搶劫典當行、珠寶店": "hit-avery-pawn",
+    "偷回扣押載具": "impounded-vehicle",
+    "大佬保齡球": "hit-kingpin-bowling",
+    "偷歡快感": "afternoon-delight",
+    "退房": "checking-out",
+    # 第 3 章（H1～H18）
+    "罪惡城歡迎您": "welcome-to-vice-city",
+    "小販之選": "dealers-choice",
+    "來路不明1": "dubious-provenance",
+    "老媽最懂": "mami-knows-best",
+    "波比時間": "boobie-time",
+    "過來小貓咪": "here-kitty-kitty",
+    "再會赫德": "meet-the-heders",
 }
 
-# 遊民的主線任務裡，oplay 沒有對應的（只是家裡操作教學之類）：不用警告
-YOUMIN_ONLY_MAIN = {"傑森的家"}
+# 遊民的主線節點裡，oplay 沒有對應條目的（教學／後半段／比利任務）：不用警告
+YOUMIN_ONLY_MAIN = {"傑森的家", "擰油門", "來路不明2", "來路不明3"}
 
 # 舊版曾用 promptowy 的英文名產生 ID（p-…），其中這幾個和 oplay 的代號只差標點；舊 → 新
 LEGACY_P_IDS = {
@@ -414,9 +433,18 @@ def merge(youmin_missions, oplay_chapters):
                 target["covers"] = covered
             prev = target
         else:
-            if ym["type"] == "主線" and ym["name"] not in YOUMIN_ONLY_MAIN:
-                print(f"⚠ 遊民的主線任務「{ym['name']}」沒有在 YOUMIN_TO_SLUG 登記，當成遊民獨有任務", file=sys.stderr)
-            extras.append((ym, prev))
+            ym_copy = dict(ym)
+            if ym_copy["type"] == "主線" and ym_copy["name"] not in YOUMIN_ONLY_MAIN:
+                txt_blob = "\n".join(b for b in ym_copy["blocks"] if isinstance(b, str))
+                if ym_copy["name"].startswith(("凱爾-", "阿爾萬-", "亞戈-")) or "陌生人和怪胎任務" in txt_blob:
+                    ym_copy["type"] = "陌生人"
+                elif ym_copy["name"] in {"撒旦彩蛋", "狩獵目標清單", "外星人彩蛋-UFO綁架", "幫懷曼找車", "摧毀實驗室", "獸迷彩蛋"} or "支線任務【" in txt_blob:
+                    ym_copy["type"] = "支線"
+                elif "可選任務" in txt_blob:
+                    ym_copy["type"] = "可選"
+                else:
+                    print(f"⚠ 遊民的主線任務「{ym['name']}」沒有在 YOUMIN_TO_SLUG 登記，當成遊民獨有任務", file=sys.stderr)
+            extras.append((ym_copy, prev))
 
     merged = list(seq)
     for ym, anchor in extras:

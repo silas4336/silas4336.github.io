@@ -288,7 +288,7 @@ class Gta6DataTest(unittest.TestCase):
 
     def test_notes_structure(self):
         d = load_gta6_data()
-        self.assertEqual(len(d["notes"]), 31)
+        self.assertEqual(len(d["notes"]), 36)
         cats = {c["id"] for c in d["noteCats"]}
         slugs = [n["slug"] for n in d["notes"]]
         self.assertEqual(len(slugs), len(set(slugs)))
@@ -300,7 +300,7 @@ class Gta6DataTest(unittest.TestCase):
             self.assertIn(n["minCh"], range(0, 7), n["slug"])
 
     def test_ending_guide_and_secrets_integrity(self):
-        """無劇透結局指南不含劇情爆雷關鍵字，且 10 項特別互動彩蛋結構與步驟鍵完整。"""
+        """無劇透結局指南不含劇情爆雷關鍵字，且擴充後的特別互動彩蛋、世界彩蛋與圖文截圖節點完整。"""
         d = load_gta6_data()
         c = load_gta6_codex()
         eg = d.get("endingGuide")
@@ -316,7 +316,7 @@ class Gta6DataTest(unittest.TestCase):
         self.assertIsNone(spoiler_re.search(eg_text), "無劇透結局指南洩漏了劇情劇透詞！")
 
         secs = d.get("secrets", [])
-        self.assertGreaterEqual(len(secs), 10)
+        self.assertGreaterEqual(len(secs), 16)
         s_ids = [s["id"] for s in secs]
         self.assertEqual(len(s_ids), len(set(s_ids)))
         for s in secs:
@@ -328,9 +328,17 @@ class Gta6DataTest(unittest.TestCase):
         vc = next(s for s in secs if s["id"] == "sec.vc2002")
         self.assertEqual(len(vc["steps"]), 14, "2002 Vice City 應含起點＋12 座變電站＋傳送門共 14 步")
 
-        egg_ids = {it["id"] for g in c.get("eggs", []) for it in g.get("items", [])}
-        for req_id in ("egg.vice-city-portal", "egg.satan-hell", "egg.radio-vault", "egg.radio-laperle"):
+        egg_items = [it for g in c.get("eggs", []) for it in g.get("items", [])]
+        self.assertGreaterEqual(len(egg_items), 190, "世界彩蛋應已補齊超過 190 則")
+        egg_ids = {it["id"] for it in egg_items}
+        for req_id in ("egg.vice-city-portal", "egg.satan-hell", "egg.radio-vault", "egg.radio-laperle", "egg.four-horsemen-room", "egg.scarface-chainsaw-motel"):
             self.assertIn(req_id, egg_ids)
+
+        img_nodes = sum(
+            1 for ch in d["chapters"] for m in ch["missions"]
+            if any(isinstance(b, dict) and "i" in b for b in m.get("blocks", []))
+        )
+        self.assertGreaterEqual(img_nodes, 100, "第 1～3 章圖文攻略節點應達 100 個以上")
 
     def test_only_safe_urls_and_images(self):
         d = load_gta6_data()
@@ -433,11 +441,11 @@ class Gta6DataTest(unittest.TestCase):
                     self.assertIn(tid, chk_set, f"{m['id']} 的 todo 指向不存在清單：{tid}")
 
         codes = d.get("codes", [])
-        self.assertGreaterEqual(len(codes), 25)
+        self.assertGreaterEqual(len(codes), 70)
         code_ids = []
         for it in codes:
             self.assertTrue(it["id"].startswith("code."), it["id"])
-            self.assertIn(it["ch"], (1, 2, 3), it["id"])
+            self.assertIn(it["ch"], (1, 2, 3, 4), it["id"])
             self.assertTrue(it.get("code") and it.get("name"), it["id"])
             if "m" in it:
                 self.assertIn(it["m"], mission_ids, "密碼指向不存在任務：" + it["id"])
