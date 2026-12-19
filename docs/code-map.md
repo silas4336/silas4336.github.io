@@ -1,6 +1,6 @@
 # 程式碼地圖
 
-2026-11-26 依 `main` 現況整理。
+2026-12-18 依 `main` 現況整理。
 
 ## 整體架構
 
@@ -13,7 +13,7 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 │   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖
 ├── math-logic/、neko/                 由 math-logic-games 的 deploy.sh 同步進來（部署工作區 ../_site_deploy）
 ├── gta6/                              個人用 GTA 6 攻略 PWA，noindex、不進 sitemap
-└── scripts/                           本機檢查，不影響網站
+└── scripts/                           本機檢查與資料建置，不影響主站
 ```
 
 沒有 JavaScript 框架、沒有建置。每頁的 JS 都是內嵌的小段落。
@@ -44,11 +44,11 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | 檔案 | 作用 |
 |---|---|
 | `check_i18n.py` | 逐對比較中英頁：內文數字（`eight` 也能對上 `8`，年份與日期不比）、圖片檔（忽略 `-zh`／`-en`）、作品頁連結、英文頁不連回中文頁（`../`、`/en/` 以外的站內絕對路徑或完整網址，`hreflang` 除外）。`main(root)` 回傳結束碼，有不一致回 1 |
-| `fetch_oplay.py` | 把 oplay.cc 頁面抓進 `.oplay-cache/`（已列入 `.gitignore`）。注意來源站改版後直接 `--refresh` 可能影響 `oplay_parse.py` 相容性，新增彩蛋改以 `scripts/extra_eggs.json` 補充。**會連網、會寫檔** |
+| `fetch_oplay.py` | 把 oplay.cc 頁面抓進 `.oplay-cache/`（已列入 `.gitignore`）。注意來源站改版後直接 `--refresh` 可能影響 `oplay_parse.py` 相容性，新增彩蛋／資料庫改以 `scripts/extra_eggs.json`、`scripts/extra_db.json` 補充。**會連網、會寫檔** |
 | `oplay_parse.py` | oplay 頁面解析（任務、本章重點、筆記、圖鑑 `data-d`／`dxc-card`／`dxa-row`、彩蛋、HUD 圖示、更新紀錄、進度總表、內文轉純文字），沒有副作用，由 `build_gta6.py` 使用 |
-| `build_gta6.py` | 產生 `gta6/data.js` 與 `gta6/codex.js`，並呼叫 `clean_tw.py` 注入必做清單、密碼、秘密與台灣用語清理，見下一節。**會寫檔**，除了它和 `fetch_oplay.py`，其餘腳本都是唯讀 |
-| `clean_tw.py`＋`extra_eggs.json` | 查證後重點修訂（含第 1～4 章多站攻略精粹）、65 項各章必做清單（`CHAPTER_CHECKLISTS`）與關鍵任務提醒（`MISSION_TODOS`）、73 組第 1～4 章保險箱與門鎖密碼（`SAFE_DOOR_CODES`）、5 章無回頭點提醒（`CHAPTER_PONR`）、36 篇實用攻略與防雷分級（含第 5 級屬性上限／全戰鬥招式／蘭迪 16 車＋防彈痛車警車／11 傳奇動物與 35 種魚／01.003.001 新邪修與大搶案雙結局／劇情限定 10 本雜誌）、16 大特別互動彩蛋（`SPECIAL_SECRETS`，含總統洗腦計畫、四馬 7304、黑貓墓園、疤面煞星、貝爾岬與卡拉加排水、羞羞機器人＆傑克遜）、`extra_eggs.json`（補齊至 194 則世界彩蛋）、移除第三方站名與系統編目雜訊並統一為台灣繁體用語，由 `build_gta6.py` 呼叫 |
-| `test_site.py` | `check_i18n.py` 各規則的單元測試（暫存資料夾假頁面）；`gta6/data.js` 與 `gta6/codex.js` 結構與內容完整性（每個任務有步驟與連結、行內標記成對、`see`/`covers`/`todo`/`checklists`/`codes`/`ponr`/`minCh` 指向有效項目、36 篇筆記、16+ 特別彩蛋、190+ 世界彩蛋、100+ 圖文關卡、不含第三方站名或常見陸詞／生硬用語、筆記、圖鑑不收原站圖片）、離線檔案清單、不在 sitemap；`oplay_parse.py`、`build_gta6.py`、`clean_tw.py` 的解析、合併與清洗規則；12 頁本機連結與圖片都存在；sitemap 與主站頁面一致；robots.txt；隱藏區（含 `gta6/`）每頁有 noindex；`.gitignore` 擋住快取與 `.env`，且版控裡沒有這些檔 |
+| `build_gta6.py` | 產生 `gta6/data.js`、`gta6/codex.js` 與 `gta6/extras.js`，並呼叫 `clean_tw.py` 注入必做清單、密碼、秘密、擴充資料庫與台灣用語清理，見下一節。**會寫檔**，除了它和 `fetch_oplay.py`，其餘腳本都是唯讀 |
+| `clean_tw.py`＋`extra_eggs.json`＋`extra_db.json` | 查證後重點修訂（含第 1～4 章實測補強）、65 項各章必做清單（`CHAPTER_CHECKLISTS`）與關鍵任務提醒（`MISSION_TODOS`）、73 組第 1～4 章保險箱與門鎖密碼（`SAFE_DOOR_CODES`）、5 章無回頭點提醒（`CHAPTER_PONR`）、40 篇實用攻略與防雷分級、20 大特別互動彩蛋（`SPECIAL_SECRETS`，含 2002 VC 穿越、總統洗腦計畫、1010、颶風、紙鈔屋、不沖水等）、`extra_eggs.json`（補齊至 194 則世界彩蛋）、`extra_db.json`（55 白金獎盃、80 挑戰＋17 項解鎖載具秘技、6 日官方版本日誌與 26 條漏洞現況、220 金武與免費軍火、282 特殊／少女系／極速載具、16 服裝名錶、1010/125紅鶴/18套卡組、24 台電台 818 首曲目、9 永久能力上限、10 時間視窗、12+1 破關結局變體、雙繁中互動地圖）、移除第三方站名與系統編目雜訊並統一為台灣繁體用語，由 `build_gta6.py` 呼叫 |
+| `test_site.py` | 共 41 項測試：`check_i18n.py` 各規則單元測試；`gta6/data.js`、`gta6/codex.js` 與 `gta6/extras.js` 結構與內容完整性（每個任務有步驟與連結、行內標記成對、`see`/`covers`/`todo`/`checklists`/`codes`/`ponr`/`minCh` 指向有效項目、40 篇筆記、55 獎盃 1/2/6/46 分級、80 挑戰 8 類各 10、20+ 特別彩蛋、190+ 世界彩蛋、115+ 圖文關卡、24 電台、13 結局變體、26 漏洞現況、不含第三方站名／常見陸詞／殘缺空白句、搜尋嚴禁索引 `endingVariants`、`innerHTML` 僅限靜態 SVG）；離線檔案清單（`v14` ＋ `./extras.js`）、不在 sitemap；`oplay_parse.py`、`build_gta6.py`、`clean_tw.py` 的解析、合併與清洗規則；12 頁本機連結與圖片存在性；sitemap 與 `.gitignore` 檢查 |
 
 資料流：
 
@@ -62,35 +62,36 @@ en/index.html、en/work-*.html ─┴▶ check_i18n.parse()：數字、圖片、
 ## gta6/（攻略 PWA）
 
 ```
-.oplay-cache/（5 章 130 個任務、章節速查、筆記、23 圖鑑分類、彩蛋、HUD、更新、進度表）＋ extra_eggs.json ─┐
-                                                                                                         ├▶ scripts/build_gta6.py ─▶ scripts/clean_tw.py ─▶ gta6/data.js ＋ gta6/codex.js ─▶ gta6/index.html
-圖文截圖攻略（已對齊第 1～3 章，共 104 關 624 張圖）─▶ OpenCC s2twp 簡轉繁 ────────────────────────────┘
+.oplay-cache/（5 章 130 個任務、章節速查、筆記、圖鑑、彩蛋、HUD、更新、進度表）＋ extra_eggs.json ＋ extra_db.json ─┐
+                                                                                                                  ├▶ scripts/build_gta6.py ─▶ scripts/clean_tw.py ─▶ gta6/data.js ＋ codex.js ＋ extras.js ─▶ gta6/index.html
+圖文截圖攻略（已對齊第 1～4 章，共 119 關 716 張圖）─▶ OpenCC s2twp 簡轉繁 ───────────────────────────────────────┘
 ```
 
 | 檔案 | 作用 |
 |---|---|
-| `index.html` | 整個 App（CSS、JS 都內嵌），採 **GTA VI 官方雷奧尼達視覺主題**（Vice Night 深色霓虹＋Ocean Beach 裝飾藝術淺色模式、5 章專屬地區觀光明信片插畫橫幅與動態環境光暈、進場 VI 標誌穿梭動畫約 2.35 秒、捲動視差與進場交錯動畫、游標鏡面光澤、過關霓虹粒子慶祝特效、保險箱密碼霓虹掃光鍵盤與「視覺特效與動畫」開關）結合垂直時間軸分關卡片風格（深色垂直時間軸抽屜／桌機側欄附脈動定位光點＋「進度」徽章＋篩選與快速跳轉、旗標章節 A～E、頂端 sticky 目前關卡列含序數、進度一鍵定位鈕與 scroll-spy、單張關卡雙向收合／展開＋章節頂部「收起已完成／全部收起」工具列、`content-visibility:auto`、關鍵任務內嵌可勾選「這關前後提醒」、5 章無回頭點紅框警告、每關私人筆記編輯與顯示）。各分組與列表頁（首頁章節、章節速查含區塊錨點跳轉、分章清單、100% 檢核、特別彩蛋、實用攻略、彩蛋地點、畫面圖示、更新紀錄）均提供摺疊卡片與「全部展開／全部收起」鈕。內建**防雷保護引擎**（頂欄盾牌按鈕隨時切換，預設依已完成任務自動追蹤章節並於章節終點過關自動解鎖下一章，並支援手動鎖章／關閉／同章未到任務先折疊，跨總覽、章節攻略、分章清單、第 1～4 章密碼速查、百科與搜尋全面防雷）。底部 4 頁：章節（`#/`）／清單（`#/checklists`）／百科（`#/wiki`）／搜尋（`#/search`），頂欄左側在根分頁為設定鈕（`#/settings`）、內頁為返回鈕。完整 hash 路由：`#/` 章節總覽、`#/book/<章>` 章節任務攻略、`#/m/<任務ID>?md=s\|p&p=<序號>` 開啟該章任務攻略並捲至對應關卡、`#/ch/<章>?r=<區塊>-<列>` 本章速查、`#/checklists?t=chap\|miss\|trophy\|progress&ch=<章>` 分章清單中心（相容 `#/progress`、`#/index`）、`#/endings` 無劇透結局路線條件與準備檢核、`#/secrets?hl=<ID>` 16 大特別互動彩蛋與隱藏玩法（含 2002 VC 12 站逐站打勾清單與 10 頁卡巴拉《Tenebrae Lux》）、`#/codes?ch=<章>&hl=<ID>` 第 1～4 章保險箱與門鎖密碼速查、`#/wiki?t=guides\|codex` 百科中心（相容 `#/notes`、`#/codex`、`#/more`）、`#/codex/<分類>?hl=<ID>` 圖鑑分類、`#/eggs?hl=<ID>` 彩蛋、`#/hud?hl=<ID>` 畫面圖示全解、`#/updates` 更新紀錄、`#/n/<代號>` 實用攻略、`#/search?q=` 全站搜尋、`#/settings` 設定。資料文字一律用 DOM 方法放進頁面，不用 `innerHTML`；`**粗體**`、`⟦按鍵⟧` 兩種標記由 `rich()` 轉成 `<strong>`、`<kbd>` |
-| `data.js` | `window.GUIDE`，**由腳本產生，不要手改**（約 845 KB）。`chapters` → `missions`（5 章 186 個任務，含 130 個逐步攻略與 104 個圖文截圖共 624 張圖，`steps`／`keys`／`stuck`／`todo`／`ponr`、`blocks`／`ytags`、`see`／`seeLabel`／`covers` 用於一對多對應）、每章 `info`（本章速查）與 `ponr`（無回頭點資訊）；另有 `checklists`（6 組共 65 項可勾必做清單）、`codes`（73 組保險箱與門鎖密碼，涵蓋第 1～4 章）、`endingGuide`（無劇透 8 結局條件與 7 項準備檢核）、`secrets`（16 大特別互動彩蛋與可勾步驟）、`notes`（36 篇，含 `minCh` 防雷分級）、`noteCats`、`progress`（100%／白金總表）、`aliases`、`trophies`、`optionals` |
-| `codex.js` | `window.CODEX`，**由腳本產生，不要手改**（約 300 KB），首次渲染後於閒置時或進入百科圖鑑／搜尋／100% 進度時動態載入，避免拖慢首屏。含 `groups`、`cards`（23 分類 1,250 則，含載具／武器數值與 61 組秘技，不複製原站圖鑑圖片）、`eggs`（194 個全地圖彩蛋與奇遇，由 `.oplay-cache/` 與 `extra_eggs.json` 整合，含 2002 VC 傳送門、地獄撒旦與 2 個隱藏電台）、`hud`（27 個畫面圖示說明）、`updates`（更新紀錄） |
-| `sw.js` | 離線（`gta6-guide-v13`）：預快取 `index.html`、`data.js`、`codex.js` 與圖示，有網路先抓新版（3 秒逾時退回快取）；截圖看過即暫存（上限 700 張，no-cors opaque 回應） |
+| `index.html` | 整個 App（CSS、JS 都內嵌，約 310 KB），採 **GTA VI 官方雷奧尼達視覺主題**（Vice Night 深色霓虹＋Ocean Beach 裝飾藝術淺色模式、5 章專屬地區觀光明信片插畫橫幅與動態環境光暈、進場 VI 標誌動畫、捲動視差與進場交錯動畫、過關霓虹粒子慶祝特效、保險箱密碼鍵盤與特效開關）結合垂直時間軸分關卡片風格（時間軸抽屜／桌機側欄＋目前關卡 sticky bar＋scroll-spy＋關卡收合／展開／全部摺疊工具列＋私人筆記＋防雷引擎）。**底部 5 個導覽分頁**：章節（`#/`）／清單（`#/checklists`）／工具（`#/tools`）／百科（`#/wiki`）／搜尋（`#/search`），頂欄左側在根分頁為設定鈕（`#/settings`）、內頁為返回鈕。完整 hash 路由：`#/` 章節總覽、`#/book/<章>` 章節攻略、`#/m/<任務ID>?md=s\|p&p=<序號>` 開啟關卡、`#/ch/<章>?r=<區塊>-<列>` 本章速查、`#/checklists?t=chap\|miss\|trophy\|chal\|progress&ch=<章>` 5 子分頁清單中心（含 55 白金獎盃追蹤器〔防雷隱藏章節盃可單點〕與 80 項挑戰＋5/10/80 解鎖載具秘技，相容 `#/progress`、`#/index`）、`#/tools` 工具總匯（`#/tools/clock` 18 分鐘感情保鮮倒數計時器與 24H 時間視窗、`#/tools/stats` 9 大能力上限雙主角分配器、`#/tools/radio` 電台 24 台 818 曲目搜歌器、`#/endings` 無劇透條件模擬器＋記憶體二段式防雷 12+1 結局展開、`#/codes` 密碼速查、`#/collect-hub?t=1010\|flm\|cards\|sum` 1010 壁畫・125 紅鶴計數・18 套卡組＋雙繁中互動地圖捷徑）、`#/gold-weapons`（220 把金武與免費軍火）、`#/special-vehicles`（282 台特殊／少女系 16 車／極速 5 車）、`#/outfits`（16 套隱藏服裝＆名錶）、`#/secrets?hl=<ID>`（20 大特別彩蛋玩法）、`#/wiki?t=guides\|codex` 百科中心（相容 `#/notes`、`#/codex`、`#/more`）、`#/codex/<分類>?hl=<ID>`、`#/eggs`、`#/hud`、`#/updates`（官方版本日誌＋4 態秘技漏洞篩選）、`#/n/<代號>`（40 篇實用攻略）、`#/search?q=`、`#/settings`。資料文字一律用 DOM 方法（`h()`、`rich()`、`textContent`），`EXTRAS.endingVariants` 嚴禁進入搜尋 |
+| `data.js` | `window.GUIDE`，**由腳本產生，不要手改**（約 883 KB）。`chapters` → `missions`（5 章 199 個任務，含 130 個逐步攻略與 119 個圖文截圖共 716 張圖，`steps`／`keys`／`stuck`／`todo`／`ponr`、`blocks`／`ytags`、`see`／`seeLabel`／`covers` 用於一對多對應）、每章 `info` 與 `ponr`；`checklists`（6 組共 65 項）、`codes`（73 組密碼）、`endingGuide`（無劇透 8 結局條件與 7 項準備檢核）、`secrets`（20 大特別彩蛋）、`notes`（40 篇，含 `minCh` 防雷分級）、`noteCats`、`progress`（100%／白金總表）、`aliases`、`trophies`、`optionals` |
+| `codex.js` | `window.CODEX`，**由腳本產生，不要手改**（約 300 KB），動態載入（`ensureCodex()`）。含 `groups`、`cards`（23 分類 1,263 則，含完整 **55 座白金獎盃**〔白金 1／金 2／銀 6／銅 46〕、**80 項挑戰**〔8 類各 10〕與 61 組秘技，不複製原站圖鑑圖片）、`eggs`（194 則全地圖彩蛋與奇遇）、`hud`（27 個畫面圖示）、`updates`（6 日 12 則官方更新日誌，含 `01.003.001` 與 `ver` 版號） |
+| `extras.js` | `window.EXTRAS`，**由腳本產生，不要手改**（約 188 KB），按需延遲載入（`ensureExtras()`）。含 `goldWeapons`（220）、`specialVehicles`（282，含少女系 16 台與極速 Top 5）、`outfits`（16）、`collectGuides`（1010 壁畫 5 處＋125 古柯鹼紅鶴分區＋18 套 480 張卡組＋10 類總表）、`radio`（24 台 818 首歌曲）、`glitches`（26 條秘技與漏洞現況）、`challengeCheats`（17 項挑戰里程碑解鎖載具）、`statAlloc`（9 項永久能力上限）、`timeWindows`（10 個遊戲 24H 時間視窗）、`endingVariants`（12+1 種已破關完整結局，只在二段防雷解除後載入）、`maps`（8 組雙繁中互動地圖捷徑） |
+| `sw.js` | 離線（`gta6-guide-v14`）：預快取 `index.html`、`data.js`、`codex.js`、`extras.js` 與圖示，有網路先抓新版（3 秒逾時退回快取）；截圖看過即暫存（上限 850 張，no-cors opaque 回應） |
 | `manifest.webmanifest`、`icons/` | 安裝到主畫面用 |
 
-`scripts/` 裡跟它有關的五份檔案：`fetch_oplay.py`（抓取 oplay 進 `.oplay-cache/`，間隔 1 秒，遵守 robots.txt）、`oplay_parse.py`（純文字＋小標記解析）、`build_gta6.py`（讀快取與圖文攻略，合併並呼叫 `clean_tw.py` 產出 `data.js` 與 `codex.js`）、`clean_tw.py`（台灣用語正規化、清除第三方站名與編目廢話、注入查證修訂、必做清單、密碼表、無回頭點、特別互動彩蛋與新系統專文）、`extra_eggs.json`（補齊剩餘 130 則各地區世界彩蛋與怪事件）。
+`scripts/` 裡跟它有關的六份檔案：`fetch_oplay.py`、`oplay_parse.py`、`build_gta6.py`、`clean_tw.py`、`extra_eggs.json`、`extra_db.json`。
 
-**資料怎麼合併**：以 oplay 的順序（官方順序、台灣官方譯名、5 章 130 個任務）為骨架；`YOUMIN_TO_SLUG` 把圖文任務對到 oplay 代號（涵蓋第 1～3 章共 104 關 624 張圖），對上的就把圖文截圖掛到同一個任務，且不覆蓋原本的主線類型；若圖文一個段落涵蓋多個 oplay 任務（如「買槍、理髮、買衣服」），`YOUMIN_TO_SLUG` 填多個 slug 的 tuple，圖文掛在第一個並記 `covers`，其餘任務記 `see`／`seeLabel` 顯示跳轉橫幅。支線、搶劫、陌生人插在它前一個已對上的任務後面；漏標標籤但有截圖的任務（如 D7、D9）仍保留為任務。最後由 `clean_tw.py` 套用查證修訂、融合 `extra_eggs.json`、移除外站雜訊與作者預告、統一台灣用語並注入 `checklists`、`codes`、`ponr`、攻略防雷分級與任務 `todo`。
+**資料怎麼合併**：以 oplay 的順序（官方順序、台灣官方譯名、5 章 130 個任務）為骨架；`YOUMIN_TO_SLUG` 把圖文任務對到 oplay 代號（涵蓋第 1～4 章共 119 關 716 張圖），對上的就把圖文截圖掛到同一個任務，且不覆蓋原本的主線類型；若圖文一個段落涵蓋多個 oplay 任務（如「買槍、理髮、買衣服」），`YOUMIN_TO_SLUG` 填多個 slug 的 tuple，圖文掛在第一個並記 `covers`，其餘任務記 `see`／`seeLabel` 顯示跳轉橫幅。支線、搶劫、陌生人插在它前一個已對上的任務後面；漏標標籤但有截圖的任務（如 D7、D9）仍保留為任務。最後由 `clean_tw.py` 套用實測修訂、融合 `extra_eggs.json` 與 `extra_db.json`、移除外站雜訊與作者預告、統一台灣用語並寫出 `data.js`、`codex.js` 與 `extras.js`。
 
-- 瀏覽器儲存（`localStorage`，鍵都以 `gta6.` 開頭）：`done` 已完成任務 ID、`fav` 收藏、`ticks` 各章必做清單（`chk.*`）與會錯過項目勾選、`steps`（任務 ID → 已標記步驟的內容雜湊）、`col` 圖鑑／彩蛋／密碼已收集 ID、`pcounts` 100% 檢核表的計數與旗標、`memos` 各任務私人筆記、`spoil` 防雷上限（`"auto"`／`1..5`／`"off"`）、`spoilInner` 同章未到任務折疊開關、`pos` 上次閱讀位置、`fs` 字級、`theme`、`imgs` 是否載入圖片、`stepsOn`／`swipe`／`awake`／`fx` 四個開關、`open` 目錄展開的章節。設定頁的「備份進度」輸出 `GTA6:` 開頭的 v2 備份碼（包含 `ticks`、`col`、`pcounts`、`memos`、`spoil`、`spoilInner`），還原時向下相容舊版 v1。
-- 任務 ID：oplay 的任務用 `p-<oplay 代號>`（`p-gone-fishing`），其餘獨有關卡用原編號（`y-1468083467`）。來源改標題、補內容時 ID 都不變，已勾選進度不會跑掉。**加／改 `YOUMIN_TO_SLUG` 對照會讓任務從 `y-` 變成 `p-`，舊 ID 要有對照：** `LEGACY_Y_IDS`、`LEGACY_P_IDS`，輸出的 `aliases` 讓頁面啟動時把舊進度轉成新 ID。
+- 瀏覽器儲存（`localStorage`，鍵都以 `gta6.` 開頭）：`done`、`fav`、`ticks`、`steps`、`col`（圖鑑／彩蛋／密碼／55 獎盃／80 挑戰）、`exCol`（金武／特車／服裝／1010 壁畫／收藏卡套組）、`flamingo`（0–125 隻紅鶴計數，與 100% 總表同步）、`statAlloc`（9 大能力上限雙主角分配）、`romTimer`（18 分鐘感情倒數狀態 `{endAt, remMs, alert}`）、`pcounts`、`memos`、`spoil`、`spoilInner`、`pos`、`fs`、`theme`、`imgs`、`stepsOn`／`swipe`／`awake`／`fx`、`open`。設定頁「備份進度」輸出 `GTA6:` 開頭的 **v3 備份碼**（含 `exCol`、`flamingo`、`statAlloc`），還原時向下相容 v1 與 v2。
+- 任務 ID：oplay 的任務用 `p-<oplay 代號>`（`p-gone-fishing`），其餘獨有關卡用原編號（`y-1468083467`）。**加／改 `YOUMIN_TO_SLUG` 對照會讓任務從 `y-` 變成 `p-`，舊 ID 要有對照：** `LEGACY_Y_IDS`、`LEGACY_P_IDS`，輸出的 `aliases` 讓頁面啟動時把舊進度轉成新 ID。
 - 步驟標記與閱讀位置存的是「段落內容的雜湊」（`data-k`），不是段落序號，來源改文章、插圖時不會錯位；找不到時退回序號。
 - 圖片直接引用 `img1.gamersky.com`，不複製進 repo。`_S.jpg` 是 600 寬縮圖（約 25KB），去掉 `_S` 是原圖（約 100KB，點圖放大時才載）。每張圖帶寬高，頁面先用 `aspect-ratio` 留好位置。
 - **圖床有防盜連結：請求帶 Referer（連自己網站的都算）會 403，不帶才正常。** 所以 `<head>` 有 `<meta name="referrer" content="no-referrer">`，每個 `<img>`、`fetch` 也都明確設 no-referrer。新加任何載圖的地方都不能漏。
-- 圖片離線的限制：截圖沒有 CORS，只能存成 opaque 回應，瀏覽器配額每張估計約 7MB，不保證存得滿全部圖片。`sw.js` 存不進去時會丟掉最舊的 15 張再試；下載完頁面會比對實際存了幾張並告知。文字（任務步驟、必做清單、章節速查、實用攻略、圖鑑、彩蛋、HUD、更新紀錄）全在 `data.js` 與 `codex.js`，一定能離線看。
-- 互動地圖不複製，僅於「百科」與各項目外連至網頁互動地圖。
+- 圖片離線的限制：截圖沒有 CORS，只能存成 opaque 回應，瀏覽器配額每張估計約 7MB，不保證存得滿全部圖片。`sw.js` 存不進去時會丟掉最舊的 15 張再試；下載完頁面會比對實際存了幾張並告知。文字、圖鑑與擴充資料庫全在 `data.js`、`codex.js` 與 `extras.js`，一定能離線看。
+- 互動地圖不複製，僅於「百科」與「工具」外連至雙繁中網頁互動地圖。
 
 **來源更新內容時**：
 
-1. 如使用既有快取可跳過抓取，直接使用 `.oplay-cache/` 與 `scripts/extra_eggs.json`（注意若來源 HTML 大改版，`fetch_oplay.py --refresh` 前請先確認解析規則相容性）。
-2. 第一次要裝簡轉繁套件：`py -3 -m pip install opencc-python-reimplemented`（只有重新產生資料時才要）。然後執行 `py -3 scripts/build_gta6.py <攻略快照或來源> .oplay-cache gta6/data.js`；自動經過 `clean_tw.py` 清理與注入清單。新對應的（繁體）中文名加進 `YOUMIN_TO_SLUG`（一對多用 tuple）；沒對上的主線任務腳本會印警告。
+1. 如使用既有快取可跳過抓取，直接使用 `.oplay-cache/`、`scripts/extra_eggs.json` 與 `scripts/extra_db.json`（注意若來源 HTML 大改版，`fetch_oplay.py --refresh` 前請先確認解析規則相容性）。
+2. 第一次要裝簡轉繁套件：`py -3 -m pip install opencc-python-reimplemented`（只有重新產生資料時才要）。然後執行 `py -3 scripts/build_gta6.py <攻略快照或來源> .oplay-cache gta6/data.js`；自動經過 `clean_tw.py` 清理並輸出 `data.js`、`codex.js`、`extras.js`。新對應的（繁體）中文名加進 `YOUMIN_TO_SLUG`（一對多用 tuple）；沒對上的主線任務腳本會印警告。
 3. 把 `gta6/sw.js` 的 `CACHE` 版本號加 1（並視圖片總數調整 `IMG_MAX`），已安裝的 PWA 才會收到新內容。
 4. 跑測試（`unittest` + `check_i18n.py`），push。
 

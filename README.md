@@ -16,8 +16,8 @@
 | `style.css`、`assets/` | 共用樣式；截圖（WebP 為主，部分保留 JPG） |
 | `robots.txt`、`sitemap.xml` | sitemap 只列主站 12 頁 |
 | `math-logic/`、`neko/` | 八大智能活動小遊戲與貓咪數獨 1000 關 App，**不在這裡改**：原始檔在私人 repo `math-logic-games`，用它的 `deploy.sh` 同步過來 |
-| `gta6/` | 自己用的 GTA 6 攻略 PWA（Leonida 霓虹主題＋時間軸式分關、離線 `v13`；5 章 186 關、104 關 624 張截圖圖文、65 項各章清單、73 組密碼、16 大特別彩蛋、無劇透 8 結局、36 篇實用攻略、23 分類 1,250 則圖鑑、194 則彩蛋、27 個圖示、100% 進度儀表板、防雷引擎與全站搜尋）。不在 sitemap、首頁沒連結、每頁 `noindex`，網址 `/gta6/`。資料由 `scripts/build_gta6.py` 產生（`data.js`＋`codex.js`），見 [docs/code-map.md](docs/code-map.md) |
-| `scripts/` | 檢查腳本與測試；`build_gta6.py`＋`clean_tw.py`＋`extra_eggs.json` 會重寫 `gta6/data.js` 與 `gta6/codex.js` |
+| `gta6/` | 自己用的 GTA 6 攻略 PWA（Leonida 霓虹主題＋時間軸式分關、5 分頁導覽、離線 `v14`；5 章 199 關、119 關 716 張截圖圖文、65 項各章清單、55 白金獎盃＋80 項挑戰追蹤、73 組密碼、20 大特別彩蛋、無劇透 8 結局條件模擬器與二段防雷 12+1 結局解析、18 分鐘感情倒數＆24H 時間視窗、9 大能力上限規劃、24 台電台 818 首歌查尋、220 金武／282 特車／16 服裝／1010 壁畫・125 紅鶴・18 套卡組、40 篇實用攻略、23 分類 1,263 則圖鑑、194 則彩蛋、27 個圖示、26 條秘技漏洞現況、v3 備份碼、防雷引擎與全站搜尋）。不在 sitemap、首頁沒連結、每頁 `noindex`，網址 `/gta6/`。資料由 `scripts/build_gta6.py` 產生（`data.js`＋`codex.js`＋`extras.js`），見 [docs/code-map.md](docs/code-map.md) |
+| `scripts/` | 檢查腳本與測試；`build_gta6.py`＋`clean_tw.py`＋`extra_eggs.json`＋`extra_db.json` 會重寫 `gta6/data.js`、`gta6/codex.js` 與 `gta6/extras.js` |
 
 ## 檢查
 

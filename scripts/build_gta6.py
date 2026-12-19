@@ -99,10 +99,23 @@ YOUMIN_TO_SLUG = {
     "波比時間": "boobie-time",
     "過來小貓咪": "here-kitty-kitty",
     "再會赫德": "meet-the-heders",
+    "快感歌舞": "afternoon-delight",
+    "亞斯馬尼的珠寶差事": "yasmanis-jewelry-jobs",
+    "車輛服務": "car-service",
+    "聚光燈下": "top-billing",
+    "第一印象": "first-impressions",
 }
 
 # 遊民的主線節點裡，oplay 沒有對應條目的（教學／後半段／比利任務）：不用警告
 YOUMIN_ONLY_MAIN = {"傑森的家", "擰油門", "來路不明2", "來路不明3"}
+
+
+def read_extra_db():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_db.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 # 舊版曾用 promptowy 的英文名產生 ID（p-…），其中這幾個和 oplay 的代號只差標點；舊 → 新
 LEGACY_P_IDS = {
@@ -438,7 +451,7 @@ def merge(youmin_missions, oplay_chapters):
                 txt_blob = "\n".join(b for b in ym_copy["blocks"] if isinstance(b, str))
                 if ym_copy["name"].startswith(("凱爾-", "阿爾萬-", "亞戈-")) or "陌生人和怪胎任務" in txt_blob:
                     ym_copy["type"] = "陌生人"
-                elif ym_copy["name"] in {"撒旦彩蛋", "狩獵目標清單", "外星人彩蛋-UFO綁架", "幫懷曼找車", "摧毀實驗室", "獸迷彩蛋"} or "支線任務【" in txt_blob:
+                elif ym_copy["name"] in {"撒旦彩蛋", "狩獵目標清單", "外星人彩蛋-UFO綁架", "幫懷曼找車", "摧毀實驗室", "獸迷彩蛋", "甩一甩", "女鬼彩蛋"} or "支線任務【" in txt_blob:
                     ym_copy["type"] = "支線"
                 elif "可選任務" in txt_blob:
                     ym_copy["type"] = "可選"
@@ -581,6 +594,16 @@ def main(argv):
         n_hud = sum(len(g["items"]) for g in codex["hud"])
         n_upd = sum(len(d["items"]) for d in codex["updates"])
         print(f"圖鑑 {len(codex['cards'])} 分類 {n_cards} 則、彩蛋 {n_eggs} 個、圖示 {n_hud} 個、更新 {n_upd} 則 → {codex_out}（{os.path.getsize(codex_out) // 1024} KB）")
+
+    extra_db = read_extra_db()
+    if extra_db:
+        if hasattr(clean_tw, "process_extras"):
+            extra_db = clean_tw.process_extras(extra_db)
+        extras_out = os.path.join(os.path.dirname(out) or ".", "extras.js")
+        with open(extras_out, "w", encoding="utf-8", newline="\n") as f:
+            f.write("// 由 scripts/build_gta6.py 產生，不要手改。\n")
+            f.write("window.EXTRAS = " + json.dumps(extra_db, ensure_ascii=False, separators=(",", ":")) + ";\n")
+        print(f"擴充資料庫 → {extras_out}（{os.path.getsize(extras_out) // 1024} KB）")
 
     return 0
 

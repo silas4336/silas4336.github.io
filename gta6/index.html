@@ -151,14 +151,14 @@ main.v-enter{animation:viewIn .28s cubic-bezier(.22,1,.36,1)}
 main{padding:calc(var(--hh) + 14px) max(14px,env(safe-area-inset-right)) calc(var(--nh) + 34px) max(14px,env(safe-area-inset-left));max-width:780px;margin:0 auto;min-height:100dvh}
 main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 
-/* 底部導覽（毛玻璃 + 頂端霓虹滑動指示條） */
-.nav{position:fixed;inset:auto 0 0 0;z-index:35;height:var(--nh);padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));
+/* 底部導覽（5 頁：章節／清單／工具／百科／搜尋；毛玻璃 + 頂端霓虹滑動指示條） */
+.nav{position:fixed;inset:auto 0 0 0;z-index:35;height:var(--nh);padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
   display:flex;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
   border-top:1px solid var(--line)}
 .nav a,.nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;
-  text-decoration:none;font-size:.69rem;color:var(--muted);min-width:0;border-radius:12px;font-weight:600;transition:color .2s}
+  text-decoration:none;font-size:.66rem;color:var(--muted);min-width:0;padding:0 2px;white-space:nowrap;border-radius:12px;font-weight:650;transition:color .2s}
 .nav a svg.i{transition:transform .25s cubic-bezier(.22,1,.36,1)}
-.nav a::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;border-radius:0 0 4px 4px;
+.nav a::before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;border-radius:0 0 4px 4px;
   background:var(--grad-hot);transform:translateX(-50%) scaleX(0);opacity:0;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s}
 .nav a[aria-current="page"]{color:var(--accent);font-weight:800}
 .nav a[aria-current="page"]::before{transform:translateX(-50%) scaleX(1);opacity:1}
@@ -884,6 +884,50 @@ noscript{display:block;padding:40px 20px;text-align:center}
   .vi-splash{display:none!important}
 }
 
+/* v14 工具箱／獎盃分級／收集總覽／二段防雷樣式 */
+.tclock{padding:16px 15px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),color-mix(in srgb,var(--aqua) 6%,var(--surface)))}
+.tclock-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tclock-num{font-family:var(--font-disp);font-size:2.6rem;line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  background:var(--grad-hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tclock.is-warn{border-color:#ff5e6c;box-shadow:0 0 22px rgba(255,94,108,.24)}
+.tclock.is-warn .tclock-num{background:none;color:#ff6b78}
+.tclock-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tclock-acts .btn{flex:1 1 130px;min-height:42px;font-size:.84rem}
+.tclock-acts .btn.pri{background:var(--grad-hot);border-color:transparent;color:#fff;font-weight:800}
+.dual-map{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dual-map a{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:4px 10px;
+  border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:.78rem;font-weight:750;text-decoration:none}
+.dual-map a:first-child{color:var(--accent)}
+.dual-map a:last-child{color:var(--aqua)}
+.tb-tier{font-size:.68rem;font-weight:850;padding:1px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.tb-白金{color:#7de2ff;background:rgba(125,226,255,.14)}
+.tb-金{color:#ffcb60;background:rgba(255,203,96,.14)}
+.tb-銀{color:#cbd5e1;background:rgba(203,213,225,.14)}
+.tb-銅{color:#e09a6c;background:rgba(224,154,108,.14)}
+.tb-順手{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.tb-好做{color:var(--aqua);background:color-mix(in srgb,var(--aqua) 12%,transparent)}
+.tb-可跳{color:var(--muted);background:var(--surface2)}
+.cnt-ctrl{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cnt-ctrl button{min-width:48px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-weight:800}
+.cnt-ctrl output{font-family:var(--font-disp);font-size:1.55rem;letter-spacing:.05em;padding:0 6px;font-variant-numeric:tabular-nums}
+.sim-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.sim-row:first-child{border-top:0}
+.sim-verdict{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--surface2);border:1px solid color-mix(in srgb,var(--accent2) 45%,var(--line))}
+.sp-gate2{margin-top:18px;padding:14px 15px;border-radius:16px;border:1px solid color-mix(in srgb,#ff5e6c 45%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,#ff5e6c 9%,var(--surface)),var(--surface))}
+.sp-gate2 label{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:.86rem;line-height:1.5;cursor:pointer}
+.sp-gate2 input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.range-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.range-row input[type=range]{flex:1;accent-color:var(--accent)}
+.st-alloc{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.st-alloc button{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:5px 10px;font-size:.76rem;font-weight:750}
+.st-alloc button[aria-pressed="true"]{background:var(--grad-hot);border-color:transparent;color:#fff}
+.ver-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);font-size:.74rem;font-weight:800;margin-right:6px}
+.st-gl{font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.st-gl.is-ok{color:var(--ok)}.st-gl.is-fix{color:#ff6b78}.st-gl.is-chk{color:var(--gold)}
+
 /* 桌機寬螢幕：左側常駐深色路書時間軸 */
 @media (min-width:980px){
   .rcard-b,.art{font-size:calc(var(--fs) + 1px)}
@@ -966,6 +1010,13 @@ const ICONS = {
   loc: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
   up: '<path d="m6 15 6-6 6 6"/><path d="M6 6h12"/>',
   fold: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  radio: '<circle cx="12" cy="12" r="2.2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+  gun: '<path d="M3 10h14l2-2h2v3h-3v4h-4l-1-3H9l-1.5 6H4l1-6H3z"/>',
+  car: '<path d="M5 17H3v-5l2-5h11l3 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/>',
+  shirt: '<path d="M20.4 7.2 16 4h-2a2 2 0 0 1-4 0H8L3.6 7.2l2.1 4.1 2.3-.9V20h8V10.4l2.3.9z"/>',
+  cards: '<rect x="5" y="4" width="11" height="15" rx="2"/><path d="M9 4V2.5A1.5 1.5 0 0 1 10.5 1h7A1.5 1.5 0 0 1 19 2.5v13a1.5 1.5 0 0 1-1.5 1.5H16"/>',
 };
 function ico(name, cls) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1021,10 +1072,25 @@ function ensureCodex() {
   });
   return codexPromise;
 }
+let extrasPromise = null;
+function ensureExtras() {
+  if (window.EXTRAS) return Promise.resolve(window.EXTRAS);
+  if (extrasPromise) return extrasPromise;
+  extrasPromise = new Promise(resolve => {
+    const s = document.createElement("script");
+    s.src = "extras.js";
+    s.onload = () => resolve(window.EXTRAS || null);
+    s.onerror = () => resolve(null);
+    document.head.append(s);
+  });
+  return extrasPromise;
+}
 
 /* ───── 狀態與舊 ID 遷移 ───── */
 const alias = id => (G.aliases && G.aliases[id]) || id;
 const hkey = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) >>> 0; return x.toString(36); };
+const ROM_MS = 18 * 60 * 1000;
+let romInterval = 0, endingSpoilOpen = false;
 const state = {
   done: new Set(store.get("done", []).map(alias).filter(id => byId[id])),
   pos: store.get("pos", null),
@@ -1039,6 +1105,10 @@ const state = {
   awake: store.get("awake", false),
   ticks: new Set(store.get("ticks", [])),
   col: new Set(store.get("col", [])),
+  exCol: new Set(store.get("exCol", [])),
+  flamingo: Math.max(0, Math.min(125, store.get("flamingo", 0) | 0)),
+  statAlloc: store.get("statAlloc", {}) || {},
+  romTimer: store.get("romTimer", { endAt: 0, remMs: ROM_MS, alert: true }) || { endAt: 0, remMs: ROM_MS, alert: true },
   pcounts: store.get("pcounts", {}) || {},
   spoil: store.get("spoil", "auto"),
   spoilInner: store.get("spoilInner", false),
@@ -1061,6 +1131,10 @@ const saveFav = () => store.set("fav", [...state.fav]);
 const saveSteps = () => store.set("steps", state.steps);
 const saveTicks = () => store.set("ticks", [...state.ticks]);
 const saveCol = () => store.set("col", [...state.col]);
+const saveExCol = () => store.set("exCol", [...state.exCol]);
+const saveFlamingo = () => store.set("flamingo", state.flamingo);
+const saveStatAlloc = () => store.set("statAlloc", state.statAlloc);
+const saveRomTimer = () => store.set("romTimer", state.romTimer);
 const savePcounts = () => store.set("pcounts", state.pcounts);
 const saveSpoil = () => { store.set("spoil", state.spoil); store.set("spoilInner", state.spoilInner); };
 const saveMemos = () => store.set("memos", state.memos);
@@ -1427,7 +1501,7 @@ function renderChkRow(it, o = {}) {
   return row;
 }
 
-/* 導覽列（4 頁：章節／清單／百科／搜尋；頂欄左側在根分頁為設定鈕、內頁為返回鈕） */
+/* 導覽列（5 頁：章節／清單／工具／百科／搜尋；頂欄左側在根分頁為設定鈕、內頁為返回鈕） */
 function setTop(title, back) {
   topTitle.textContent = title;
   backBtn.dataset.mode = back ? "back" : "set";
@@ -1438,9 +1512,28 @@ function setTop(title, back) {
   document.title = title === "GTA 6 攻略" ? "GTA 6 章節與任務攻略" : title + " · GTA 6 攻略";
 }
 function tabs(active) {
-  const items = [["book", "#/", "章節"], ["chk", "#/checklists", "清單"], ["wiki", "#/wiki", "百科"], ["search", "#/search", "搜尋"]];
+  const items = [["book", "#/", "章節"], ["chk", "#/checklists", "清單"], ["tool", "#/tools", "工具"], ["wiki", "#/wiki", "百科"], ["search", "#/search", "搜尋"]];
   nav.replaceChildren(...items.map(([k, href, label]) =>
     h("a", { href, "aria-current": k === active ? "page" : null, onclick: () => { if (k === active && location.hash === href) scrollTo(0, 0); } }, ico(k), label)));
+}
+function renderExTick(id, title, subText, badges, detailText, onToggle) {
+  const done = state.exCol.has(id);
+  const row = h("div", { class: "chkrow" + (done ? " done" : ""), "data-exid": id });
+  const btn = h("button", { class: "chk", type: "button", "aria-pressed": String(done), "aria-label": title,
+    onclick: e => {
+      const adding = !state.exCol.has(id);
+      if (adding) state.exCol.add(id); else state.exCol.delete(id);
+      if (adding) burstAt(e.currentTarget, false);
+      saveExCol();
+      row.classList.toggle("done", adding);
+      btn.setAttribute("aria-pressed", String(adding));
+      onToggle && onToggle();
+    } }, h("span", {}, ico("check")));
+  row.append(btn, h("div", { class: "cb2" },
+    h("div", { class: "ct2" }, (badges || []).filter(Boolean), h("b", { text: title })),
+    subText ? h("div", { class: "small muted", style: "margin-top:2px", text: subText }) : null,
+    detailText ? h("div", { class: "cn2" }, rich(detailText)) : null));
+  return row;
 }
 
 /* 內文渲染（**粗體**、⟦按鍵⟧ 兩種標記，純 DOM） */
@@ -2506,6 +2599,532 @@ function chapterView(no, q) {
   });
 }
 
+/* ───── 工具箱總覽（#/tools） ───── */
+const TOOL_MAP_FALLBACK = [
+  { n: "綜合全要素總覽地圖", oplay: "https://oplay.cc/gta6/map", gta6map: "https://gta6map.io/zh-TW", tip: "雙圖庫互相對照：一邊含中文實測附註，一邊支援全圖層開關。" },
+];
+async function toolsView(sub, q) {
+  if (sub === "stats") return statPlannerView();
+  if (sub === "clock") return clockToolsView();
+  if (sub === "radio") return radioView(q);
+
+  setTop("工具", false); tabs("tool");
+  view.append(h("div", { class: "mgrid", style: "margin-bottom:6px" },
+    h("a", { class: "mtile vi-hl", href: "#/tools/clock" }, ico("clock"), h("b", { text: "18 分鐘感情倒數＆時間視窗" }),
+      h("small", { text: "防掉階計時提醒＋0–23 時觸發窗" })),
+    h("a", { class: "mtile vi-safe", href: "#/tools/stats" }, ico("chart"), h("b", { text: "能力上限規劃器" }),
+      h("small", { text: "9 項永久上限來源・雙主角分配追蹤" })),
+    h("a", { class: "mtile", href: "#/tools/radio" }, ico("radio"), h("b", { text: "電台 24 台查歌器" }),
+      h("small", { text: "全 800+ 首曲目搜尋＋2 個隱藏電台" })),
+    h("a", { class: "mtile vi-safe", href: "#/endings" }, ico("route"), h("b", { text: "無雷結局模擬器" }),
+      h("small", { text: "3 大數值即時算路線・附二段式破關劇透區" })),
+    h("a", { class: "mtile", href: "#/codes" }, ico("key"), h("b", { text: "保險箱與門鎖密碼" }),
+      h("small", { text: `全圖共 ${allCodes.length} 組密碼即點即看` })),
+    h("a", { class: "mtile", href: "#/collect-hub" }, ico("cards"), h("b", { text: "1010壁畫・125紅鶴・480收藏卡" }),
+      h("small", { text: "紅鶴計數器＋18 套卡組收集追蹤" }))));
+
+  const mapWrap = h("div", {});
+  view.append(h("div", { class: "sect", text: "雙繁中互動地圖捷徑（外連）" }), mapWrap);
+  const drawMaps = rows => {
+    mapWrap.replaceChildren(h("div", { class: "card" }, (rows || TOOL_MAP_FALLBACK).map(m =>
+      h("div", { class: "pad", style: "border-top:1px solid var(--line)" },
+        h("b", { style: "display:block;font-size:.94rem", text: m.n }),
+        m.tip ? h("div", { class: "small muted", style: "margin-top:3px", text: m.tip }) : null,
+        h("div", { class: "dual-map" },
+          h("a", { href: m.oplay, target: "_blank", rel: "noopener noreferrer" }, ico("map"), "繁中圖 A ↗"),
+          h("a", { href: m.gta6map, target: "_blank", rel: "noopener noreferrer" }, ico("map"), "繁中圖 B（gta6map）↗"))))));
+  };
+  drawMaps(window.EXTRAS && window.EXTRAS.maps);
+  if (!window.EXTRAS) {
+    ensureExtras().then(E => {
+      if (E && E.maps && view.dataset.v === "tools") drawMaps(E.maps);
+    });
+  }
+}
+
+/* ───── 能力上限規劃器（#/tools/stats） ───── */
+async function statPlannerView() {
+  setTop("能力上限規劃器", true); tabs("tool");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "tools") return;
+  if (!E || !E.statAlloc) { view.append(h("div", { class: "empty", text: "擴充資料載入失敗，請重新整理。" })); return; }
+
+  const list = E.statAlloc;
+  const sumCard = h("div", { class: "card pad", style: "margin-bottom:10px" });
+  const body = h("div", { class: "card" });
+  view.append(sumCard, h("div", { class: "sect", text: "9 大永久能力上限＆滿級來源" }), body);
+
+  const opts = [["", "未領"], ["j", "傑森"], ["l", "露西亞"], ["both", "雙人完成"]];
+  const syncSummary = () => {
+    let jCnt = 0, lCnt = 0, anyCnt = 0;
+    list.forEach(it => {
+      const v = state.statAlloc[it.id] || "";
+      if (v === "j" || v === "both") jCnt++;
+      if (v === "l" || v === "both") lCnt++;
+      if (v) anyCnt++;
+    });
+    sumCard.replaceChildren(
+      h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+        h("b", { text: `雙主角 Tier 5 上限規劃（已分配 ${anyCnt} / ${list.length}）` }),
+        h("span", { class: "small muted tnum", text: `傑森 ${jCnt} 項 · 露西亞 ${lCnt} 項` })),
+      h("div", { class: "small muted", style: "margin-top:6px;line-height:1.6",
+        text: "力量與心肺上限一般為 4 級（露西亞後期開第 5 級）；單次永久事件若只加當前操作角色，建議事前固定指派給主力角色。"}));
+  };
+
+  list.forEach(it => {
+    const cur = () => state.statAlloc[it.id] || "";
+    const btns = h("div", { class: "st-alloc", role: "group", "aria-label": it.n });
+    const row = h("div", { class: "pad", style: "border-top:1px solid var(--line)" },
+      h("div", { style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" },
+        h("span", { class: "dtag", text: it.stat }),
+        h("b", { style: "font-size:.95rem", text: it.n })),
+      h("div", { class: "small muted", style: "margin-top:4px", text: `${it.who} · ${it.where}` }),
+      h("div", { class: "small", style: "margin-top:5px;line-height:1.6" }, rich(it.how)),
+      btns);
+    opts.forEach(([k, label]) => {
+      btns.append(h("button", { type: "button", "data-sa": k, "aria-pressed": String(cur() === k), text: label,
+        onclick: e => {
+          if (k) state.statAlloc[it.id] = k; else delete state.statAlloc[it.id];
+          saveStatAlloc();
+          if (k) burstAt(e.currentTarget, false);
+          $$("button", btns).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sa === cur())));
+          syncSummary();
+        } }));
+    });
+    body.append(row);
+  });
+  syncSummary();
+}
+
+/* ───── 18 分鐘感情倒數 & 24H 時間視窗（#/tools/clock） ───── */
+async function clockToolsView() {
+  setTop("感情倒數與時間視窗", true); tabs("tool");
+
+  const beepAlert = () => {
+    if (!state.romTimer.alert) return;
+    try { navigator.vibrate && navigator.vibrate([220, 100, 220]); } catch (e) {}
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.46);
+    } catch (e) {}
+  };
+
+  const tNum = h("div", { class: "tclock-num", text: "18:00" });
+  const tState = h("span", { class: "small muted" });
+  const tBar = h("i", {});
+  const startBtn = h("button", { class: "btn", type: "button" });
+  const resetBtn = h("button", { class: "btn pri", type: "button", text: "已按右鍵關心，重置 18 分鐘" });
+  const box = h("div", { class: "tclock" },
+    h("div", { class: "tclock-top" },
+      h("div", {}, h("b", { style: "display:block;font-size:.95rem", text: "感情保鮮 18 分鐘衰減倒數" }), tState),
+      tNum),
+    h("div", { class: "bar", style: "margin-top:12px" }, tBar),
+    h("div", { class: "tclock-acts" }, startBtn, resetBtn),
+    sw("到期震動與提示音", state.romTimer.alert !== false, v => { state.romTimer.alert = v; saveRomTimer(); }, "倒數歸零時提醒聯絡搭檔防感情掉檔"));
+
+  let alertedZero = false;
+  const getRem = () => state.romTimer.endAt ? Math.max(0, state.romTimer.endAt - Date.now()) : Math.max(0, state.romTimer.remMs | 0);
+  const paintTimer = () => {
+    const rem = getRem();
+    const sec = Math.ceil(rem / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    tNum.textContent = `${mm}:${ss}`;
+    tBar.style.width = ((rem / ROM_MS) * 100).toFixed(1) + "%";
+    const running = !!state.romTimer.endAt;
+    box.classList.toggle("is-warn", sec === 0);
+    startBtn.textContent = running ? "暫停計時" : (rem > 0 && rem < ROM_MS ? "繼續倒數" : "開始 18 分鐘倒數");
+    if (sec === 0) {
+      tState.textContent = "⚠️ 已達 18 分鐘！請快按住 → 「關心一下」搭檔";
+      if (running && !alertedZero) { alertedZero = true; beepAlert(); }
+    } else if (running) {
+      tState.textContent = "計時中・離開遊戲或切頁仍持續";
+    } else {
+      tState.textContent = rem < ROM_MS ? "已暫停" : "單人探索超過 18 分鐘未聯絡會扣感情";
+    }
+  };
+  startBtn.addEventListener("click", () => {
+    if (state.romTimer.endAt) {
+      state.romTimer.remMs = getRem();
+      state.romTimer.endAt = 0;
+    } else {
+      const rem = state.romTimer.remMs > 0 ? state.romTimer.remMs : ROM_MS;
+      state.romTimer.endAt = Date.now() + rem;
+      alertedZero = false;
+    }
+    saveRomTimer(); paintTimer();
+  });
+  resetBtn.addEventListener("click", e => {
+    alertedZero = false;
+    state.romTimer.remMs = ROM_MS;
+    state.romTimer.endAt = Date.now() + ROM_MS;
+    saveRomTimer(); burstAt(e.currentTarget, false); paintTimer();
+  });
+  paintTimer();
+  clearInterval(romInterval);
+  romInterval = setInterval(() => {
+    if (view.dataset.v !== "tools" || !tNum.isConnected) { clearInterval(romInterval); romInterval = 0; return; }
+    paintTimer();
+  }, 250);
+
+  view.append(box);
+
+  /* 24 小時時間視窗查表 */
+  const E = await ensureExtras();
+  if (view.dataset.v !== "tools") return;
+  const wins = (E && E.timeWindows) || [];
+  let hr = 2, allHrs = true;
+  const hrLabel = h("b", { class: "tnum", text: "目前：全部時段" });
+  const slider = h("input", { type: "range", min: "0", max: "23", value: String(hr), "aria-label": "遊戲內時間" });
+  const allChip = h("button", { class: "chip", type: "button", "aria-pressed": "true", text: "顯示全部" });
+  const twOut = h("div", { class: "card" });
+
+  const drawTW = () => {
+    allChip.setAttribute("aria-pressed", String(allHrs));
+    hrLabel.textContent = allHrs ? "全部 0–23 時" : `遊戲時間 ${String(hr).padStart(2, "0")}:00`;
+    const match = w => {
+      if (allHrs) return true;
+      const a = w.startH | 0, b = w.endH | 0;
+      return a <= b ? (hr >= a && hr <= b) : (hr >= a || hr <= b);
+    };
+    const rows = wins.filter(match);
+    twOut.replaceChildren();
+    if (!rows.length) { twOut.append(h("div", { class: "empty", text: "此時段沒有特殊時間限制事件" })); return; }
+    rows.forEach(w => {
+      twOut.append(h("div", { class: "pad", style: "border-top:1px solid var(--line)" },
+        h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap" },
+          h("b", { text: w.title }),
+          h("span", { class: "dtag", text: w.label })),
+        h("div", { class: "small muted", style: "margin-top:3px", text: `氣候：${w.weather} · ${w.reg}` }),
+        h("div", { class: "small", style: "margin-top:5px;line-height:1.6" }, rich(w.tip)),
+        w.link ? h("div", { style: "margin-top:6px" }, h("a", { class: "cgo", href: w.link, text: "前往查看 ›" })) : null));
+    });
+  };
+  slider.addEventListener("input", () => { hr = +slider.value; allHrs = false; drawTW(); });
+  allChip.addEventListener("click", () => { allHrs = !allHrs; drawTW(); });
+
+  view.append(
+    h("div", { class: "sect", text: "遊戲時間＆天候觸發視窗（0–23 時）" }),
+    h("div", { class: "card pad", style: "margin-bottom:8px" },
+      h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px" }, hrLabel, allChip),
+      h("div", { class: "range-row" }, h("span", { class: "small muted", text: "00h" }), slider, h("span", { class: "small muted", text: "23h" }))),
+    twOut);
+  drawTW();
+}
+
+/* ───── 電台 24 台查歌器（#/tools/radio） ───── */
+async function radioView(q) {
+  setTop("電台 24 台查歌器", true); tabs("tool");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "tools") return;
+  if (!E || !E.radio) { view.append(h("div", { class: "empty", text: "電台資料載入失敗，請重新整理。" })); return; }
+
+  let kw = q ? (q.get("q") || "") : "", kind = "all";
+  const input = h("input", { type: "search", value: kw, placeholder: "輸入歌名、歌手或電台（例：Tom Petty、In The End）…", autocomplete: "off", "aria-label": "搜尋電台或曲目" });
+  const chips = h("div", { class: "chips" },
+    [["all", "全部 24 台"], ["hidden", "隱藏解鎖 2 台"], ["talk", "談話節目 2 台"]].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-rk": k, "aria-pressed": String(kind === k), text: l,
+        onclick: () => { kind = k; draw(); } })));
+  const statEl = h("div", { class: "small muted", style: "margin:0 4px 8px" });
+  const wrap = h("div", {});
+  const foldBtn = detailsFoldBtn(wrap, { min: 2 });
+  view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), input), chips,
+    h("div", { class: "sect-row", style: "margin-top:4px" }, statEl, foldBtn), wrap);
+
+  const draw = () => {
+    $$("[data-rk]", chips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rk === kind)));
+    const qn = norm(kw.trim());
+    wrap.replaceChildren();
+    let totalMatchedSongs = 0, shownStations = 0;
+    E.radio.forEach(st => {
+      if (kind === "hidden" && !st.hidden) return;
+      if (kind === "talk" && !st.genre.includes("談話")) return;
+      const headHit = !qn || norm([st.n, st.en, st.genre, st.host, st.unlock || ""].join(" ")).includes(qn);
+      const matchedSongs = qn ? st.songs.filter(s => norm(s).includes(qn)) : st.songs;
+      if (qn && !headHit && !matchedSongs.length) return;
+      const dispSongs = qn && matchedSongs.length ? matchedSongs : st.songs;
+      totalMatchedSongs += dispSongs.length;
+      shownStations++;
+      const det = h("details", { class: "chap", open: qn || st.hidden ? true : null },
+        h("summary", {},
+          h("div", { class: "ct" },
+            h("b", {}, st.n, st.hidden ? h("span", { class: "badge b-opt", style: "margin-left:8px", text: "隱藏" }) : null),
+            h("small", { text: `${st.en} · ${st.genre}${st.host ? " · DJ: " + st.host : ""}` })),
+          h("span", { class: "cn tnum", text: String(dispSongs.length) }), ico("next", "chev")),
+        h("div", { class: "chap-body" },
+          st.unlock ? h("div", { class: "pad small", style: "background:color-mix(in srgb,var(--gold) 8%,transparent);border-bottom:1px solid var(--line)" }, rich(st.unlock)) : null,
+          h("div", { class: "pad" },
+            h("ul", { class: "bl" }, dispSongs.map(s => h("li", { text: s }))))));
+      wrap.append(det);
+    });
+    statEl.textContent = shownStations ? `${shownStations} 台・共顯示 ${totalMatchedSongs} 首曲目／節目` : "找不到符合的歌曲或電台";
+    if (!shownStations) wrap.append(h("div", { class: "empty", text: "試著搜尋英文歌手、曲名或改回全部電台" }));
+    foldBtn.sync();
+  };
+  let t = 0;
+  input.addEventListener("input", () => { kw = input.value; clearTimeout(t); t = setTimeout(draw, 140); });
+  draw();
+}
+
+/* ───── 金色獨特武器 & 免費軍火（#/gold-weapons） ───── */
+async function goldWeaponsView(q) {
+  setTop("金色武器與免費拾取", true); tabs("wiki");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "gold-weapons") return;
+  if (!E || !E.goldWeapons) { view.append(h("div", { class: "empty", text: "資料載入失敗。" })); return; }
+
+  const all = E.goldWeapons;
+  let grp = "all", cat = "all", onlyLeft = false, kw = "";
+  const hl = q.get("hl") || "";
+  const cats = [...new Set(all.map(x => x.cat).filter(Boolean))];
+  const input = h("input", { type: "search", placeholder: "搜尋武器名、地點或郡別…", autocomplete: "off", "aria-label": "搜尋武器" });
+  const grpChips = h("div", { class: "chips" },
+    [["all", "全部"], ["金色獨特", "金色獨特"], ["免費拾取", "免費拾取"], ["miss", "會錯過"]].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-gwg": k, "aria-pressed": String(grp === k), text: l,
+        onclick: () => { grp = k; draw(); } })).concat([
+      h("button", { class: "chip", type: "button", "aria-pressed": "false", text: "只看未拿",
+        onclick: e => { onlyLeft = !onlyLeft; e.currentTarget.setAttribute("aria-pressed", String(onlyLeft)); draw(); } })]));
+  const catChips = h("div", { class: "chips", style: "padding-top:0" },
+    [["all", "全部槍種"], ...cats.map(c => [c, c])].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-gwc": k, "aria-pressed": String(cat === k), text: l,
+        onclick: () => { cat = k; draw(); } })));
+  const statEl = h("div", { class: "small muted tnum", style: "margin:0 4px 8px" });
+  const list = h("div", { class: "card" });
+  view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), input), grpChips, catChips, statEl, list);
+
+  const draw = () => {
+    $$("[data-gwg]", grpChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.gwg === grp)));
+    $$("[data-gwc]", catChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.gwc === cat)));
+    const qn = norm(kw.trim());
+    const rows = all.filter(w => {
+      if (grp === "miss" && !w.miss) return false;
+      if (grp !== "all" && grp !== "miss" && w.grp !== grp) return false;
+      if (cat !== "all" && w.cat !== cat) return false;
+      if (onlyLeft && state.exCol.has(w.id)) return false;
+      if (qn && !norm([w.n, w.en, w.cat, w.reg, w.where, w.how].join(" ")).includes(qn)) return false;
+      return true;
+    });
+    const have = all.filter(w => state.exCol.has(w.id)).length;
+    statEl.textContent = `已收集 ${have} / ${all.length}（目前篩選 ${rows.length} 把）`;
+    list.replaceChildren();
+    if (!rows.length) { list.append(h("div", { class: "empty", text: "沒有符合條件的武器" })); return; }
+    rows.forEach(w => {
+      const badges = [
+        h("span", { class: "dtag", text: w.grp }),
+        h("span", { class: "badge b-opt", text: w.cat }),
+        w.miss ? h("span", { class: "ctag ct-miss", text: "會錯過" }) : null,
+      ];
+      list.append(renderExTick(w.id, w.n + (w.en ? ` (${w.en})` : ""), [w.reg, w.where, w.ch].filter(Boolean).join(" · "), badges, w.how,
+        () => { const nv = all.filter(x => state.exCol.has(x.id)).length; statEl.textContent = `已收集 ${nv} / ${all.length}（目前篩選 ${rows.length} 把）`; }));
+    });
+  };
+  let t = 0;
+  input.addEventListener("input", () => { kw = input.value; clearTimeout(t); t = setTimeout(draw, 140); });
+  draw();
+  if (hl) requestAnimationFrame(() => {
+    const el = $(`[data-exid="${CSS.escape(hl)}"]`, list);
+    if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); }
+  });
+}
+
+/* ───── 特殊／少女系 16 台／極速 Top 5 載具（#/special-vehicles） ───── */
+async function specialVehiclesView(q) {
+  setTop("特殊與少女系載具", true); tabs("wiki");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "special-vehicles") return;
+  if (!E || !E.specialVehicles) { view.append(h("div", { class: "empty", text: "資料載入失敗。" })); return; }
+
+  const all = E.specialVehicles;
+  let filtK = "all", onlyLeft = false, kw = "";
+  const hl = q.get("hl") || "";
+  const input = h("input", { type: "search", placeholder: "搜尋車名、套組、地區或做法…", autocomplete: "off", "aria-label": "搜尋特殊載具" });
+  const chips = h("div", { class: "chips" },
+    [["all", "全部"], ["fast", "極速 Top 5"], ["girly", "少女系 16 台"], ["noclone", "免鑰匙複製器"], ["spec", "特殊塗裝／裝甲"]].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-svf": k, "aria-pressed": String(filtK === k), text: l,
+        onclick: () => { filtK = k; draw(); } })).concat([
+      h("button", { class: "chip", type: "button", "aria-pressed": "false", text: "只看未開",
+        onclick: e => { onlyLeft = !onlyLeft; e.currentTarget.setAttribute("aria-pressed", String(onlyLeft)); draw(); } })]));
+  const statEl = h("div", { class: "small muted tnum", style: "margin:0 4px 8px" });
+  const list = h("div", { class: "card" });
+  view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), input), chips, statEl, list);
+
+  const draw = () => {
+    $$("[data-svf]", chips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.svf === filtK)));
+    const qn = norm(kw.trim());
+    const rows = all.filter(v => {
+      if (filtK === "fast" && !v.fast) return false;
+      if (filtK === "girly" && !v.girly) return false;
+      if (filtK === "noclone" && (!v.girly || v.cloner)) return false;
+      if (filtK === "spec" && !v.spec) return false;
+      if (onlyLeft && state.exCol.has(v.id)) return false;
+      if (qn && !norm([v.n, v.set, v.reg, v.where, v.how, v.spec || ""].join(" ")).includes(qn)) return false;
+      return true;
+    }).sort((a, b) => (a.fast || 99) - (b.fast || 99));
+    const have = all.filter(v => state.exCol.has(v.id)).length;
+    statEl.textContent = `已收集 ${have} / ${all.length}（目前顯示 ${rows.length} 台）`;
+    list.replaceChildren();
+    if (!rows.length) { list.append(h("div", { class: "empty", text: "沒有符合的載具" })); return; }
+    rows.forEach(v => {
+      const badges = [
+        v.fast ? h("span", { class: "tb-tier tb-金", text: `極速 #${v.fast}` }) : null,
+        v.girly ? h("span", { class: "badge b-heist", text: v.cloner ? "少女系・需複製器" : "少女系・免複製器" }) : null,
+        v.spec ? h("span", { class: "dtag", text: v.spec }) : null,
+        v.set ? h("span", { class: "badge b-opt", text: v.set }) : null,
+      ];
+      list.append(renderExTick(v.id, v.n, [v.reg, v.where].filter(Boolean).join(" · "), badges, v.how,
+        () => { const nv = all.filter(x => state.exCol.has(x.id)).length; statEl.textContent = `已收集 ${nv} / ${all.length}（目前顯示 ${rows.length} 台）`; }));
+    });
+  };
+  let t = 0;
+  input.addEventListener("input", () => { kw = input.value; clearTimeout(t); t = setTimeout(draw, 140); });
+  draw();
+  if (hl) requestAnimationFrame(() => {
+    const el = $(`[data-exid="${CSS.escape(hl)}"]`, list);
+    if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); }
+  });
+}
+
+/* ───── 隱藏服裝、名錶與實用造型（#/outfits） ───── */
+async function outfitsView(q) {
+  setTop("隱藏服裝與名錶", true); tabs("wiki");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "outfits") return;
+  if (!E || !E.outfits) { view.append(h("div", { class: "empty", text: "資料載入失敗。" })); return; }
+
+  const all = E.outfits;
+  const cats = [...new Set(all.map(o => o.cat))];
+  let cat = "all";
+  const hl = q.get("hl") || "";
+  const chips = h("div", { class: "chips" },
+    [["all", "全部"], ...cats.map(c => [c, c]), ["miss", "會錯過"]].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-oc": k, "aria-pressed": String(cat === k), text: l,
+        onclick: () => { cat = k; draw(); } })));
+  const statEl = h("div", { class: "small muted tnum", style: "margin:0 4px 8px" });
+  const list = h("div", { class: "card" });
+  view.append(chips, statEl, list);
+
+  const draw = () => {
+    $$("[data-oc]", chips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.oc === cat)));
+    const rows = all.filter(o => cat === "all" ? true : cat === "miss" ? o.miss : o.cat === cat);
+    const have = all.filter(o => state.exCol.has(o.id)).length;
+    statEl.textContent = `已解鎖／記下 ${have} / ${all.length}（目前 ${rows.length} 項）`;
+    list.replaceChildren();
+    rows.forEach(o => {
+      const badges = [
+        h("span", { class: "dtag", text: o.cat }),
+        o.miss ? h("span", { class: "ctag ct-miss", text: "會錯過" }) : null,
+      ];
+      list.append(renderExTick(o.id, o.n + (o.en ? ` (${o.en})` : ""), o.where, badges, o.how,
+        () => { const nv = all.filter(x => state.exCol.has(x.id)).length; statEl.textContent = `已解鎖／記下 ${nv} / ${all.length}（目前 ${rows.length} 項）`; }));
+    });
+  };
+  draw();
+  if (hl) requestAnimationFrame(() => {
+    const el = $(`[data-exid="${CSS.escape(hl)}"]`, list);
+    if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); }
+  });
+}
+
+/* ───── 收集總匯：1010壁畫／125紅鶴／18套收藏卡／10類總表（#/collect-hub） ───── */
+async function collectHubView(q) {
+  setTop("1010 壁畫・紅鶴・收藏卡", true); tabs("wiki");
+  const E = await ensureExtras();
+  if (view.dataset.v !== "collect-hub") return;
+  if (!E || !E.collectGuides) { view.append(h("div", { class: "empty", text: "資料載入失敗。" })); return; }
+
+  const cg = E.collectGuides;
+  let tab = q.get("t") || "1010";
+  if (!["1010", "flm", "cards", "sum"].includes(tab)) tab = "1010";
+  const topChips = h("div", { class: "chips" },
+    [["1010", "1010 壁畫 (5)"], ["flm", "古柯鹼紅鶴 (125)"], ["cards", "18 套收藏卡"], ["sum", "10 類總表"]].map(([k, l]) =>
+      h("button", { class: "chip", type: "button", "data-cht": k, "aria-pressed": String(tab === k), text: l,
+        onclick: () => { tab = k; draw(); } })));
+  const out = h("div", {});
+  view.append(topChips, out);
+
+  const draw = () => {
+    $$("[data-cht]", topChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cht === tab)));
+    out.replaceChildren();
+    if (tab === "1010") {
+      const m10 = cg.murals1010;
+      const done = m10.murals.filter(m => state.exCol.has(m.id)).length;
+      const statTxt = h("b", { class: "tnum", text: `已拍攝 ${done} / ${m10.murals.length} 幅` });
+      out.append(
+        h("div", { class: "ponr-box" }, h("b", { text: "⏰ 第 3 章期限警示" }), h("p", {}, rich(m10.trigger))),
+        h("div", { class: "card pad", style: "margin-bottom:10px" }, statTxt,
+          h("div", { class: "small muted", style: "margin-top:6px;line-height:1.6" }, rich(m10.reward))),
+        h("div", { class: "card" }, m10.murals.map(m =>
+          renderExTick(m.id, m.n, m.where, [], m.how, () => {
+            statTxt.textContent = `已拍攝 ${m10.murals.filter(x => state.exCol.has(x.id)).length} / ${m10.murals.length} 幅`;
+          }))));
+    } else if (tab === "flm") {
+      const flm = cg.flamingos;
+      const outNum = h("output", { text: `${state.flamingo} / ${flm.total}` });
+      const goalTxt = h("div", { class: "small muted" });
+      const bar = h("i", {});
+      const syncFlm = () => {
+        outNum.textContent = `${state.flamingo} / ${flm.total}`;
+        bar.style.width = Math.min(100, (state.flamingo / flm.total * 100)).toFixed(1) + "%";
+        goalTxt.textContent = state.flamingo >= flm.goal100
+          ? `✅ 已達 100% 完成度門檻（${flm.goal100} 隻）！剩餘 ${flm.total - state.flamingo} 隻可看心情補齊`
+          : `距離 100% 門檻（${flm.goal100} 隻）還差 ${flm.goal100 - state.flamingo} 隻`;
+      };
+      const addFlm = (d, ev) => {
+        const prev = state.flamingo;
+        state.flamingo = Math.max(0, Math.min(flm.total, prev + d));
+        saveFlamingo();
+        if (state.flamingo > prev && ev) burstAt(ev.currentTarget, false);
+        syncFlm();
+      };
+      syncFlm();
+      out.append(
+        h("div", { class: "tclock", style: "margin-bottom:10px" },
+          h("b", { style: "display:block;font-size:.95rem", text: "古柯鹼紅鶴進度計數器（100% 需 100／125 隻）" }),
+          goalTxt,
+          h("div", { class: "bar", style: "margin-top:10px" }, bar),
+          h("div", { class: "cnt-ctrl" },
+            h("button", { type: "button", text: "-1", onclick: () => addFlm(-1) }),
+            outNum,
+            h("button", { type: "button", text: "+1", onclick: e => addFlm(1, e) }),
+            h("button", { type: "button", text: "+5", onclick: e => addFlm(5, e) }))),
+        h("div", { class: "card pad", style: "margin-bottom:10px" },
+          h("b", { style: "display:block;margin-bottom:6px", text: "黑白鳥嘴辨識要領" }),
+          h("ul", { class: "bl" }, flm.tips.map(t => h("li", {}, rich(t))))),
+        h("div", { class: "card" }, flm.zones.map(z =>
+          h("div", { class: "pad", style: "border-top:1px solid var(--line)" },
+            h("div", { style: "display:flex;justify-content:space-between;gap:8px" }, h("b", { text: z.n }), h("span", { class: "dtag", text: z.est })),
+            h("div", { class: "small muted", style: "margin-top:4px", text: z.tip })))));
+    } else if (tab === "cards") {
+      const sets = cg.cardSets;
+      const statLine = h("div", { class: "small muted tnum", style: "margin-top:4px" });
+      const syncSets = () => {
+        const dSets = sets.filter(s => state.exCol.has(s.id)).length;
+        const dCards = sets.filter(s => state.exCol.has(s.id)).reduce((a, b) => a + b.cnt, 0);
+        statLine.textContent = `已收齊 ${dSets} / 18 套（${dCards} / 480 張）・獎盃門檻 ${Math.min(3, dSets)}/3 ・100% 門檻 ${Math.min(15, dSets)}/15`;
+      };
+      syncSets();
+      out.append(
+        h("div", { class: "card pad", style: "margin-bottom:10px" },
+          h("b", { text: "18 套收藏卡（480 張）" }), statLine,
+          h("ul", { class: "bl", style: "margin-top:8px" }, cg.cardTips.map(t => h("li", {}, rich(t))))),
+        h("div", { class: "card" }, sets.map(s =>
+          renderExTick(s.id, `${s.n}（${s.cnt} 張）`, s.note, [s.cnt <= 18 ? h("span", { class: "tb-tier tb-順手", text: "小套好湊" }) : null], "", syncSets))));
+    } else {
+      out.append(h("div", { class: "card" }, cg.summary.map(x =>
+        h("div", { class: "pad", style: "border-top:1px solid var(--line)" },
+          h("div", { style: "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap" },
+            h("b", { text: x.n }), h("span", { class: "dtag", text: x.goal })),
+          h("div", { class: "small muted", style: "margin-top:4px", text: x.tip })))));
+    }
+  };
+  draw();
+}
+
 /* ───── 百科：實用攻略 ＋ 收集圖鑑（#/wiki、#/codex、#/notes） ───── */
 function wikiView(q, defaultTab) {
   setTop("百科", false); tabs("wiki");
@@ -2532,14 +3151,24 @@ function wikiView(q, defaultTab) {
       const secCnt = (G.secrets || []).length;
       out.append(h("div", { class: "mgrid", style: "margin-bottom:4px" },
         h("a", { class: "mtile vi-safe", href: "#/endings" }, ico("route"), h("b", { text: "結局條件（無劇透）" }),
-          h("small", { text: "8 種結局觸發・零爆雷清單" })),
+          h("small", { text: "互動模擬・零爆雷清單" })),
         h("a", { class: "mtile vi-hl", href: "#/secrets" }, ico("spark"), h("b", { text: "特別彩蛋玩法" }),
-          h("small", { text: `2002 VC 穿越・外星人・${secCnt} 大精選` })),
+          h("small", { text: `2002 VC 穿越・1010・${secCnt} 大精選` })),
+        h("a", { class: "mtile", href: "#/gold-weapons" }, ico("gun"), h("b", { text: "金色武器＆軍火" }),
+          h("small", { text: "125 獨特金武＋免費拾取" })),
+        h("a", { class: "mtile", href: "#/special-vehicles" }, ico("car"), h("b", { text: "特殊與少女系載具" }),
+          h("small", { text: "極速 5 台＋少女 16 車＋282 隱藏車" })),
+        h("a", { class: "mtile", href: "#/outfits" }, ico("shirt"), h("b", { text: "隱藏服裝＆名錶" }),
+          h("small", { text: "紙鈔屋紅衣・遊艇錶・會錯過外觀" })),
+        h("a", { class: "mtile", href: "#/collect-hub" }, ico("cards"), h("b", { text: "1010壁畫・紅鶴・卡組" }),
+          h("small", { text: "5 壁畫＋125 紅鶴＋480 收藏卡" })),
         h("a", { class: "mtile", href: "#/codes" }, ico("key"), h("b", { text: "密碼速查" }),
           h("small", { text: isSpoilOn() ? `保險箱與門鎖・已顯示 ${codeCnt} 組` : `保險箱與門鎖・共 ${allCodes.length} 組` })),
-        h("a", { class: "mtile", href: "#/eggs" }, ico("egg"), h("b", { text: "彩蛋地點" }), h("small", { text: "依地區分組・全島奇遇＆彩蛋可勾選" })),
+        h("a", { class: "mtile", href: "#/eggs" }, ico("egg"), h("b", { text: "彩蛋地點" }), h("small", { text: "依地區分組・全島奇遇＆彩蛋" })),
         h("a", { class: "mtile", href: "#/hud" }, ico("hud"), h("b", { text: "畫面圖示全解" }), h("small", { text: "血條、星星與小地圖" })),
-        h("a", { class: "mtile", href: "https://oplay.cc/gta6/map", target: "_blank", rel: "noopener noreferrer" }, ico("map"), h("b", { text: "互動地圖 ↗" }), h("small", { text: "開啟網頁互動地圖" }))));
+        h("a", { class: "mtile", href: "#/updates" }, ico("memo"), h("b", { text: "官方更新＆漏洞現況" }), h("small", { text: "01.003.001 補丁與有效刷法" })),
+        h("a", { class: "mtile", href: "https://oplay.cc/gta6/map", target: "_blank", rel: "noopener noreferrer" }, ico("map"), h("b", { text: "繁中互動地圖 A ↗" }), h("small", { text: "含任務＆據點實測備註" })),
+        h("a", { class: "mtile", href: "https://gta6map.io/zh-TW", target: "_blank", rel: "noopener noreferrer" }, ico("map"), h("b", { text: "繁中互動地圖 B ↗" }), h("small", { text: "gta6map.io 全圖層切換" }))));
 
       const guidesWrap = h("div", {});
       const gFoldBtn = detailsFoldBtn(guidesWrap, { min: 2 });
@@ -2935,17 +3564,60 @@ async function updatesView() {
 
   const wrap = h("div", {});
   const foldBtn = detailsFoldBtn(wrap, { min: 2 });
-  view.append(h("div", { class: "sect-row", style: "margin-top:2px" }, h("div", { class: "sect", text: "版本日誌" }), foldBtn), wrap);
+  view.append(h("div", { class: "sect-row", style: "margin-top:2px" }, h("div", { class: "sect", text: "官方版本日誌" }), foldBtn), wrap);
   C.updates.forEach((day, di) => {
     const label = [day.year, day.date, day.dow].filter(Boolean).join(" ");
     wrap.append(h("details", { class: "chap", open: di < 2 ? true : null },
-      h("summary", {}, h("div", { class: "ct" }, h("b", { text: label })), h("span", { class: "cn", text: String(day.items.length) }), ico("next", "chev")),
+      h("summary", {},
+        h("div", { class: "ct", style: "display:flex;align-items:center;gap:7px;flex-wrap:wrap" },
+          h("b", { text: label }),
+          day.ver ? h("span", { class: "ver-badge", text: day.ver }) : null),
+        h("span", { class: "cn", text: String(day.items.length) }),
+        ico("next", "chev")),
       h("div", { class: "chap-body" }, day.items.map(it => h("div", { class: "hit" },
-        h("div", { style: "display:flex;align-items:center;gap:8px" },
+        h("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" },
           it.tag ? h("span", { class: "dtag", text: it.tag }) : null,
-          h("span", { style: "flex:1;font-size:.9rem" }, rich(it.text))))))));
+          h("span", { style: "flex:1;min-width:200px;font-size:.9rem;line-height:1.6" }, rich(it.text))))))));
   });
   foldBtn.sync();
+
+  const glHost = h("div", {});
+  view.append(glHost);
+  const E = await ensureExtras();
+  if (view.dataset.v !== "updates" || !E || !E.glitches || !E.glitches.length) return;
+
+  const statuses = ["全部", "可用", "待確認", "已修正"];
+  let curSt = "全部";
+  const stCls = s => s === "可用" ? "is-ok" : s === "已修正" ? "is-fix" : "is-chk";
+  const counts = statuses.reduce((m, s) => {
+    m[s] = s === "全部" ? E.glitches.length : E.glitches.filter(g => g.status === s).length;
+    return m;
+  }, {});
+  const chips = h("div", { class: "chips", role: "tablist", "aria-label": "漏洞狀態篩選" });
+  const listCard = h("div", { class: "card" });
+  const drawGl = () => {
+    chips.replaceChildren(...statuses.map(s => h("button", {
+      class: "chip", type: "button", role: "tab", "aria-pressed": String(curSt === s),
+      text: `${s} (${counts[s] || 0})`,
+      onclick: () => { curSt = s; drawGl(); }
+    })));
+    const rows = curSt === "全部" ? E.glitches : E.glitches.filter(g => g.status === curSt);
+    if (!rows.length) {
+      listCard.replaceChildren(h("div", { class: "pad small muted", text: "此狀態目前沒有紀錄。" }));
+      return;
+    }
+    listCard.replaceChildren(...rows.map((g, i) => h("div", { class: "pad", style: i ? "border-top:1px solid var(--line)" : "" },
+      h("div", { style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" },
+        h("span", { class: "st-gl " + stCls(g.status), text: g.status }),
+        g.cat ? h("span", { class: "dtag", text: g.cat }) : null,
+        h("b", { style: "font-size:.92rem", text: g.title })),
+      g.detail ? h("div", { class: "small muted", style: "margin-top:5px;line-height:1.62" }, rich(g.detail)) : null)));
+  };
+  glHost.append(
+    h("div", { class: "sect", text: `秘技與漏洞現況（${E.glitches.length}）` }),
+    chips,
+    listCard);
+  drawGl();
 }
 
 /* ───── 保險箱與門鎖密碼速查（#/codes） ───── */
@@ -3092,6 +3764,82 @@ function endingsView(q) {
         h("b", { text: "全頁零劇情劇透・開局即可安心看" }),
         h("p", {}, rich(eg.summary)))));
 
+  /* 無雷互動結局模擬器（資料來源僅限 GUIDE.endingGuide，不含劇情結果） */
+  const sim = { relHot: true, bank2m: true, profJ: true, profL: true, kp1: "shoot", kp2: "exit" };
+  const simBox = h("div", { class: "card pad", style: "margin-top:10px" });
+  const simControls = h("div", {});
+  const simVerdict = h("div", { class: "sim-verdict" });
+  const SIM_TIER = { best: "最佳", good: "好結局", bad: "壞結局", worst: "最壞" };
+  const drawSim = () => {
+    const toggleBtn = (label, sub, val, onChg) => h("div", { class: "sim-row" },
+      h("div", {}, h("b", { style: "font-size:.86rem", text: label }),
+        sub ? h("div", { class: "small muted", text: sub }) : null),
+      h("button", {
+        class: "chip", type: "button", "aria-pressed": String(!!val),
+        text: val ? "已達成" : "未達成",
+        onclick: () => { onChg(!val); drawSim(); }
+      }));
+    const kp2Choices = sim.relHot
+      ? [["exit", "Swim + 及時 Exit"], ["timeout", "Swim 漏按 Exit"], ["nosur", "No Surrender"]]
+      : [["b1", "終點選項一 R2/RT"], ["b2", "終點選項二 □/X"]];
+    if (sim.relHot && !["exit", "timeout", "nosur"].includes(sim.kp2)) sim.kp2 = "exit";
+    if (!sim.relHot && !["b1", "b2"].includes(sim.kp2)) sim.kp2 = "b1";
+
+    simControls.replaceChildren(
+      toggleBtn("兩人感情達「炙熱相伴」", "未滿降到低檔會進入路線 B", sim.relHot, v => { sim.relHot = v; }),
+      toggleBtn("BuckMe 家庭儲蓄達 $2,000,000", "線上現金進入終局會歸零", sim.bank2m, v => { sim.bank2m = v; }),
+      toggleBtn("傑森側寫維持乾淨", "冷靜專業／強硬，勿進心理變態", sim.profJ, v => { sim.profJ = v; }),
+      toggleBtn("露西亞側寫維持乾淨", "冷靜專業／強硬，雙人分開累計", sim.profL, v => { sim.profL = v; }),
+      h("div", { class: "sim-row", style: "flex-wrap:wrap" },
+        h("b", { style: "font-size:.86rem", text: "關鍵點 1（倒數第二關結尾）" }),
+        h("div", { class: "chips", style: "margin:0;padding:0" },
+          [["shoot", "按 R2／RT 射擊"], ["wait", "等約 1 分鐘選隱藏交易"]].map(([k, lb]) =>
+            h("button", { class: "chip", type: "button", "aria-pressed": String(sim.kp1 === k), text: lb,
+              onclick: () => { sim.kp1 = k; drawSim(); } })))),
+      sim.kp1 === "shoot" ? h("div", { class: "sim-row", style: "flex-wrap:wrap" },
+        h("b", { style: "font-size:.86rem", text: sim.relHot ? "關鍵點 2（路線 A 終局操作）" : "關鍵點 2（路線 B 終點選擇）" }),
+        h("div", { class: "chips", style: "margin:0;padding:0" },
+          kp2Choices.map(([k, lb]) =>
+            h("button", { class: "chip", type: "button", "aria-pressed": String(sim.kp2 === k), text: lb,
+              onclick: () => { sim.kp2 = k; drawSim(); } })))) : null);
+
+    const profClean = sim.profJ && sim.profL;
+    let code = "#1";
+    if (sim.relHot) {
+      if (sim.kp1 === "wait") code = "#5";
+      else if (sim.kp2 === "nosur") code = "#4";
+      else if (sim.kp2 === "timeout" || !profClean) code = "#3";
+      else code = sim.bank2m ? "#1" : "#2";
+    } else {
+      if (sim.kp1 === "wait") code = "#6";
+      else code = sim.kp2 === "b2" ? "#8" : "#7";
+    }
+    const rObj = (eg.routes || []).find(r => r.code === code) || (eg.routes || [])[0];
+    const hints = [];
+    if (!profClean) hints.push("側寫提醒：任一主角滑入高暴力側寫，就算按出 Exit 仍會鎖在 #3 壞結局，請避免屠殺路人或久留「心理變態」。");
+    if (sim.relHot && profClean && !sim.bank2m && sim.kp1 === "shoot" && sim.kp2 === "exit") {
+      hints.push("補救提醒：破關後湊滿 $2,000,000 轉入家庭儲蓄，重打最終關即可直接升級為 #1 最佳結局。");
+    }
+    if (!sim.relHot) hints.push("路線 B 提醒：目前模擬低感情分歧，想走 #1 最佳結局須在前四章補滿兩人感情；若走路線 B #6 仍建議存滿 $500,000 且保持冷靜專業。");
+    if (sim.kp1 === "wait") hints.push("隱藏按鍵提醒：關鍵點 1 需按兵不動等待 10–60 秒才會出現隱藏提示，誤按 R2／RT 會立即進入路線終局。");
+
+    simVerdict.replaceChildren(
+      h("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px" },
+        h("span", { class: "dtag" + (rObj.tier === "best" || rObj.tier === "good" ? " gift" : ""), text: `${rObj.code} ${SIM_TIER[rObj.tier] || ""}` }),
+        h("b", { style: "font-size:.95rem", text: rObj.title })),
+      h("div", { class: "small", style: "line-height:1.6" }, rich(rObj.trigger)),
+      hints.length ? h("div", { class: "small muted", style: "margin-top:6px;line-height:1.58" }, hints.join(" ")) : null);
+  };
+  simBox.append(
+    h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px" },
+      h("b", { style: "font-size:.96rem", text: "無雷結局條件模擬器" }),
+      h("span", { class: "dtag gift", text: "即時試算 #1–#8" })),
+    h("div", { class: "small muted", style: "margin-bottom:6px", text: "點選目前存檔狀態與關鍵選項，不爆劇情雷直接看會落入哪一號結局。" }),
+    simControls,
+    simVerdict);
+  view.append(simBox);
+  drawSim();
+
   view.append(h("div", { class: "sect", style: "margin-top:4px", text: "決定結局的三大長期數值" }));
   const pg = h("div", { class: "pillar-grid" });
   (eg.pillars || []).forEach(p => {
@@ -3203,6 +3951,68 @@ function endingsView(q) {
         h("b", { text: "想看各結局完整劇情解析（含劇透）" }),
         h("small", { text: isSpoilOn() && maxAllowedChap() < 5 ? "目前防雷保護中，點開會先跳出防雷確認" : "開啟實用攻略〈結局怎麼解〉" })),
       h("span", { class: "go", text: "前往 ›" })));
+
+  /* 二段式防雷展開區（僅存於記憶體，重新整理自動上鎖；資料延遲自 extras.js 載入） */
+  const gateHost = h("div", { class: "sp-gate2" });
+  view.append(gateHost);
+  const drawSpoilGate = async () => {
+    gateHost.replaceChildren();
+    const shieldWarn = isSpoilOn() && maxAllowedChap() < 5;
+    gateHost.append(
+      h("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" },
+        ico("shield"),
+        h("b", { style: "font-size:.95rem", text: "已破關專區｜12+1 種結局與變體解析（含劇透）" }),
+        h("span", { class: "dtag", text: endingSpoilOpen ? "已解鎖" : "二段防雷鎖定中" })),
+      shieldWarn ? h("div", { class: "small", style: "margin-top:7px;color:#ff8b94;line-height:1.58",
+        text: `防雷偵測：你的章節防雷鎖定目前停在第 ${maxAllowedChap()} 章。下方內容包含最終章結局劇情與角色命運，建議破關第 5 章後再打開。` }) : null);
+
+    if (!endingSpoilOpen) {
+      let step1 = false;
+      const step2Btn = h("button", { class: "btn", type: "button", style: "margin-top:6px;width:100%", text: "步驟 2：展開 12+1 結局完整劇情與後記" });
+      const cb = h("input", { type: "checkbox", onchange: () => {
+        step1 = cb.checked;
+        step2Btn.style.borderColor = step1 ? "#ff5e6c" : "";
+      } });
+      step2Btn.onclick = async () => {
+        if (!step1) { toast("請先勾選步驟 1 確認已破關或可接受劇透"); return; }
+        step2Btn.disabled = true;
+        step2Btn.textContent = "載入結局資料中…";
+        const E = await ensureExtras();
+        if (view.dataset.v !== "endings") return;
+        if (!E || !E.endingVariants) { toast("擴充資料載入失敗，請重試"); step2Btn.disabled = false; step2Btn.textContent = "步驟 2：展開 12+1 結局完整劇情與後記"; return; }
+        endingSpoilOpen = true;
+        drawSpoilGate();
+      };
+      gateHost.append(
+        h("div", { class: "small muted", style: "margin-top:6px;line-height:1.58",
+          text: "此區採僅存在記憶體的二段防雷鎖（重新整理即自動鎖回，亦不進入站內搜尋）。包含 #1–#10、隱藏分離線、沼澤交易與片尾彩蛋。" }),
+        h("label", {}, cb, h("span", { text: "步驟 1：我已破關第 5 章主線，或確認要檢視最終結局完整劇透" })),
+        step2Btn);
+      return;
+    }
+
+    const E = await ensureExtras();
+    if (view.dataset.v !== "endings") return;
+    if (!E || !E.endingVariants) {
+      gateHost.append(h("div", { class: "small muted", style: "margin-top:8px", text: "擴充資料載入失敗，請重新整理。" }));
+      return;
+    }
+    gateHost.append(
+      h("div", { style: "display:flex;justify-content:flex-end;margin-top:8px" },
+        h("button", { class: "btn sm", type: "button", text: "收合並重新上鎖（防雷）",
+          onclick: () => { endingSpoilOpen = false; drawSpoilGate(); } })),
+      h("div", { class: "card", style: "margin-top:8px" },
+        E.endingVariants.map((ev, i) => h("div", { class: "pad", style: i ? "border-top:1px solid var(--line)" : "" },
+          h("div", { style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" },
+            h("span", { class: "tb-tier " + (ev.code === "#1" ? "tb-順手" : ev.code === "worst" || ev.code === "#9" || ev.code === "#3" ? "tb-銅" : "tb-銀"), text: ev.code }),
+            h("span", { class: "dtag", text: ev.route }),
+            h("b", { style: "font-size:.94rem", text: ev.name })),
+          h("div", { class: "small", style: "margin-top:6px;line-height:1.6" },
+            h("b", { text: "觸發條件：" }), rich(ev.req)),
+          h("div", { class: "small muted", style: "margin-top:5px;line-height:1.65" },
+            h("b", { text: "劇情結果：" }), rich(ev.outcome))))));
+  };
+  drawSpoilGate();
 }
 
 /* ───── 特別互動彩蛋與隱藏玩法（#/secrets） ───── */
@@ -3370,7 +4180,7 @@ const filt = { type: "all", hideDone: false };
 function checklistsView(q, defaultTab) {
   setTop("清單", false); tabs("chk");
   let tab = q.get("t") || defaultTab || "chap";
-  if (!["chap", "miss", "trophy", "progress"].includes(tab)) tab = "chap";
+  if (!["chap", "miss", "trophy", "chal", "progress"].includes(tab)) tab = "chap";
   const qCh = q.get("ch");
   let selCh = ["1", "2", "3", "4", "5", "0", "all"].includes(qCh) ? qCh : (isSpoilOn() ? String(maxAllowedChap()) : "all");
   let onlyLeft = false;
@@ -3392,9 +4202,11 @@ function checklistsView(q, defaultTab) {
     h("button", { class: "chip", type: "button", role: "tab", "data-ct": "miss", "aria-pressed": String(tab === "miss"),
       onclick: () => { tab = "miss"; syncUrl(); renderTab(); } }, "會錯過", missBadge),
     h("button", { class: "chip", type: "button", role: "tab", "data-ct": "trophy", "aria-pressed": String(tab === "trophy"),
-      onclick: () => { tab = "trophy"; syncUrl(); renderTab(); } }, "獎盃任務"),
+      onclick: () => { tab = "trophy"; syncUrl(); renderTab(); } }, "55 白金獎盃"),
+    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "chal", "aria-pressed": String(tab === "chal"),
+      onclick: () => { tab = "chal"; syncUrl(); renderTab(); } }, "80 項挑戰"),
     h("button", { class: "chip", type: "button", role: "tab", "data-ct": "progress", "aria-pressed": String(tab === "progress"),
-      onclick: () => { tab = "progress"; syncUrl(); renderTab(); } }, "100%"));
+      onclick: () => { tab = "progress"; syncUrl(); renderTab(); } }, "100% 總表"));
   const endBar = h("a", { class: "promo-bar", href: "#/endings", style: "margin:2px 0 8px;padding:10px 13px" },
     ico("route"),
     h("div", { class: "pt" },
@@ -3529,55 +4341,240 @@ function checklistsView(q, defaultTab) {
     }
 
     if (tab === "trophy") {
-      const visMissions = missions.filter(m => !chapLocked(m.chap.no));
-      if (visMissions.length < missions.length) {
-        const mx = maxAllowedChap();
-        out.append(renderSpoilBar(`防雷中：目前只顯示${mx === 1 ? "第 1 章" : `第 1～${mx} 章`}任務與獎盃`, "調整 ›", openSpoilerSheet));
-      }
-      out.append(h("div", { class: "sect", style: "margin-top:4px", text: "任務篩選" }));
-      const count = f => visMissions.filter(f).length;
-      const chipDefs = [["all", "全部", () => true], ["fav", "★ 收藏", m => state.fav.has(m.id)], ["hard", "常卡", m => m.hard],
-        ["full", "有截圖", m => m.full], ...TYPES.map(([t]) => [t, t, m => m.type === t]).filter(c => count(c[2]) > 0)];
-      const chips = h("div", { class: "chips", role: "group", "aria-label": "任務篩選" });
-      const list = h("div", { class: "card" });
-      const drawList = () => {
-        const def = chipDefs.find(c => c[0] === filt.type) || chipDefs[0];
-        $$("[data-k]", chips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === filt.type)));
-        list.replaceChildren();
-        let last = null, n = 0;
-        visMissions.filter(m => def[2](m) && !(filt.hideDone && state.done.has(m.id))).forEach(m => {
-          if (m.chap !== last) { last = m.chap; list.append(h("div", { class: "sub", text: `${m.chap.letter} · ${m.chap.title}${m.chap.sub ? " " + m.chap.sub : ""}` })); }
-          list.append(missionRow(m, { cur: state.pos && state.pos.id === m.id })); n++;
-        });
-        if (!n) list.append(h("div", { class: "empty", text: "沒有符合的任務" }));
-      };
-      chipDefs.forEach(([k, label, f]) => chips.append(h("button", { class: "chip", type: "button", "data-k": k, "aria-pressed": "false",
-        onclick: () => { filt.type = k; drawList(); } }, label, h("small", { text: String(count(f)) }))));
-      chips.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.hideDone), text: "未完成",
-        onclick: e => { filt.hideDone = !filt.hideDone; e.currentTarget.setAttribute("aria-pressed", String(filt.hideDone)); drawList(); } }));
-      out.append(chips, list); drawList();
+      const C = await ensureCodex();
+      if (view.dataset.v !== "checklists" || tab !== "trophy") return;
+      if (!C || !C.cards || !C.cards.trophy) { out.append(h("div", { class: "empty", text: "獎盃資料載入失敗，請重新整理。" })); return; }
 
+      const allTr = C.cards.trophy;
+      const tiers = ["白金", "金", "銀", "銅"];
+      let trFilt = "all";
+      const peekTrophies = new Set();
+
+      const sumCard = h("div", { class: "card pad", style: "margin-bottom:10px" });
+      const syncSum = () => {
+        const done = allTr.filter(t => state.col.has(t.id)).length;
+        const pct = allTr.length ? (done / allTr.length * 100) : 0;
+        const tierStr = tiers.map(k => {
+          const sub = allTr.filter(t => t.tier === k);
+          return `${k} ${sub.filter(t => state.col.has(t.id)).length}/${sub.length}`;
+        }).join(" · ");
+        sumCard.replaceChildren(
+          h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+            h("b", { style: "font-size:.98rem", text: `55 白金獎盃追蹤（已解鎖 ${done} / ${allTr.length}）` }),
+            h("span", { class: "small muted tnum", text: `${pct.toFixed(0)}%` })),
+          h("div", { class: "bar", style: "margin:8px 0 6px" }, h("i", { style: "width:" + pct.toFixed(1) + "%" })),
+          h("div", { class: "small muted tnum", text: tierStr }));
+      };
+
+      const trChips = h("div", { class: "chips", role: "tablist", "aria-label": "獎盃篩選" },
+        [
+          ["all", `全部 (${allTr.length})`],
+          ["top", `白金・金 (${allTr.filter(t => t.tier === "白金" || t.tier === "金").length})`],
+          ["銀", `銀 (${allTr.filter(t => t.tier === "銀").length})`],
+          ["銅", `銅 (${allTr.filter(t => t.tier === "銅").length})`],
+          ["left", "未達成"],
+          ["miss", `會錯過 (${allTr.filter(t => t.miss).length})`],
+        ].map(([k, lb]) => h("button", {
+          class: "chip", type: "button", role: "tab", "data-trf": k, "aria-pressed": String(trFilt === k),
+          text: lb, onclick: () => { trFilt = k; drawTr(); }
+        })));
+      const trList = h("div", { class: "card" });
+      out.append(sumCard, trChips, trList);
+
+      const drawTr = () => {
+        syncSum();
+        $$("[data-trf]", trChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.trf === trFilt)));
+        const rows = allTr.filter(t => {
+          if (trFilt === "top") return t.tier === "白金" || t.tier === "金";
+          if (trFilt === "銀" || trFilt === "銅") return t.tier === trFilt;
+          if (trFilt === "left") return !state.col.has(t.id);
+          if (trFilt === "miss") return !!t.miss;
+          return true;
+        });
+        trList.replaceChildren();
+        if (!rows.length) {
+          trList.append(h("div", { class: "empty", text: trFilt === "left" ? "恭喜！全部獎盃已達成！" : "沒有符合條件的獎盃" }));
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        rows.forEach(t => {
+          const locked = !!(t.sp && chapLocked(t.ch || 5) && !peekTrophies.has(t.id));
+          if (locked) {
+            frag.append(h("div", { class: "ditem" },
+              h("div", { class: "db" },
+                h("button", {
+                  class: "chip", type: "button", style: "width:100%;justify-content:flex-start",
+                  onclick: () => { peekTrophies.add(t.id); drawTr(); }
+                }, ico("lock"), `第 ${t.ch || 5} 章主線隱藏獎盃（防雷保護中，點此單獨顯示）`))));
+            return;
+          }
+          const checked = state.col.has(t.id);
+          const row = h("div", { class: "ditem" + (checked ? " done" : "") });
+          const btn = h("button", {
+            class: "chk", type: "button", "aria-pressed": String(checked), "aria-label": "已取得：" + t.n,
+            onclick: () => {
+              if (state.col.has(t.id)) state.col.delete(t.id);
+              else { state.col.add(t.id); burstAt(btn, t.tier === "白金" || t.tier === "金"); }
+              saveCol();
+              const on = state.col.has(t.id);
+              row.classList.toggle("done", on);
+              btn.setAttribute("aria-pressed", String(on));
+              syncSum();
+              if (trFilt === "left" && on) drawTr();
+            }
+          }, h("span", {}, ico("check")));
+          const tags = [];
+          if (t.cat) tags.push(h("span", { class: "dtag", text: t.cat }));
+          if (t.ch) tags.push(h("span", { class: "dtag", text: `第 ${t.ch} 章` }));
+          if (t.miss) tags.push(h("span", { class: "ctag ct-miss", text: "會錯過" }));
+          row.append(btn, h("div", { class: "db" },
+            h("div", { class: "dt" },
+              h("span", { class: "tb-tier tb-" + t.tier, text: t.tier }),
+              h("b", { text: t.n }),
+              t.en ? h("span", { class: "den", text: t.en }) : null),
+            tags.length ? h("div", { class: "dtags" }, tags) : null,
+            t.a ? h("div", { class: "da" }, rich(t.a)) : null));
+          frag.append(row);
+        });
+        trList.append(frag);
+      };
+      drawTr();
+
+      /* 保留既有章節內獎盃／可選任務快速跳轉（防雷過濾） */
       const itemCh = x => x.ch || (byId[x.m] ? byId[x.m].chap.no : 1);
-      const visTrophies = G.trophies.filter(x => !chapLocked(itemCh(x)));
-      const visOpts = G.optionals.filter(x => !chapLocked(itemCh(x)));
-      const link = x => x.ch
-        ? h("a", { class: "hit", href: `#/ch/${x.ch}` }, h("b", { text: x.name }), h("small", { text: `第 ${x.ch} 章速查` }), x.a ? h("p", {}, plain(x.a)) : null)
+      const visTrophies = (G.trophies || []).filter(x => !chapLocked(itemCh(x)));
+      const visOpts = (G.optionals || []).filter(x => !chapLocked(itemCh(x)));
+      const quickLink = x => x.ch
+        ? h("a", { class: "hit", href: `#/ch/${x.ch}` }, h("b", { text: x.name }), h("small", { text: `第 ${x.ch} 章重點` }), x.a ? h("p", {}, plain(x.a)) : null)
         : h("a", { class: "hit", href: `#/m/${enc(x.m)}?md=p&p=${x.p}` }, h("b", { text: x.name }), h("small", { text: `${byId[x.m].code} · ${byId[x.m].name}` }));
-      if (visTrophies.length) {
-        out.append(h("details", { class: "chap", open: true },
-          h("summary", {}, h("div", { class: "ct" }, h("b", { text: "獎盃" })), h("span", { class: "cn", text: String(visTrophies.length) }), ico("next", "chev")),
-          h("div", { class: "chap-body" }, visTrophies.map(link))));
-      }
-      if (visOpts.length) {
-        out.append(h("details", { class: "chap", open: true },
-          h("summary", {}, h("div", { class: "ct" }, h("b", { text: "可選任務" })), h("span", { class: "cn", text: String(visOpts.length) }), ico("next", "chev")),
-          h("div", { class: "chap-body" }, visOpts.map(link))));
+      if (visTrophies.length || visOpts.length) {
+        const body = h("div", { class: "chap-body" },
+          visTrophies.length ? [h("div", { class: "sub", text: `章節獎盃提示 (${visTrophies.length})` }), ...visTrophies.map(quickLink)] : null,
+          visOpts.length ? [h("div", { class: "sub", text: `章節可選／支線分支 (${visOpts.length})` }), ...visOpts.map(quickLink)] : null);
+        out.append(h("details", { class: "chap", style: "margin-top:12px" },
+          h("summary", {}, h("div", { class: "ct" }, h("b", { text: "章節內獎盃與可選分支快速跳轉" })),
+            h("span", { class: "cn tnum", text: String(visTrophies.length + visOpts.length) }), ico("next", "chev")),
+          body));
       }
       return;
     }
 
+    if (tab === "chal") {
+      const [C, E] = await Promise.all([ensureCodex(), ensureExtras()]);
+      if (view.dataset.v !== "checklists" || tab !== "chal") return;
+      if (!C || !C.cards || !C.cards.challenge) { out.append(h("div", { class: "empty", text: "挑戰資料載入失敗，請重新整理。" })); return; }
+
+      const allCh = C.cards.challenge;
+      const cheats = (E && E.challengeCheats) || [];
+      const cats = ["戰鬥", "犯罪", "探索", "健身", "購物", "運動", "生存", "載具"];
+      let catFilt = "all", prioFilt = "all";
+
+      const sumCard = h("div", { class: "card pad", style: "margin-bottom:10px" });
+      const catChips = h("div", { class: "chips", role: "tablist", "aria-label": "挑戰分類" });
+      const prioChips = h("div", { class: "chips", style: "padding-top:0", role: "tablist", "aria-label": "挑戰優先度篩選" },
+        [["all", "全部優先度"], ["順手", "順手"], ["好做", "好做"], ["可跳", "可跳"], ["left", "未達成"]].map(([k, l]) =>
+          h("button", { class: "chip", type: "button", role: "tab", "data-chp": k, "aria-pressed": String(prioFilt === k),
+            text: l, onclick: () => { prioFilt = k; drawCh(); } })));
+      const cheatHost = h("div", { style: "margin-bottom:10px" });
+      const chList = h("div", { class: "card" });
+      out.append(sumCard, catChips, prioChips, cheatHost, chList);
+
+      const drawCh = () => {
+        const done = allCh.filter(x => state.col.has(x.id)).length;
+        const lazer = cheats.find(x => x.at === 80);
+        sumCard.replaceChildren(
+          h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+            h("b", { style: "font-size:.98rem", text: `80 項挑戰追蹤（已完成 ${done} / ${allCh.length}）` }),
+            lazer ? h("span", { class: "tb-tier " + (done >= 80 ? "tb-順手" : "tb-銀"),
+              text: done >= 80 ? `✅ 已解鎖：${lazer.reward}` : `80/80 解鎖：${lazer.reward}` }) : null),
+          h("div", { class: "small muted tnum", style: "margin-top:8px", text: `獎盃門檻：${Math.min(50, done)} / 50${done >= 50 ? " ✅" : ""}` }),
+          h("div", { class: "bar", style: "margin:4px 0 8px" }, h("i", { style: "width:" + Math.min(100, done / 50 * 100).toFixed(1) + "%" })),
+          h("div", { class: "small muted tnum", text: `100% 完成度門檻：${Math.min(70, done)} / 70${done >= 70 ? " ✅（可跳過 10 項最難挑戰）" : ""}` }),
+          h("div", { class: "bar", style: "margin-top:4px" }, h("i", { style: "width:" + Math.min(100, done / 70 * 100).toFixed(1) + "%" })));
+
+        catChips.replaceChildren(
+          h("button", { class: "chip", type: "button", role: "tab", "aria-pressed": String(catFilt === "all"),
+            onclick: () => { catFilt = "all"; drawCh(); } }, "全部", h("small", { text: `${done}/${allCh.length}` })),
+          ...cats.map(c => {
+            const sub = allCh.filter(x => x.cat === c);
+            const cd = sub.filter(x => state.col.has(x.id)).length;
+            return h("button", { class: "chip", type: "button", role: "tab", "aria-pressed": String(catFilt === c),
+              onclick: () => { catFilt = c; drawCh(); } }, c, h("small", { text: `${cd}/${sub.length}` }));
+          }));
+        $$("[data-chp]", prioChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chp === prioFilt)));
+
+        cheatHost.replaceChildren();
+        if (cheats.length) {
+          if (catFilt === "all") {
+            cheatHost.append(h("details", { class: "chap" },
+              h("summary", {},
+                h("div", { class: "ct" }, h("b", { text: "各類 5／10 次與 80 全破載具秘技解鎖清單" })),
+                h("span", { class: "cn tnum", text: String(cheats.length) }), ico("next", "chev")),
+              h("div", { class: "chap-body" }, cheats.map(mc => {
+                const cur = mc.cat === "全類別" ? done : allCh.filter(x => x.cat === mc.cat && state.col.has(x.id)).length;
+                const ok = cur >= mc.at;
+                return h("div", { class: "pad", style: "border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+                  h("span", { class: "small" }, h("b", { text: `${mc.cat} ${mc.at} 項：` }), mc.reward),
+                  h("span", { class: "tb-tier " + (ok ? "tb-順手" : "tb-可跳"), text: ok ? "已解鎖" : `${cur}/${mc.at}` }));
+              }))));
+          } else {
+            const catCheats = cheats.filter(x => x.cat === catFilt);
+            const cur = allCh.filter(x => x.cat === catFilt && state.col.has(x.id)).length;
+            if (catCheats.length) {
+              cheatHost.append(h("div", { class: "card pad" },
+                h("div", { class: "small", style: "font-weight:750;margin-bottom:6px", text: `${catFilt}類別里程碑獎勵（目前 ${cur}/10）` }),
+                h("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, catCheats.map(mc =>
+                  h("span", { class: "tb-tier " + (cur >= mc.at ? "tb-順手" : "tb-銀"),
+                    text: `${mc.at}/10：${mc.reward}${cur >= mc.at ? " ✅" : ""}` })))));
+            }
+          }
+        }
+
+        const rows = allCh.filter(it => {
+          if (catFilt !== "all" && it.cat !== catFilt) return false;
+          if (prioFilt === "left") return !state.col.has(it.id);
+          if (prioFilt !== "all" && it.tier !== prioFilt) return false;
+          return true;
+        });
+        chList.replaceChildren();
+        if (!rows.length) {
+          chList.append(h("div", { class: "empty", text: prioFilt === "left" ? "這分類已全數完成！" : "沒有符合條件的挑戰" }));
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        rows.forEach(it => {
+          const checked = state.col.has(it.id);
+          const row = h("div", { class: "ditem" + (checked ? " done" : "") });
+          const btn = h("button", {
+            class: "chk", type: "button", "aria-pressed": String(checked), "aria-label": "已完成：" + it.n,
+            onclick: () => {
+              if (state.col.has(it.id)) state.col.delete(it.id);
+              else { state.col.add(it.id); burstAt(btn, false); }
+              saveCol();
+              drawCh();
+            }
+          }, h("span", {}, ico("check")));
+          const tierCls = (it.tier === "順手" || it.tier === "好做" || it.tier === "可跳") ? ("tb-tier tb-" + it.tier) : "dtag";
+          const tags = [it.cat ? h("span", { class: "dtag", text: it.cat }) : null];
+          if (it.where) tags.push(h("span", { class: "dtag", text: it.where }));
+          if (it.onMap) tags.push(h("span", { class: "dtag gift", text: "地圖可查" }));
+          row.append(btn, h("div", { class: "db" },
+            h("div", { class: "dt" },
+              it.tier ? h("span", { class: tierCls, text: it.tier }) : null,
+              h("b", { text: it.n }),
+              it.en ? h("span", { class: "den", text: it.en }) : null),
+            h("div", { class: "dtags" }, tags),
+            it.a ? h("div", { class: "da" }, rich(it.a)) : null));
+          frag.append(row);
+        });
+        chList.append(frag);
+      };
+      drawCh();
+      return;
+    }
+
     /* 100% 進度與白金檢核 */
-    const C = await ensureCodex();
+    const [C, E] = await Promise.all([ensureCodex(), ensureExtras()]);
     if (view.dataset.v !== "checklists" || tab !== "progress") return;
 
     const s = stats();
@@ -3620,8 +4617,8 @@ function checklistsView(q, defaultTab) {
       const colCats = [
         ["vehicle", "載具", "#/codex/vehicle"], ["animal", "動物", "#/codex/animal"],
         ["weapon", "武器", "#/codex/weapon"], ["style", "外觀", "#/codex/style"],
-        ["collect", "收藏品", "#/codex/collect"], ["trophy", "獎盃", "#/codex/trophy"],
-        ["challenge", "挑戰", "#/codex/challenge"], ["egg", "彩蛋", "#/eggs"],
+        ["collect", "收藏品", "#/codex/collect"], ["trophy", "白金獎盃", "#/checklists?t=trophy"],
+        ["challenge", "80 挑戰", "#/checklists?t=chal"], ["egg", "彩蛋", "#/eggs"],
       ];
       const colGrid = h("div", { class: "pgrid" });
       colCats.forEach(([slug, name, href]) => {
@@ -3632,6 +4629,25 @@ function checklistsView(q, defaultTab) {
           h("div", { class: "mini" }, h("i", { style: "width:" + (arr.length ? (d / arr.length * 100).toFixed(1) : 0) + "%" }))));
       });
       out.append(colGrid);
+    }
+
+    if (E) {
+      out.append(h("div", { class: "sect", text: "進階收集總覽" }));
+      const exTiles = [
+        ["金武＆免費軍火", "#/gold-weapons", (E.goldWeapons || []).filter(w => state.exCol.has(w.id)).length, (E.goldWeapons || []).length],
+        ["特殊＆少女載具", "#/special-vehicles", (E.specialVehicles || []).filter(v => state.exCol.has(v.id)).length, (E.specialVehicles || []).length],
+        ["隱藏服裝＆名錶", "#/outfits", (E.outfits || []).filter(o => state.exCol.has(o.id)).length, (E.outfits || []).length],
+        ["1010 壁畫", "#/collect-hub?t=1010", ((E.collectGuides && E.collectGuides.murals1010 && E.collectGuides.murals1010.murals) || []).filter(m => state.exCol.has(m.id)).length, 5],
+        ["古柯鹼紅鶴", "#/collect-hub?t=flm", state.flamingo, (E.collectGuides && E.collectGuides.flamingos && E.collectGuides.flamingos.total) || 125],
+        ["18 套收藏卡", "#/collect-hub?t=cards", ((E.collectGuides && E.collectGuides.cardSets) || []).filter(s => state.exCol.has(s.id)).length, 18],
+      ];
+      const exGrid = h("div", { class: "pgrid" });
+      exTiles.forEach(([name, href, cur, tot]) => {
+        exGrid.append(h("a", { class: "pstat", style: "text-decoration:none", href },
+          h("small", { text: name + " ›" }), h("b", { text: `${cur} / ${tot}` }),
+          h("div", { class: "mini" }, h("i", { style: "width:" + (tot ? (cur / tot * 100).toFixed(1) : 0) + "%" }))));
+      });
+      out.append(exGrid);
     }
 
     if (G.progress && G.progress.rows && G.progress.rows.length) {
@@ -3650,6 +4666,15 @@ function checklistsView(q, defaultTab) {
           if (r.id === "main") return r.items.filter(id => state.done.has("p-" + id.slice(6))).length;
           if (r.id === "miss") return r.items.filter(id => state.ticks.has(id) || state.col.has(id)).length;
           return r.items.filter(id => state.col.has(id)).length;
+        }
+        if (r.id === "flamingo") return Math.max(state.flamingo, Math.min(r.total || 125, state.pcounts[r.id] | 0));
+        if (r.id === "mural" && E && E.collectGuides && E.collectGuides.murals1010) {
+          const exCnt = (E.collectGuides.murals1010.murals || []).filter(m => state.exCol.has(m.id)).length;
+          return Math.max(exCnt, Math.min(r.total || 5, state.pcounts[r.id] | 0));
+        }
+        if (r.id === "tcard" && E && E.collectGuides && E.collectGuides.cardSets) {
+          const exCnt = (E.collectGuides.cardSets || []).filter(s => state.exCol.has(s.id)).length;
+          return Math.max(exCnt, Math.min(r.total || 18, state.pcounts[r.id] | 0));
         }
         return Math.max(0, Math.min(r.total || 1, state.pcounts[r.id] | 0));
       };
@@ -3678,8 +4703,10 @@ function checklistsView(q, defaultTab) {
                 onclick: () => { state.pcounts[r.id] = cur ? 0 : 1; savePcounts(); drawProg(); } }, h("span", {}, ico("check")));
             } else if (r.type === "count" || r.type === "map") {
               const adj = d => {
-                state.pcounts[r.id] = Math.max(0, Math.min(r.total || 999, (state.pcounts[r.id] | 0) + d));
+                const next = Math.max(0, Math.min(r.total || 999, rowDone(r) + d));
+                state.pcounts[r.id] = next;
                 savePcounts();
+                if (r.id === "flamingo") { state.flamingo = Math.min(125, next); saveFlamingo(); }
                 const nc = rowDone(r);
                 numEl.textContent = `${nc}/${denom}`;
                 barI.style.width = Math.min(100, nc / denom * 100).toFixed(1) + "%";
@@ -3692,8 +4719,8 @@ function checklistsView(q, defaultTab) {
             } else {
               const jump = r.id === "main" ? "#/" : r.id === "egg" ? "#/eggs" : r.id === "miss" ? "#/checklists?t=miss"
                 : r.id === "car" ? "#/codex/vehicle" : r.id === "gun" ? "#/codex/weapon" : r.id === "animal" ? "#/codex/animal"
-                : r.id === "style" ? "#/codex/style" : r.id === "chal" ? "#/codex/challenge"
-                : (r.id === "trophy" || r.id === "trophy2") ? "#/codex/trophy" : "#/wiki?t=codex";
+                : r.id === "style" ? "#/codex/style" : r.id === "chal" ? "#/checklists?t=chal"
+                : (r.id === "trophy" || r.id === "trophy2") ? "#/checklists?t=trophy" : "#/wiki?t=codex";
               ctl = h("a", { class: "rbtn", href: jump, text: "前往 ›" });
             }
             rowEl.append(h("div", { class: "pt" }, h("b", { text: r.name }), subTxt ? h("small", { text: subTxt }) : null, h("div", { class: "pbar" }, barI)),
@@ -3712,7 +4739,7 @@ function checklistsView(q, defaultTab) {
 }
 
 /* ───── 全文搜尋（#/search） ───── */
-let haystack = null, codexIndexed = false;
+let haystack = null, codexIndexed = false, extrasIndexed = false;
 const compactQ = s => s.replace(/(?<=\d),(?=\d)/g, "").replace(/(\d)\s+([萬千百億])/g, "$1$2");
 function buildIndex() {
   const push = (e, t, pri) => { e.t = t; e.q = norm(t); e.qc = compactQ(e.q); e.pri = pri || 0; haystack.push(e); };   // q＝正規化文字（別用 n）
@@ -3768,7 +4795,34 @@ function buildIndex() {
     (C.hud || []).forEach(grp => grp.items.forEach(it =>
       push({ k: "h", g: "o", ch: 0, title: grp.title, it }, [grp.title, it.n, it.say, it.do].filter(Boolean).map(plain).join(" "), 2)));
     (C.updates || []).forEach(day => day.items.forEach(it =>
-      push({ k: "u", g: "o", ch: 0, date: day.date, it }, [day.date, it.tag, it.text].filter(Boolean).map(plain).join(" "), 1)));
+      push({ k: "u", g: "o", ch: 0, date: day.date, it }, [day.date, day.ver, it.tag, it.text].filter(Boolean).map(plain).join(" "), 1)));
+  }
+  /* 注意：絕對不索引 E.endingVariants，防止破關劇情從搜尋流出 */
+  if (!extrasIndexed && window.EXTRAS) {
+    extrasIndexed = true;
+    const E = window.EXTRAS;
+    (E.goldWeapons || []).forEach(it =>
+      push({ k: "gw", g: "c", ch: 0, it }, [it.n, it.en, it.grp, it.cat, it.reg, it.where, it.how].filter(Boolean).map(plain).join(" "), 3));
+    (E.specialVehicles || []).forEach(it =>
+      push({ k: "sv", g: "c", ch: 0, it }, [it.n, it.set, it.reg, it.where, it.how, it.spec].filter(Boolean).map(plain).join(" "), 3));
+    (E.outfits || []).forEach(it =>
+      push({ k: "out", g: "c", ch: 0, it }, [it.n, it.en, it.cat, it.where, it.how].filter(Boolean).map(plain).join(" "), 3));
+    const cg = E.collectGuides;
+    if (cg) {
+      ((cg.murals1010 && cg.murals1010.murals) || []).forEach(m =>
+        push({ k: "colh", g: "c", ch: 0, t: "1010", title: m.n, sub: "1010 壁畫" }, [m.n, m.where, m.how].filter(Boolean).map(plain).join(" "), 3));
+      (cg.cardSets || []).forEach(s =>
+        push({ k: "colh", g: "c", ch: 0, t: "cards", title: `${s.n}（${s.cnt} 張）`, sub: "18 套收藏卡" }, [s.n, s.note].filter(Boolean).map(plain).join(" "), 2));
+      ((cg.flamingos && cg.flamingos.zones) || []).forEach(z =>
+        push({ k: "colh", g: "c", ch: 0, t: "flm", title: `紅鶴 · ${z.n}`, sub: `古柯鹼紅鶴 (${z.est})` }, [z.n, z.est, z.tip].filter(Boolean).map(plain).join(" "), 2));
+    }
+    (E.radio || []).forEach(st => {
+      push({ k: "rad", g: "o", ch: 0, st }, [st.n, st.en, st.genre, st.host, st.unlock || ""].filter(Boolean).map(plain).join(" "), 3);
+      (st.songs || []).forEach(song =>
+        push({ k: "rads", g: "o", ch: 0, st, song }, `${song} ${st.n} ${st.en}`, 2));
+    });
+    (E.glitches || []).forEach(it =>
+      push({ k: "gl", g: "o", ch: 0, it }, [it.title, it.cat, it.status, it.detail].filter(Boolean).map(plain).join(" "), 3));
   }
 }
 function snippet(text, terms) {
@@ -3815,6 +4869,34 @@ function hitLink(e, terms) {
     href = "#/n/" + enc(e.n.slug) + (e.b != null ? "?p=" + e.b : ""); title = e.n.title; small = "實用攻略";
   } else if (e.k === "c") {
     href = "#/codex/" + enc(e.slug) + (e.it.id ? "?hl=" + enc(e.it.id) : ""); title = e.it.n; small = `圖鑑 · ${e.cn}` + (e.it.cat ? " · " + e.it.cat : "");
+  } else if (e.k === "gw") {
+    href = "#/gold-weapons?hl=" + enc(e.it.id);
+    title = e.it.n + (e.it.en ? ` (${e.it.en})` : "");
+    small = `金色與免費軍火 · ${e.it.grp}` + (e.it.cat ? " · " + e.it.cat : "");
+  } else if (e.k === "sv") {
+    href = "#/special-vehicles?hl=" + enc(e.it.id);
+    title = e.it.n;
+    small = `特殊載具 · ${e.it.set || "隱藏車"}` + (e.it.where ? " · " + e.it.where : "");
+  } else if (e.k === "out") {
+    href = "#/outfits?hl=" + enc(e.it.id);
+    title = e.it.n + (e.it.en ? ` (${e.it.en})` : "");
+    small = `服裝與名錶 · ${e.it.cat}` + (e.it.where ? " · " + e.it.where : "");
+  } else if (e.k === "colh") {
+    href = "#/collect-hub?t=" + enc(e.t);
+    title = e.title;
+    small = `收集總匯 · ${e.sub}`;
+  } else if (e.k === "rad") {
+    href = "#/tools/radio?q=" + enc(e.st.n);
+    title = `${e.st.n}（${e.st.en}）`;
+    small = `電台 · ${e.st.genre}`;
+  } else if (e.k === "rads") {
+    href = "#/tools/radio?q=" + enc(e.song);
+    title = e.song;
+    small = `電台曲目 · ${e.st.n}`;
+  } else if (e.k === "gl") {
+    href = "#/updates";
+    title = `[${e.it.status}] ${e.it.title}`;
+    small = `秘技與漏洞現況 · ${e.it.cat}`;
   } else if (e.k === "e") {
     href = "#/eggs" + (e.it.id ? "?hl=" + enc(e.it.id) : ""); title = e.it.n; small = `彩蛋 · ${e.reg}`;
   } else if (e.k === "h") {
@@ -3827,7 +4909,7 @@ function hitLink(e, terms) {
 function searchView(q) {
   setTop("搜尋", false); tabs("search");
   let scope = "all";
-  const input = h("input", { type: "search", placeholder: "搜尋任務、清單、密碼、圖鑑、攻略…", value: q.get("q") || "",
+  const input = h("input", { type: "search", placeholder: "搜尋任務、清單、金武、電台歌曲、攻略…", value: q.get("q") || "",
     enterkeyhint: "search", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "搜尋攻略" });
   const chips = h("div", { class: "chips", style: "margin-top:10px;padding-bottom:4px" },
     [["all", "全部"], ["m", "任務"], ["chk", "清單"], ["c", "圖鑑"], ["n", "攻略"], ["o", "其他"]].map(([k, l]) =>
@@ -3869,6 +4951,7 @@ function searchView(q) {
   input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
   run();
   if (!window.CODEX) ensureCodex().then(() => { if (view.dataset.v === "search") { buildIndex(); if (input.value.trim()) run(); } });
+  if (!window.EXTRAS) ensureExtras().then(() => { if (view.dataset.v === "search") { buildIndex(); if (input.value.trim()) run(); } });
   if (!input.value) input.focus({ preventScroll: true });
 }
 
@@ -3904,8 +4987,9 @@ const toB64 = str => { let bin = ""; new TextEncoder().encode(str).forEach(c => 
 const fromB64 = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)));
 function backupCode() {
   return "GTA6:" + toB64(JSON.stringify({
-    v: 2, done: [...state.done], fav: [...state.fav], steps: state.steps,
-    ticks: [...state.ticks], col: [...state.col], pcounts: state.pcounts, pos: state.pos,
+    v: 3, done: [...state.done], fav: [...state.fav], steps: state.steps,
+    ticks: [...state.ticks], col: [...state.col], exCol: [...state.exCol],
+    flamingo: state.flamingo, statAlloc: state.statAlloc, pcounts: state.pcounts, pos: state.pos,
     spoil: state.spoil, spoilInner: state.spoilInner, memos: state.memos,
   }));
 }
@@ -3913,7 +4997,7 @@ function restoreCode(text) {
   const t = String(text || "").trim();
   if (!t.startsWith("GTA6:")) throw new Error("格式不對");
   const o = JSON.parse(fromB64(t.slice(5)));
-  if (o.v !== 1 && o.v !== 2) throw new Error("版本不符");
+  if (o.v !== 1 && o.v !== 2 && o.v !== 3) throw new Error("版本不符");
   state.done = new Set((o.done || []).map(alias).filter(id => byId[id]));
   state.fav = new Set((o.fav || []).map(alias).filter(id => byId[id]));
   state.steps = {};
@@ -3924,6 +5008,15 @@ function restoreCode(text) {
   });
   state.ticks = new Set((o.ticks || []).filter(x => typeof x === "string"));
   state.col = new Set((o.col || []).filter(x => typeof x === "string"));
+  state.exCol = new Set((Array.isArray(o.exCol) ? o.exCol : []).filter(x => typeof x === "string"));
+  state.flamingo = Math.max(0, Math.min(125, (o.flamingo | 0) || 0));
+  const sa = {};
+  if (o.statAlloc && typeof o.statAlloc === "object" && !Array.isArray(o.statAlloc)) {
+    Object.entries(o.statAlloc).forEach(([k, v]) => {
+      if (typeof k === "string" && (v === "j" || v === "l" || v === "both")) sa[k] = v;
+    });
+  }
+  state.statAlloc = sa;
   state.pcounts = (o.pcounts && typeof o.pcounts === "object") ? o.pcounts : {};
   state.memos = {};
   Object.entries(o.memos || {}).forEach(([id, txt]) => {
@@ -3934,7 +5027,7 @@ function restoreCode(text) {
   if (typeof o.spoilInner === "boolean") state.spoilInner = o.spoilInner;
   const pid = o.pos && alias(o.pos.id);
   state.pos = pid && byId[pid] ? { id: pid, b: Math.max(0, o.pos.b | 0), k: typeof o.pos.k === "string" ? o.pos.k : null, md: o.pos.md === "p" ? "p" : "s", n: o.pos.n | 0 } : null;
-  saveDone(); saveFav(); saveSteps(); saveTicks(); saveCol(); savePcounts(); saveMemos(); saveSpoil(); store.set("pos", state.pos);
+  saveDone(); saveFav(); saveSteps(); saveTicks(); saveCol(); saveExCol(); saveFlamingo(); saveStatAlloc(); savePcounts(); saveMemos(); saveSpoil(); store.set("pos", state.pos);
   syncSpoilBtn();
 }
 
@@ -3950,27 +5043,31 @@ function settingsView() {
 
   view.append(h("div", { class: "sect", text: "閱讀" }), h("div", { class: "card" }, controls(true)));
 
+  const extraSum = (state.exCol.size || state.flamingo) ? `・進階 ${state.exCol.size}・紅鶴 ${state.flamingo}` : "";
   view.append(h("div", { class: "sect", text: "進度與備份" }),
     h("div", { class: "card" },
-      h("div", { class: "opt" }, h("span", {}, `任務 ${s.done}/${s.all}・必做 ${chkDoneCount(allChks)}/${allChks.length}・收集 ${state.col.size}${memoCnt ? `・筆記 ${memoCnt}` : ""}`,
+      h("div", { class: "opt" }, h("span", {}, `任務 ${s.done}/${s.all}・必做 ${chkDoneCount(allChks)}/${allChks.length}・收集 ${state.col.size}${extraSum}${memoCnt ? `・筆記 ${memoCnt}` : ""}`,
         h("small", { text: "進度與私人筆記存在本機瀏覽器" }))),
-      h("div", { class: "opt" }, h("span", {}, "備份進度", h("small", { text: "換機或清資料前複製" })),
+      h("div", { class: "opt" }, h("span", {}, "備份進度", h("small", { text: "換機或清資料前複製（v3 含進階收集）" })),
         h("button", { class: "btn", style: "flex:none;min-height:40px", type: "button", text: "複製", onclick: async () => {
           const code = backupCode();
           try { await navigator.clipboard.writeText(code); toast("已複製備份碼"); } catch (e) { prompt("長按全選複製：", code); }
         } })),
       h("div", { class: "opt" }, h("span", { text: "還原備份" }),
         h("button", { class: "btn", style: "flex:none;min-height:40px", type: "button", text: "貼上", onclick: () => {
-          const t = prompt("貼上備份碼（將覆蓋目前進度）：");
+          const t = prompt("貼上備份碼（將覆蓋目前進度，支援 v1–v3）：");
           if (t === null) return;
           try { restoreCode(t); toast("已還原進度"); route(true); } catch (e) { toast("備份碼無效：" + e.message); }
         } })),
       h("div", { class: "opt" }, h("span", { text: "重設進度" }),
         h("button", { class: "btn danger", style: "flex:none;min-height:40px", type: "button", text: "重設",
           onclick: () => {
-            if (confirm("確定清除所有進度、收藏、步驟標記、收集與任務筆記？")) {
-              state.done.clear(); state.fav.clear(); state.steps = {}; state.ticks.clear(); state.col.clear(); state.pcounts = {}; state.memos = {}; state.pos = null;
-              saveDone(); saveFav(); saveSteps(); saveTicks(); saveCol(); savePcounts(); saveMemos(); store.set("pos", null);
+            if (confirm("確定清除所有進度、收藏、步驟標記、收集、紅鶴與能力配置？")) {
+              state.done.clear(); state.fav.clear(); state.steps = {}; state.ticks.clear(); state.col.clear();
+              state.exCol.clear(); state.flamingo = 0; state.statAlloc = {};
+              state.romTimer = { endAt: 0, remMs: ROM_MS, alert: true };
+              state.pcounts = {}; state.memos = {}; state.pos = null;
+              saveDone(); saveFav(); saveSteps(); saveTicks(); saveCol(); saveExCol(); saveFlamingo(); saveStatAlloc(); saveRomTimer(); savePcounts(); saveMemos(); store.set("pos", null);
               syncSpoilBtn();
               toast("已重設"); route(true);
             }
@@ -4043,6 +5140,7 @@ function route(keepScroll) {
   const { parts, q } = parseHash();
   const root = parts[0] || "toc";
   cleanupBookChrome();
+  if (romInterval) { clearInterval(romInterval); romInterval = 0; }
   setAmbientChap(0);
   view.replaceChildren(); view.dataset.v = ""; clearTimeout(saveT); prog.hidden = true; prog.style.width = "0"; prog.classList.remove("on");
 
@@ -4071,6 +5169,11 @@ function route(keepScroll) {
   else if (root === "checklists") { view.dataset.v = "checklists"; checklistsView(q, "chap"); }
   else if (root === "progress") { view.dataset.v = "checklists"; checklistsView(q, "progress"); }
   else if (root === "index") { view.dataset.v = "checklists"; checklistsView(q, "miss"); }
+  else if (root === "tools") { view.dataset.v = "tools"; toolsView(parts[1] || "", q); }
+  else if (root === "gold-weapons") { view.dataset.v = "gold-weapons"; goldWeaponsView(q); }
+  else if (root === "special-vehicles") { view.dataset.v = "special-vehicles"; specialVehiclesView(q); }
+  else if (root === "outfits") { view.dataset.v = "outfits"; outfitsView(q); }
+  else if (root === "collect-hub") { view.dataset.v = "collect-hub"; collectHubView(q); }
   else if (root === "codes") { view.dataset.v = "codes"; codesView(q); }
   else if (root === "endings") { view.dataset.v = "endings"; endingsView(q); }
   else if (root === "secrets") { view.dataset.v = "secrets"; secretsView(q); }

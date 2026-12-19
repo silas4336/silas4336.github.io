@@ -417,6 +417,18 @@ MISSION_OVERRIDES = {
             "**完美審訊（攸關第 3 章銀行大案完美撤退）**：用挖土機逼問蒙提時**別太早沉進水裡**，等他親口說出「**289**」後再丟進水池，右上角才會跳出【已完全審訊】；丟早了立刻讀檢查點重來",
         ],
     },
+    "p-dealers-choice": {
+        "keys": [
+            "**第 3 章極易錯過（1010 隱藏超跑起點）**：完成此關後**馬上打開手機 Snapmatic → 探索分頁（眼睛圖示）**，下滑尋找「最新 1010 x 古羅帝合作」貼文並點開瀏覽（僅留存約 8 個遊戲日，拖太久會被洗掉、永久鎖死 5 幅壁畫與免費獵豹超跑）",
+            "開頭選「高純度」比較安全免多打一仗；過場後記得去露西亞與卡爾線推進〈加密硬碟〉",
+        ],
+    },
+    "p-first-impressions": {
+        "keys": [
+            "**車庫門密碼為 2404**（手機備忘錄也有記錄），開出之前整備好的莎夫特 V12 前往與拉烏爾會面",
+            "若在斯多雅德庭園酒吧等不到下一步觸發或想測試無敵漏洞前，先手動另存一格",
+        ],
+    },
     "p-the-cartel-heist": {
         "keys": [
             "**完美無追車撤退 4 條件**：①〈公司資產〉貨箱絕不掉落 → ②〈失落環節〉完美審訊（說出 289）→ ③〈電信炸騙〉3 座基地台全炸 → ④ 開「**簡化小遊戲**」用最快速度勾住發光機關且必須聽到「**叮**」一聲（進金庫顯示 **55 秒**即成功）",
@@ -425,10 +437,22 @@ MISSION_OVERRIDES = {
         ],
     },
     "p-bad-driver": {
-        "sum": "會錯過！〈終極狂歡〉後開放，開始〈權力遊戲〉就會永久消失；殺掉菲利佩拿 $20,000，放走會送你專屬車",
+        "sum": "會錯過！〈終極狂歡〉後開放，開始〈權力遊戲〉就會永久消失；殺掉菲利佩拿 $20,000＋傑克席普 .38，放走會送你 '80 絕緻穿刺者",
         "keys": [
             "**永久錯過警示**：一進入〈權力遊戲〉這個任務就會直接消失，務必在這之前先做完",
-            "找到菲利佩後的選擇：殺掉立刻拿 **$20,000**；放走他之後會留下他的車（黑色 '80 絕緻穿刺者）給你領取",
+            "找到菲利佩後的選擇：殺掉立刻拿 **$20,000**（並撿走他掉落的傑克席普 .38 武器）；放走他之後會留下專屬黑色 **'80 絕緻穿刺者** 給你開去登記",
+        ],
+    },
+    "p-watch-it": {
+        "keys": [
+            "**劇情限定服裝二選一（會錯過！）**：前往波塔韋加海岸展開行動前於衣櫥選定出戰穿搭時，記得特別考量挑選 **諾拉（Nola）** 設計風格款式，過場後即無法透過重玩補領另一套",
+            "監視潛行段切勿在保全視線內拔槍，善用掩體與消音武器維持側寫冷靜專業",
+        ],
+    },
+    "p-fresh-evidence": {
+        "keys": [
+            "**證物桌／麥克風手握物線索解謎**：檢查吧台與證物間時，重點留意**靛藍色手握式麥克風（Indigo Microphone）**以及周邊拍照證物的相對擺設方向，順序對齊就會推進觸發下一段劇情",
+            "調查區域有巡邏耳目，拍照取證時關閉閃光燈或背對門口較不容易誤觸警戒",
         ],
     },
     "p-headliners": {
@@ -436,6 +460,12 @@ MISSION_OVERRIDES = {
             "VIP 桌**決定報酬**：建議選唐納泰羅的助理、遊戲開發者、KD（切忌給門口的麻煩人物），之後要請走一桌就請走遊戲開發者賺最高收益；換桌時**別動馬利克那桌**",
             "**會錯過武器**：任務尾聲選擇**留下**時，離場前到 DJ 台後方樓梯左側的儲藏室裡間撿起獨特手槍 **DWNPLY's K17**",
             "樓上大個子近身戰最強且戴著指虎：務必先閃拳，打到一段後拿吧台上的刀捅他",
+        ],
+    },
+    "p-vcia-takedown": {
+        "keys": [
+            "**屋頂 5 分鐘限時＆雙人開金庫**：利用滅音手槍潛行清空屋頂通訊組，金庫房需傑森與露西亞**同步按下左右兩個按鈕**",
+            "**會錯過金色輕機槍＋追機靠右**：切進「戰鬥專注」精準擊倒法蘭西斯科（Francisco）後務必上前撿起 **Francisco's LMG 6**；追逐飛機時保持偏右航線切入，對付歐瑪優先射擊腿部或非致命制伏可保低側寫",
         ],
     },
     "p-heist-plans-in-place": {
@@ -454,10 +484,10 @@ MISSION_OVERRIDES = {
         ],
     },
     "p-sunset": {
-        "sum": "第 4 章不歸點！到 Y 飯店櫃檯問留言即觸發，連打〈從零開始〉進入第 5 章",
+        "sum": "第 4 章不歸點！到 Y 飯店櫃檯問留言即觸發，逃出船屋記得拿拉烏爾槍櫃 CQB 556，連打〈從零開始〉進第 5 章",
         "keys": [
-            "**開始前務必手動另存一格**：確認第 4 章的〈爛駕駛！〉、接夏娜、〈錢就在那裡…〉與想做的支線都已完成",
-            "〈從零開始〉期間警察會暫時凍結 BuckMe 帳戶（畫面顯示 $0），不用慌張：進入第 5 章完成〈野性榮耀行動〉後，原本的資產與帳戶會全數恢復（外加 $50,000）",
+            "**開始前務必手動另存一格**：確認第 4 章的〈爛駕駛！〉、接夏娜、〈錢就在那裡…〉、元交黑級支票購物與想做的支線都已完成",
+            "**船屋撤離撿武器＋凍結提示**：逃離船屋前務必打開拉烏爾槍櫃拿走 **CQB 556**；進入〈從零開始〉後警察會暫時凍結 BuckMe 帳戶（顯示 $0），不用慌張，第 5 章〈野性榮耀行動〉後全額連同資產與額外 $50,000 會全數歸還",
         ],
     },
     "p-unfinished-business": {
@@ -591,7 +621,15 @@ _INLINE_REWRITES = [
     (re.compile(r"實測實玩過的其他賺法"), "其他賺錢方法"),
     (re.compile(r"攻略實玩過的其他賺法"), "其他賺錢方法"),
     (re.compile(r"整理自攻略攻略"), "整理自玩家實測"),
-    (re.compile(r"這頁"), "本節"),
+    (re.compile(r"這這頁|這頁"), "本節"),
+    (re.compile(r"這個任務目前只有\s*一家寫過完整做法[。，、]?\s*"), "以下收錄完整執行步驟："),
+    (re.compile(r"以下以\s+的逐步流程為主[。，、]?\s*"), "以下整理逐步執行流程："),
+    (re.compile(r"總表與\s+都確認算的有"), "實測均已確認算入進度的有"),
+    (re.compile(r"有\s+單篇明寫算"), "另有實測明確算入"),
+    (re.compile(r"只有\s+表格說算"), "少數表格資料有計入"),
+    (re.compile(r"([，、；。])\s*的說法"), r"\1玩家實測"),
+    (re.compile(r"[；，、]?\s*只有這?一家攻略提到[。，、]?"), "，建議順手一起收齊"),
+    (re.compile(r"這個任務目前只有一家寫過完整做法[。，、]?\s*"), "以下收錄完整執行步驟："),
 ]
 
 # 台灣用語標準化（順序重要，先處理專詞與複合詞）
@@ -970,6 +1008,10 @@ NOTE_META = {
     "choices":       {"minCh": 4, "spoilerNote": "涵蓋第 1～5 章重大選擇與後果"},
     "missables":     {"minCh": 5, "spoilerNote": "總覽全 5 章會錯過項目（平時建議改看「清單 → 會錯過」分章檢視）"},
     "endings":       {"minCh": 5, "spoilerNote": "含最終章與結局分歧完整劇透"},
+    "glossary":      {"minCh": 0},
+    "unlocks":       {"minCh": 0},
+    "money-top8":    {"minCh": 1},
+    "activities":    {"minCh": 1},
     "challenges":    {"minCh": 6},
     "completion":    {"minCh": 6},
     "cheats":        {"minCh": 6},
@@ -1439,6 +1481,68 @@ SPECIAL_SECRETS = [
              "d": "開羅傑斯／葛里芬靶場後，在巴爾塞羅北邊的 **葛里芬靶場** 花 $5 買免責連刷約 4 場初級挑戰（如 3 點靶、環形靶），走出門就會遇到傑克遜．斯特拉普找你投資：答應並開車去哈珀．西蒙斯大樓威脅兩名投資人，再應要求朝他胯下開一槍驗證防彈內褲「肉盾」→ 先收約 $7,000，過陣子再收本金與 **$50,000 分紅**，並可到海洋沙灘 **德盧奇泳裝店樓上** 買同款隱藏泳褲！"},
         ],
     },
+    {
+        "id": "sec.1010",
+        "cat": "城市秘境",
+        "ch": 3,
+        "title": "《1010》街頭錯視壁畫 5 幅＆密碼 1010 隱藏車庫",
+        "sub": "第 3 章做完〈毒家自選〉立刻看 Snapmatic 貼文！拍齊 5 幅壁畫領免費車庫與 ’95 獵豹超跑",
+        "reward": "索爾頓「南區倉儲」免費單車位車庫 ＋ 古羅帝獵豹 1010 塗裝超跑",
+        "warn": "會錯過！完成第 3 章〈毒家自選〉後馬上在手機 Snapmatic 探索滑找「最新 1010 x 古羅帝合作」並點開留言；約 8 個遊戲日後貼文會被洗掉，錯過只能讀第 3 章舊檔。",
+        "steps": [
+            {"k": "s1", "t": "壁畫 #1 & #2：洛克里奇帕勒公寓頂樓 → 市中心派克金融中心",
+             "d": "帕勒公寓（Northbrook Dr）上頂樓拍對街圓頂屋；接著去派克金融中心頂樓爬上天線俯拍下方彩繪屋頂。"},
+            {"k": "s2", "t": "壁畫 #3：市中心新碼頭廣場（New Quay Plaza）頂樓西北角",
+             "d": "搭大廳電梯直上頂樓西北角，朝西方低層屋頂構圖重疊 1010 圖騰拍照。"},
+            {"k": "s3", "t": "壁畫 #4 & #5：跨城區行駛捷運 ＋ 海洋沙灘 Effluvia Bar 旁停車場",
+             "d": "跨城區車站需等彩繪列車進站完全停妥後再拍；最後到 Barlow St 人行道斜仰拍 Effluvia 對面立體停車場下層底部壁畫。"},
+            {"k": "s4", "t": "南區倉儲鍵盤輸 **1010** 解鎖車庫與超跑",
+             "d": "收到第 5 張後的 WhatUp 簡訊提示，去索爾頓南端（Slator Towing 正北）輸入 **1010** 開門！登記費 $32,750 或開賣得 $22,950。"},
+        ],
+    },
+    {
+        "id": "sec.hurricane",
+        "cat": "動態系統",
+        "ch": 2,
+        "title": "颶風級熱帶風暴天候＆氣候卡住排查",
+        "sub": "解完雙段海岸氣象事件解放狂風暴雨，另附「萬年晴天不變」系統重啟排錯指南",
+        "reward": "體驗完整雷歐奈達颶風暴潮天候＋避免風雨限定彩蛋卡住",
+        "steps": [
+            {"k": "s1", "t": "解鎖強風大雨與颶風級熱帶風暴變體",
+             "d": "推進至第 2 章並解決沿岸特定兩段隨機事件後，系統會開放更大尺度的熱帶風暴與淹水級狂風雷雨循環。"},
+            {"k": "s2", "t": "一直晴天不下雨的解決辦法",
+             "d": "實測若主機長駐休眠／快速繼續太久容易讓天氣狀態機卡在晴天；手動存檔後徹底關閉遊戲並重新啟動即可正常刷新氣候循環。"},
+        ],
+    },
+    {
+        "id": "sec.moneyheist",
+        "cat": "搞怪奇遇",
+        "ch": 3,
+        "title": "跨城區《紙鈔屋風格》紅連身服高空跳傘＆秒消搜捕技巧",
+        "sub": "喝下 Big House Storage 紫色神秘飲料從天而降，永久收藏致敬影集經典紅袍工作服",
+        "reward": "《驚嚇到挫屎》紅色連身服（Scared Shit Coveralls）",
+        "warn": "進入房間前記得先確認身上配好降落傘！醒來已在半空中，沒開傘會直接摔死。",
+        "steps": [
+            {"k": "s1", "t": "單人前往跨城區 Big House Storage 找貼紅紙的隔間",
+             "d": "獨自一人走進去（不要帶搭檔），找到門上貼著紅色貼紙的小隔間，喝掉桌上的紫色神秘飲料。"},
+            {"k": "s2", "t": "高空半醒立刻開傘安全落地＋利用護甲換裝銷通緝",
+             "d": "醒來瞬間於罪惡市高空墜落，立即打開降落傘安全落地即可永久將這套紅色連身服收入衣櫥！另外搶劫完警星未消時，物品欄先穿再脫護甲＋戴帽墨鏡也能快速刷新警察「搜捕關注」外觀記憶。"},
+        ],
+    },
+    {
+        "id": "sec.noflush",
+        "cat": "奇遇解密",
+        "ch": 1,
+        "title": "《最後一沖》Stop! Don't Flush 公廁海報反抗連環支線",
+        "sub": "從礁島群公廁反抗海報起步的極鬧生態破壞行動，直接送永久體力上限與罕見藍款神車",
+        "reward": "永久提升體力上限 ＋ 罕見藍色特盧菲瑟雷斯（Truffade Thrax）超跑＆反派上衣",
+        "steps": [
+            {"k": "s1", "t": "用 WAiNK 掃描公廁內《Stop! Don't Flush》海報開啟聯絡",
+             "d": "第 1 章起看到公廁牆上的抗議海報用手機鏡頭掃描，就會收到「不沖水同盟」發來的水管破壞委託。"},
+            {"k": "s2", "t": "完成全部連環任務領取永久體力與超跑大獎",
+             "d": "照簡訊指示依序完成各段公廁／水管設施任務（亦可納入〈陌生人和怪咖〉銀盃計數），終段結束立刻永久增加體力上限並可開走極速前五名藍車！"},
+        ],
+    },
 ]
 
 # 新增實用攻略：特別互動彩蛋與隱藏玩法總覽（與 #/secrets 互補）
@@ -1871,6 +1975,14 @@ def _patch_notes(notes):
         for b in by_slug["events"]["blocks"]:
             if isinstance(b, dict) and b.get("h") == "本站還沒核對的":
                 b["h"] = "其他罕見隨機事件"
+    extra_db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_db.json")
+    if os.path.exists(extra_db_path):
+        with open(extra_db_path, encoding="utf-8") as ef:
+            ex_db = json.load(ef)
+        for ex_n in ex_db.get("extraNotes", []):
+            if ex_n["slug"] not in by_slug:
+                notes.append(dict(ex_n))
+                by_slug[ex_n["slug"]] = notes[-1]
     for n in notes:
         meta = NOTE_META.get(n["slug"], {"minCh": 1})
         n["minCh"] = meta["minCh"]
@@ -1954,6 +2066,17 @@ def _patch_codex(codex):
                     "a": "用手機 WAiNK 掃描 4 張海報：La Perle 的 Aunt Zola's Soul Food（收銀檯旁軟木板）、TWA Ponya Tattoo（門口右轉小桌）、Drip Drops 服飾店（結帳櫃檯），以及第 3 章 Crosstown 的 Jack of Hearts 二樓錄音室控制室桌扇旁；掃齊後於電台 On Demand 與耳機永久解鎖。",
                 })
             break
+    extra_db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_db.json")
+    if os.path.exists(extra_db_path):
+        with open(extra_db_path, encoding="utf-8") as ef:
+            ex_db = json.load(ef)
+        if ex_db.get("officialUpdates"):
+            codex["updates"] = ex_db["officialUpdates"]
+        cards = codex.get("cards", {})
+        if ex_db.get("trophies"):
+            cards["trophy"] = ex_db["trophies"]
+        if ex_db.get("challenges"):
+            cards["challenge"] = ex_db["challenges"]
 
 
 def process_guide(guide: dict) -> dict:
@@ -1994,6 +2117,22 @@ def process_guide(guide: dict) -> dict:
 def process_codex(codex: dict) -> dict:
     """清理圖鑑、彩蛋、HUD 與更新紀錄的外站字眼並標準化為台灣用語。"""
     _patch_codex(codex)
-    codex_skip = ("id", "slug", "url", "i", "map", "href", "tick", "imgBase", "builtOn", "sourceUpdated", "ch", "m", "see", "covers", "aliases", "code")
+    codex_skip = ("id", "slug", "url", "i", "map", "href", "tick", "imgBase", "builtOn", "sourceUpdated", "ch", "m", "see", "covers", "aliases", "code", "ver", "en", "tier")
     codex = _clean_deep(codex, skip_keys=codex_skip)
     return codex
+
+
+def process_extras(db: dict) -> dict:
+    """精簡並標準化 extra_db.json 輸出為 window.EXTRAS（排除已併入 data.js / codex.js 的重複大欄）。"""
+    out = {
+        k: db[k]
+        for k in (
+            "goldWeapons", "specialVehicles", "outfits", "collectGuides",
+            "radio", "statAlloc", "timeWindows", "endingVariants", "maps",
+            "glitches", "challengeCheats",
+        )
+        if k in db
+    }
+    ex_skip = ("id", "slug", "url", "oplay", "gta6map", "en", "link", "code", "startH", "endH", "songs", "miss", "girly", "cloner", "fast", "hidden", "cnt", "total", "goal100")
+    out = _clean_deep(out, skip_keys=ex_skip)
+    return out

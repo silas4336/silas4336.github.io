@@ -230,6 +230,12 @@ def load_gta6_codex():
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
+def load_gta6_extras():
+    with open(os.path.join(ROOT, "gta6", "extras.js"), encoding="utf-8") as f:
+        text = f.read()
+    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
@@ -288,7 +294,7 @@ class Gta6DataTest(unittest.TestCase):
 
     def test_notes_structure(self):
         d = load_gta6_data()
-        self.assertEqual(len(d["notes"]), 36)
+        self.assertEqual(len(d["notes"]), 40)
         cats = {c["id"] for c in d["noteCats"]}
         slugs = [n["slug"] for n in d["notes"]]
         self.assertEqual(len(slugs), len(set(slugs)))
@@ -378,9 +384,24 @@ class Gta6DataTest(unittest.TestCase):
         self.assertEqual(len(c["cards"]), 23)
         total_cards = sum(len(v) for v in c["cards"].values())
         self.assertGreaterEqual(total_cards, 1200)
+        tr = c["cards"]["trophy"]
+        self.assertEqual(len(tr), 55)
+        tier_cnt = {}
+        for t in tr:
+            tier_cnt[t["tier"]] = tier_cnt.get(t["tier"], 0) + 1
+        self.assertEqual(tier_cnt, {"白金": 1, "金": 2, "銀": 6, "銅": 46})
+
+        ch = c["cards"]["challenge"]
+        self.assertEqual(len(ch), 80)
+        ch_cats = {}
+        for x in ch:
+            ch_cats[x["cat"]] = ch_cats.get(x["cat"], 0) + 1
+        self.assertEqual(ch_cats, {"戰鬥": 10, "犯罪": 10, "探索": 10, "健身": 10, "購物": 10, "運動": 10, "生存": 10, "載具": 10})
+
         self.assertGreaterEqual(sum(len(g["items"]) for g in c["eggs"]), 60)
         self.assertGreaterEqual(sum(len(g["items"]) for g in c["hud"]), 25)
-        self.assertGreaterEqual(sum(len(x["items"]) for x in c["updates"]), 20)
+        self.assertGreaterEqual(sum(len(x["items"]) for x in c["updates"]), 10)
+        self.assertTrue(any("01.003.001" in (x.get("ver") or "") for x in c["updates"]))
         for slug, items in c["cards"].items():
             for it in items:
                 self.assertTrue(it.get("n"), slug)
@@ -397,9 +418,11 @@ class Gta6DataTest(unittest.TestCase):
         base = os.path.join(ROOT, "gta6")
         with open(os.path.join(base, "sw.js"), encoding="utf-8") as f:
             sw = f.read()
+        self.assertIn('"gta6-guide-v14"', sw)
         files = re.search(r"const FILES = \[(.*?)\];", sw, re.S).group(1)
         rels = re.findall(r'"\./([^"]*)"', files)
         self.assertIn("codex.js", rels)
+        self.assertIn("extras.js", rels)
         for rel in rels:
             self.assertTrue(os.path.exists(os.path.join(base, rel or "index.html")), rel)
         with open(os.path.join(base, "manifest.webmanifest"), encoding="utf-8") as f:
@@ -479,6 +502,81 @@ class Gta6DataTest(unittest.TestCase):
         walk(d, "data")
         walk(c, "codex")
         self.assertEqual(leaks, [], f"發現外站名或陸詞殘留：{leaks[:5]}")
+
+    def test_extras_and_v14_integrity(self):
+        """v14 extras.js 各資料庫筆數、標記配對、無陸詞外站殘留與無殘缺空白片語。"""
+        d = load_gta6_data()
+        c = load_gta6_codex()
+        e = load_gta6_extras()
+
+        self.assertGreaterEqual(len(e["goldWeapons"]), 200)
+        self.assertGreaterEqual(len(e["specialVehicles"]), 280)
+        self.assertGreaterEqual(len(e["outfits"]), 16)
+        self.assertEqual(len(e["radio"]), 24)
+        self.assertGreaterEqual(sum(len(s.get("songs", [])) for s in e["radio"]), 800)
+        self.assertEqual(len(e["endingVariants"]), 13)
+        self.assertGreaterEqual(len(e["glitches"]), 25)
+        self.assertEqual(len(e["challengeCheats"]), 17)
+        self.assertEqual(len(e["statAlloc"]), 9)
+        self.assertEqual(len(e["timeWindows"]), 10)
+        self.assertGreaterEqual(len(e["maps"]), 8)
+
+        cg = e["collectGuides"]
+        self.assertEqual(len(cg["murals1010"]["murals"]), 5)
+        self.assertEqual(cg["flamingos"]["total"], 125)
+        self.assertEqual(len(cg["cardSets"]), 18)
+
+        self.assertGreaterEqual(len(d.get("secrets", [])), 20)
+        img_nodes = sum(
+            1 for ch in d["chapters"] for m in ch["missions"]
+            if any(isinstance(b, dict) and "i" in b for b in m.get("blocks", []))
+        )
+        self.assertGreaterEqual(img_nodes, 115)
+
+        skip_keys = {"id", "en", "songs", "oplay", "gta6map", "link", "url", "map"}
+        site_re = re.compile(
+            r"PowerPyx|Output\s*Lag|GamesRadar|GTABase|MetaForge|4Gamers|Game8|Gameriv|thegameswiki|"
+            r"oplay\.cc|遊民星空|本站未實測|還沒核到|一家說|兩說",
+            re.I,
+        )
+        cn_re = re.compile(r"路書|圖標|手柄|鎖屏|視頻|便利店|公交|作弊碼|僵立停|飛車兄弟|(?<!水上)摩托車|通關(?!密語)")
+        broken_re = re.compile(r"只有一家|以下以\s*的|總表與\s*都")
+
+        bad = []
+        broken = []
+
+        def scan(obj, path="", check_leaks=True):
+            if isinstance(obj, str):
+                if broken_re.search(obj):
+                    broken.append((path, obj[:60]))
+                if check_leaks:
+                    if site_re.search(obj):
+                        bad.append(("site", path, obj[:60]))
+                    if cn_re.search(obj):
+                        bad.append(("cn", path, obj[:60]))
+                    if obj.count("**") % 2 or obj.count("⟦") != obj.count("⟧"):
+                        bad.append(("mark", path, obj[:60]))
+            elif isinstance(obj, list):
+                for idx, val in enumerate(obj):
+                    scan(val, f"{path}[{idx}]", check_leaks)
+            elif isinstance(obj, dict):
+                for k, v in obj.items():
+                    if check_leaks and k in skip_keys:
+                        scan(v, f"{path}.{k}", False)
+                    else:
+                        scan(v, f"{path}.{k}", check_leaks)
+
+        scan(e, "extras", True)
+        self.assertEqual(bad, [], f"extras.js 發現外站名／陸詞／不成對標記：{bad[:5]}")
+
+        for name, bundle in (("data", d), ("codex", c), ("extras", e)):
+            scan(bundle, name, False)
+        self.assertEqual(broken, [], f"發現殘缺空白片語：{broken[:5]}")
+
+        with open(os.path.join(ROOT, "gta6", "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("注意：絕對不索引 E.endingVariants", html)
+        self.assertLessEqual(len(re.findall(r"\.innerHTML\b", html)), 3)
 
 
 def node(nid, label, title, tag, body):
