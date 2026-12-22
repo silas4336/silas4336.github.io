@@ -347,6 +347,14 @@ class A11yTest(unittest.TestCase):
                 label = "Skip to content" if rel.startswith("en") else "跳到主要內容"
                 self.assertIn(f'<a class="skip" href="#main">{label}</a>', src)
 
+    def test_language_link_has_full_accessible_name(self):
+        """語言鈕畫面上只有「EN」「中」，螢幕閱讀器要念得出是哪個語言版本"""
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            with self.subTest(page=rel), open(p, encoding="utf-8") as f:
+                tag = re.search(r"<a\b[^>]*\bhreflang=[^>]*>", f.read())[0]
+                self.assertIn('aria-label="中文版"' if rel.startswith("en/") else 'aria-label="English version"', tag)
+
     def test_css_skip_link_and_touch_targets(self):
         with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
             css = f.read()
