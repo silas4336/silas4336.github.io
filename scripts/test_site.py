@@ -513,6 +513,39 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(r["errors"], [])
 
 
+class ServiceWorkerHeadlessTest(unittest.TestCase):
+    """2026-12-22：gta6/、neko/ 與 xmas-play-2026/ 同一個 origin，caches 共用。真的在無頭瀏覽器安裝兩支 sw.js
+    （scripts/sw_probe.mjs），activate 只能清自己的舊快取，不能動別的 App；斷線後兩個 App 都要開得起來。"""
+
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", os.path.join(HERE, "sw_probe.mjs")], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise AssertionError(f"sw_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.data = json.loads(r.stdout)
+        cls.cache = {}
+        for app in ("gta6", "neko"):
+            with open(os.path.join(ROOT, app, "sw.js"), encoding="utf-8") as f:
+                cls.cache[app] = re.search(r'const CACHE = "([^"]+)"', f.read())[1]
+
+    def test_activate_removes_only_own_old_caches(self):
+        self.assertEqual(self.data["afterGta6"], sorted(
+            [self.cache["gta6"], "gta6-images-v2", "neko-app-v1", "neko-app-v4", "xmas-play-v20"]))
+        self.assertEqual(self.data["afterNeko"], sorted(
+            [self.cache["gta6"], "gta6-images-v2", self.cache["neko"], "xmas-play-v20"]))
+
+    def test_every_app_still_works_offline(self):
+        off = self.data["offline"]
+        for app, title in (("gta6", "GTA"), ("neko", "貓咪數獨")):
+            with self.subTest(app=app):
+                self.assertTrue(off[app]["controlled"])
+                self.assertIn(title, off[app]["title"])
+                self.assertGreater(off[app]["text"], 50)
+                self.assertEqual(off[app]["errors"], [])
+        self.assertEqual(off["xmas"], "xmas-play-v20")
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 

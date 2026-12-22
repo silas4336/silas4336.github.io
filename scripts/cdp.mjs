@@ -1,4 +1,4 @@
-// 無頭瀏覽器共用底座（motion_probe.mjs、interaction_probe.mjs 共用）：零依賴，Node 18+ 內建 http／WebSocket＋本機 Chrome／Edge（找不到時設 CHROME_PATH）。
+// 無頭瀏覽器共用底座（motion_probe.mjs、interaction_probe.mjs、sw_probe.mjs 共用）：零依賴，Node 18+ 內建 http／WebSocket＋本機 Chrome／Edge（找不到時設 CHROME_PATH）。
 // 起一個只服務 repo 檔案的本機伺服器、開無頭瀏覽器並接上 DevTools 協定；外部網址（字型等）一律攔下，不連網。
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -12,7 +12,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function openBrowser() {
+  let offline = false;
   const server = createServer((req, res) => {
+    if (offline) { req.socket.destroy(); return; }
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     const file = normalize(join(ROOT, p));
@@ -30,7 +32,9 @@ export async function openBrowser() {
   if (!browser) { server.close(); console.error('找不到 Chrome／Edge，請設定 CHROME_PATH'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'portfolio-probe-'));
   const proc = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
-    '--disable-gpu', '--disable-extensions', '--disable-background-networking', '--mute-audio', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
+    '--disable-gpu', '--disable-extensions', '--disable-background-networking', '--mute-audio',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', // Service Worker 自己發的請求不經過下面的 Fetch 攔截，從網域解析擋掉，確保不連外
+     '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
   let port = 0;
   for (let i = 0; i < 100 && !port; i++) { await sleep(100); const f = join(dir, 'DevToolsActivePort'); if (existsSync(f)) port = +readFileSync(f, 'utf8').split('\n')[0]; }
   if (!port) { proc.kill(); server.close(); console.error('瀏覽器沒有開出除錯埠'); process.exit(2); }
@@ -79,5 +83,6 @@ export async function openBrowser() {
     await sleep(300);
     try { rmSync(dir, { recursive: true, force: true }); } catch (e) { console.error(`暫存資料夾沒刪掉（Windows 可能還鎖著）：${dir}：${e.code || e.message}`); }
   };
-  return { origin, send, evaluate, goto, key, errors, netErrors, close };
+  const setOffline = v => { offline = v; if (v) server.closeAllConnections(); }; // 模擬斷網：本機伺服器直接斷線，連 Service Worker 發的請求也收不到
+  return { origin, setOffline, send, evaluate, goto, key, errors, netErrors, close };
 }
