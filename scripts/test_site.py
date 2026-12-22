@@ -546,6 +546,14 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertEqual(lang["scrolled"]["hash"], "#" + lang["ids"][-1], "捲到別段後還帶著舊的 hash")
                 self.assertTrue(lang["noJsHref"].endswith(path), lang["noJsHref"])
 
+    def test_language_switch_after_scrolling_back_up(self):
+        """點過第二段又往上捲回第一段，切換語言要到第一段（或頁首），不是網址上那段"""
+        for rel, r in self.data["pages"].items():
+            lang = r["langSwitch"]
+            if len(lang["ids"]) > 1:
+                with self.subTest(page=rel):
+                    self.assertIn(lang["scrolledUp"]["hash"], ("", "#" + lang["ids"][0]))
+
     def test_theme_follows_choice_made_on_another_page_or_tab(self):
         for rel, r in self.data["pages"].items():
             t = r["theme"]

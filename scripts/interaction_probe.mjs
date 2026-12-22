@@ -83,6 +83,12 @@ const probeLang = async rel => {
     await evaluate(`document.getElementById(${JSON.stringify(r.ids.at(-1))}).scrollIntoView()`); await evaluate(frames);
     r.scrolled = await press();
   }
+  // 網址停在第二段，但往上捲回第一段（第二段只剩標題露在畫面最下面）
+  if (r.ids.length > 1) {
+    await open('#' + r.ids[1]);
+    await evaluate(`scrollBy(0, document.getElementById(${JSON.stringify(r.ids[1])}).getBoundingClientRect().top - innerHeight * .9)`); await evaluate(frames);
+    r.scrolledUp = await press();
+  }
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   await open(''); r.noJsHref = await evaluate(`document.querySelector('nav a[hreflang]').href`);
   await send('Emulation.setScriptExecutionDisabled', { value: false });

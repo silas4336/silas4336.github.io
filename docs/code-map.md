@@ -25,11 +25,12 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | `index.html` | `.hero` 自我介紹 → `.sec-title` 分段 → 每個專案一列 `.row`（`.thumb` 縮圖、`.rt` 標題、`.rd` 說明、`.rm` 標籤），連到對應的作品頁 |
 | `work-*.html` | 單一作品的介紹與截圖；截圖放在 `.frame` 裡，點擊開大圖 |
 
-每頁共同的三段內嵌 JS：
+每頁共同的內嵌 JS：
 
 1. `<head>` 裡的一行：在畫面出現前決定主題。順序是 `localStorage.theme` → 系統 `prefers-color-scheme` → 預設深色，結果寫到 `<html data-theme>`，避免閃一下。
 2. 主題切換鈕 `#themeToggle`：點擊在 light／dark 間切換並存進 `localStorage.theme`。沒手動選過時會跟著系統深淺色變。
 3. 作品頁才有的燈箱 `#lb`：`.frame img` 可以點擊或用 Enter／空白鍵開大圖，Esc 或點背景關閉，關閉後焦點回到原圖。開著時會藏起捲軸，並用 `body` 的 `padding-right` 補回捲軸寬度，背景不位移。
+4. 語言鈕：點下去才把目前看到的段落 `id` 接在網址後面，換語言後停在同一段；所以每個段落都要有 `id`，中英頁相同。已捲到頁尾附近時以網址上的段落為準。
 
 瀏覽器儲存只有 `localStorage.theme`（`light`／`dark`）。
 
