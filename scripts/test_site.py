@@ -554,6 +554,14 @@ class InteractionHeadlessTest(unittest.TestCase):
                 with self.subTest(page=rel):
                     self.assertIn(lang["scrolledUp"]["hash"], ("", "#" + lang["ids"][0]))
 
+    def test_every_work_page_section_can_be_linked(self):
+        """語言鈕靠段落 id 停在同一段；作品頁有段落沒寫 id，切換語言就會跳回頁首"""
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            if "work-" in rel:
+                with self.subTest(page=rel), open(p, encoding="utf-8") as f:
+                    self.assertEqual(re.findall(r"<section(?![^>]*\bid=)[^>]*>", f.read()), [])
+
     def test_theme_follows_choice_made_on_another_page_or_tab(self):
         for rel, r in self.data["pages"].items():
             t = r["theme"]
