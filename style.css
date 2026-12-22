@@ -178,3 +178,17 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 .lb-x:hover,.lb-x:focus-visible{background:#000}
 .lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
 html.lb-open nav{visibility:hidden}
+
+/* 列印／存成 PDF：浮動導覽列會印在每一頁上蓋住內文；紙上一律用淺色那組值，選了深色主題也不印成整頁黑底 */
+@media print{
+  :root,:root[data-theme]{color-scheme:light;
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F0EC; --rule:#E2DFD8; --rule-soft:#EDEAE4;
+    --ink:#15191C; --muted:#5A636B; --accent:#2E7D6D; --accent-dim:#9BC2BA; --signal:#A9552A; --frame-bg:#F2F0EC}
+  nav,.skip,.lb{display:none}
+  .hero{padding-top:0}
+  .back{margin-top:0}
+  footer{padding-bottom:0}
+  .row,figure{break-inside:avoid}
+  .sec-title{break-after:avoid}
+  .row.media .thumb img{opacity:1!important}
+}

@@ -606,6 +606,11 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertGreater(r["shift"]["before"]["y"], 0)
                     self.assertEqual(r["shift"]["closed"]["y"], r["shift"]["before"]["y"])
 
+    def test_print_hides_floating_nav_and_uses_light_colors(self):
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["print"], {"theme": "dark", "bg": "rgb(255, 255, 255)", "ink": "rgb(21, 25, 28)", "floating": []})
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
