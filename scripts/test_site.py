@@ -582,6 +582,14 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual([s[k]["open"] for k in ("before", "open", "closed")], [False, True, False])
                 self.assertEqual({s[k]["x"] for k in ("before", "open", "closed")}, {s["before"]["x"]})
 
+    def test_closing_lightbox_keeps_scroll_position(self):
+        """點只露出一半的截圖，關掉燈箱後要停在原本的位置，不可為了對焦把頁面捲走"""
+        for rel, r in self.data["pages"].items():
+            if r["shift"]:
+                with self.subTest(page=rel):
+                    self.assertGreater(r["shift"]["before"]["y"], 0)
+                    self.assertEqual(r["shift"]["closed"]["y"], r["shift"]["before"]["y"])
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
