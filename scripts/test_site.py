@@ -506,6 +506,21 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertEqual(ld["context"], "https://schema.org")
                     self.assertTrue(ld["type"])
 
+    def test_language_switch_keeps_section_and_works_without_js(self):
+        """切換語言要停在同一段（中英頁 id 相同），頁首不帶 hash；沒有 JS 時是一般連結"""
+        for rel, r in self.data["pages"].items():
+            en = rel.startswith("en/")
+            path = "/" + (rel[3:] if en else "en/" + rel).replace("index.html", "")
+            lang = r["langSwitch"]
+            with self.subTest(page=rel):
+                self.assertEqual(lang["ids"], self.data["pages"][rel[3:] if en else "en/" + rel]["langSwitch"]["ids"], "中英頁段落 id 不同")
+                self.assertEqual((lang["top"]["path"], lang["top"]["hash"]), (path, ""))
+                for sec, got in lang["byHash"].items():
+                    self.assertEqual((got["path"], got["hash"], got["visible"]), (path, "#" + sec, True))
+                if lang["scrolled"]:
+                    self.assertEqual(lang["scrolled"]["hash"], "#" + lang["ids"][-1], "捲到別段後還帶著舊的 hash")
+                self.assertTrue(lang["noJsHref"].endswith(path), lang["noJsHref"])
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

@@ -4,7 +4,8 @@
 // 2. 同一頁載入後（含 JS 補上的屬性、燈箱）html lang、title、所有 aria-label／alt／placeholder／title 屬性，給測試比對語系
 // 3. 瀏覽器裡 JSON.parse 每個 application/ld+json
 // 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
-import { openBrowser } from './cdp.mjs';
+// 5. 語言鈕：停在頁首、點過章節、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
+import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
 const WITH_GTA6 = process.argv.includes('gta6');
@@ -59,6 +60,33 @@ const probePage = async rel => {
   return r;
 };
 
+// 語言鈕：在每個有 id 的段落按下去，要到另一語言的同一段；頁首則不帶 hash；停用 JS 時是一般連結
+const press = async () => {
+  await evaluate(`document.querySelector('nav a[hreflang]').focus()`);
+  await key('Enter', 13); await sleep(250);
+  return evaluate(`(async () => { for (let i = 0; i < 40 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 50));
+    const e = location.hash && document.getElementById(location.hash.slice(1)), r = e && e.getBoundingClientRect();
+    return { path: location.pathname, hash: location.hash, visible: e ? r.top < innerHeight && r.bottom > 0 : null }; })()`);
+};
+const probeLang = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const open = async hash => goto(`${origin}/${rel}?n=${++n}${hash}`);
+  await open('');
+  const r = { ids: await evaluate(`[...document.querySelectorAll('main [id]')].map(e => e.id)`), byHash: {}, scrolled: null };
+  r.top = await press();
+  for (const id of r.ids) { await open('#' + id); r.byHash[id] = await press(); }
+  // 網址停在第一段，但已經捲到最後一段（點章節之後自己往下捲）
+  if (r.ids.length > 1) {
+    await open('#' + r.ids[0]);
+    await evaluate(`document.getElementById(${JSON.stringify(r.ids.at(-1))}).scrollIntoView()`); await evaluate(frames);
+    r.scrolled = await press();
+  }
+  await send('Emulation.setScriptExecutionDisabled', { value: true });
+  await open(''); r.noJsHref = await evaluate(`document.querySelector('nav a[hreflang]').href`);
+  await send('Emulation.setScriptExecutionDisabled', { value: false });
+  return r;
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -97,7 +125,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();

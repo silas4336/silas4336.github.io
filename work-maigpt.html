@@ -70,6 +70,23 @@
 <p class="disclaim">截圖皆為公司官網上的公開頁面。程式碼屬前雇主所有，未在此公開。</p>
 </div></footer>
 <script>
+/* 切換語言時停在同一段：中英兩頁的 id 相同，點下去才把目前看到的段落接在網址後面；沒有 JS 就是一般連結 */
+(function(){
+  var a=document.querySelector("nav a[hreflang]"); if(!a) return;
+  var base=a.getAttribute("href");
+  a.addEventListener("click",function(){
+    var line=innerHeight*.4, cur="", want=location.hash.slice(1), keep=false;
+    Array.prototype.forEach.call(document.querySelectorAll("main [id]"),function(e){
+      var r=e.getBoundingClientRect();
+      if(scrollY>100 && r.top<line) cur=e.id; /* 還在頁首就不帶 */
+      if(e.id===want && r.top<innerHeight && r.bottom>line) keep=true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */
+    });
+    if(keep) cur=want;
+    a.setAttribute("href", base+(cur ? "#"+cur : ""));
+  });
+})();
+</script>
+<script>
 (function(){
   var b=document.getElementById("themeToggle"); if(!b) return;
   function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "☀" : "☾"; }
