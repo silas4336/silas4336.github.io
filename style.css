@@ -172,8 +172,9 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 .lb[hidden]{display:none}
 .lb img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
   border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default}
-.lb-x{position:fixed; top:12px; right:16px; z-index:1; background:none; border:0;
-  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; min-width:44px; min-height:44px; cursor:pointer; opacity:.7}
-.lb-x:hover,.lb-x:focus-visible{opacity:1}
-.lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px; border-radius:6px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
+/* 寬截圖會延伸到按鈕底下，白底截圖上的白色叉叉看不見，所以墊一塊深色圓底 */
+.lb-x{position:fixed; top:12px; right:16px; z-index:1; background:rgba(0,0,0,.72); border:0; border-radius:50%;
+  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; min-width:44px; min-height:44px; cursor:pointer}
+.lb-x:hover,.lb-x:focus-visible{background:#000}
+.lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
 html.lb-open nav{visibility:hidden}

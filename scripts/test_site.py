@@ -360,6 +360,17 @@ class A11yTest(unittest.TestCase):
                 tag = re.search(r"<a\b[^>]*\bhreflang=[^>]*>", f.read())[0]
                 self.assertIn('aria-label="中文版"' if rel.startswith("en/") else 'aria-label="English version"', tag)
 
+    def test_lightbox_close_button_visible_on_white_screenshot(self):
+        """寬截圖會延伸到關閉鈕底下；白色叉叉要有夠深的底，疊在純白圖上對比仍 ≥ 4.5"""
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            rule = re.search(r"\.lb-x\{([^}]*)\}", f.read())[1]
+        bg = re.search(r"background:rgba\(0,0,0,([\d.]+)\)", rule)
+        self.assertIsNotNone(bg, "關閉鈕沒有深色底")
+        self.assertNotIn("opacity", rule)
+        v = 1 - float(bg[1])  # 疊在白色上的灰階值
+        lum = v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+        self.assertGreaterEqual(1.05 / (lum + .05), 4.5)
+
     def test_css_skip_link_and_touch_targets(self):
         with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
             css = f.read()
