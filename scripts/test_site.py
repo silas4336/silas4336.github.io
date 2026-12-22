@@ -616,6 +616,12 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(page=rel):
                 self.assertEqual(r["print"], {"theme": "dark", "bg": "rgb(255, 255, 255)", "ink": "rgb(21, 25, 28)", "floating": []})
 
+    def test_nav_text_readable_over_any_screenshot(self):
+        for page, r in self.data["pages"].items():
+            with self.subTest(page=page):
+                self.assertEqual(len(r["navContrast"]), 4)
+                self.assertGreaterEqual(min(r["navContrast"].values()), 4.5, r["navContrast"])
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

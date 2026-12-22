@@ -8,6 +8,7 @@
 // 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
 // 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
+// 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -156,6 +157,22 @@ const probePrint = async rel => {
   return r;
 };
 
+// 導覽列浮在截圖上：兩種主題、底下是全黑或全白時，文字與實際疊出來的底色的對比（WCAG 算法）
+const probeNavContrast = async rel => {
+  await goto(`${origin}/${rel}?n=${++n}`);
+  return evaluate(`(() => {
+    const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const mix = (...colors) => { for (const c of colors) { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); } return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const out = {}, off = document.head.appendChild(document.createElement('style')); off.textContent = '*{transition:none!important}';
+    for (const theme of ['dark', 'light']) for (const under of ['#000', '#fff']) {
+      document.documentElement.dataset.theme = theme;
+      const bg = lum(mix(under, getComputedStyle(document.querySelector('nav')).backgroundColor));
+      out[theme + ' ' + under] = Math.min(...[...document.querySelectorAll('nav a,nav button')].map(e => { const fg = lum(mix(getComputedStyle(e).color)); return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05); }));
+    }
+    return out; })()`);
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -194,7 +211,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();
