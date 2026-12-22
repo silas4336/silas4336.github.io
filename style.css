@@ -179,6 +179,9 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 .lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
 html.lb-open nav{visibility:hidden}
 
+/* 關掉 JavaScript 時主題鈕按了沒反應、截圖也點不開：不要露出按鈕和放大游標 */
+@media (scripting:none){#themeToggle{display:none} .frame img{cursor:auto}}
+
 /* 列印／存成 PDF：浮動導覽列會印在每一頁上蓋住內文；紙上一律用淺色那組值，選了深色主題也不印成整頁黑底 */
 @media print{
   :root,:root[data-theme]{color-scheme:light;

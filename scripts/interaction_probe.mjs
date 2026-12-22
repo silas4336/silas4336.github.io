@@ -92,6 +92,7 @@ const probeLang = async rel => {
   }
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   await open(''); r.noJsHref = await evaluate(`document.querySelector('nav a[hreflang]').href`);
+  r.noJsDead = await evaluate(`({ toggle: getComputedStyle(document.getElementById('themeToggle')).display, zoom: [...document.querySelectorAll('.frame img')].filter(e => getComputedStyle(e).cursor === 'zoom-in').length })`);
   await send('Emulation.setScriptExecutionDisabled', { value: false });
   return r;
 };

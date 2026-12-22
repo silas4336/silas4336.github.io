@@ -606,6 +606,11 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertGreater(r["shift"]["before"]["y"], 0)
                     self.assertEqual(r["shift"]["closed"]["y"], r["shift"]["before"]["y"])
 
+    def test_without_js_no_control_pretends_to_work(self):
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["langSwitch"]["noJsDead"], {"toggle": "none", "zoom": 0})
+
     def test_print_hides_floating_nav_and_uses_light_colors(self):
         for rel, r in self.data["pages"].items():
             with self.subTest(page=rel):
