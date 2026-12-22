@@ -269,6 +269,9 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(pc.metas.get(req, "").strip(), f"{rel} 缺少 {req}")
             self.assertEqual(pc.metas["og:url"], expected, rel + " og:url 不符")
             self.assertEqual(pc.metas.get("og:locale"), "en_US" if rel.startswith("en/") else "zh_TW", rel + " og:locale")
+            for req in ("og:image:alt", "twitter:image:alt"):
+                self.assertIn("Silas Chen", pc.metas.get(req, ""), f"{rel} 缺少 {req}")
+                self.assertEqual(bool(re.search(r"[一-鿿]", pc.metas[req])), not rel.startswith("en/"), f"{rel} {req} 語言不對")
             og_img = pc.metas["og:image"]
             if og_img.startswith("https://silas4336.github.io/"):
                 self.assertTrue(os.path.exists(os.path.join(ROOT, og_img[len("https://silas4336.github.io/"):])), rel + " og:image 檔案不存在")
