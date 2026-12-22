@@ -334,6 +334,15 @@ class LinkAndStructuredDataTest(unittest.TestCase):
                 self.assertIn("Silas Chen", (data["name"], data["alternateName"]))
 
 
+class HomeNavTest(unittest.TestCase):
+    def test_home_nav_scrolls_in_place(self):
+        """首頁網址是 / 與 /en/，導覽列寫 index.html#work 會變成另一個網址而整頁重新載入"""
+        for rel in ("index.html", "en/index.html"):
+            with self.subTest(page=rel), open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                nav = re.search(r"<nav\b.*?</nav>", f.read(), re.S)[0]
+                self.assertEqual([h for h in re.findall(r'href="([^"]+)"', nav) if "#" in h], ["#work", "#side", "#experience"])
+
+
 class A11yTest(unittest.TestCase):
     """2026-12-09：主站 12 頁要有 <main id="main"> 地標與「跳到主要內容」連結；手機觸控目標至少 44px"""
 
