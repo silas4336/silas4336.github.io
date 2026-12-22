@@ -572,6 +572,16 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(h["open"], [True] * 5)
                 self.assertEqual(h["close"], [False] * 5)
 
+    def test_opening_lightbox_does_not_shift_page_sideways(self):
+        """桌機開燈箱會藏起捲軸，頁面變寬，背景內容不可跟著往右移"""
+        moved = {rel: r["shift"] for rel, r in self.data["pages"].items() if r["shift"]}
+        self.assertEqual(len(moved), 10)
+        for rel, s in moved.items():
+            with self.subTest(page=rel):
+                self.assertGreater(s["before"]["bar"], 0, "這個瀏覽器沒有佔寬度的捲軸，這項等於沒測")
+                self.assertEqual([s[k]["open"] for k in ("before", "open", "closed")], [False, True, False])
+                self.assertEqual({s[k]["x"] for k in ("before", "open", "closed")}, {s["before"]["x"]})
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

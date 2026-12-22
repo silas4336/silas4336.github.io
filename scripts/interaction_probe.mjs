@@ -6,7 +6,7 @@
 // 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
 // 5. 語言鈕：停在頁首、點過章節、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
 // 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
-// 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次
+// 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -106,6 +106,21 @@ const probeHold = async rel => {
   return r;
 };
 
+// 桌機有捲軸時：點一張上緣被切掉的截圖，記錄開燈箱前、開著、關掉後的捲動位置與標題左緣
+const probeLightboxShift = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await goto(`${origin}/${rel}?n=${++n}`);
+  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
+  await evaluate(`(() => { const r = document.querySelector('.frame img').getBoundingClientRect(); scrollBy(0, r.top + r.height * .6); })()`); await evaluate(frames);
+  const at = () => evaluate(`({ open: !document.getElementById('lb').hidden, y: scrollY, x: document.querySelector('h1').getBoundingClientRect().left, bar: innerWidth - document.documentElement.clientWidth })`);
+  const r = { before: await at() };
+  const p = await evaluate(`(() => { const r = document.querySelector('.frame img').getBoundingClientRect(); return { x: r.left + 30, y: r.bottom / 2 }; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
+  await evaluate(frames); r.open = await at();
+  await key('Escape', 27); r.closed = await at();
+  return r;
+};
+
 // 主題：alive 代表真的是 bfcache 還原的同一份頁面，不是重新載入（重新載入本來就會讀到新主題，測不出問題）
 const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').textContent, color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
 const probeTheme = async rel => {
@@ -162,7 +177,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();

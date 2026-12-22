@@ -121,9 +121,10 @@
   var big=lb.querySelector("img"), last=null;
   function open(el){ last=el; big.src=el.currentSrc||el.src; big.alt=el.alt||"";
     lb.hidden=false; document.documentElement.classList.add("lb-open");
+    document.body.style.paddingRight=Math.max(0,innerWidth-document.documentElement.clientWidth)+"px"; /* 捲軸藏起來會讓頁面變寬，補回那段寬度，背景才不會往右移 */
     document.body.style.overflow="hidden"; lb.querySelector(".lb-x").focus(); }
   function close(){ lb.hidden=true; big.removeAttribute("src"); document.documentElement.classList.remove("lb-open");
-    document.body.style.overflow=""; if(last) last.focus(); }
+    document.body.style.overflow=document.body.style.paddingRight=""; if(last) last.focus(); }
   Array.prototype.forEach.call(document.querySelectorAll(".frame img"),function(el){
     el.tabIndex=0; el.setAttribute("role","button");
     el.addEventListener("click",function(){ open(el); });
