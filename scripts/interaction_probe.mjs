@@ -9,6 +9,7 @@
 // 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
 // 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
+// 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -173,6 +174,18 @@ const probeNavContrast = async rel => {
     return out; })()`);
 };
 
+// 瀏覽器預設字級放大到 200%（32px）的手機：導覽列每一顆都要在畫面內，內文要跟著變大，捲到底時頁尾不被導覽列蓋住
+const probeBigText = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await goto(`${origin}/${rel}?n=${++n}`);
+  const body = await evaluate(`parseFloat(getComputedStyle(document.body).fontSize)`);
+  await evaluate(`document.head.appendChild(document.createElement('style')).textContent = 'html{font-size:200%}'`); await evaluate(frames);
+  await evaluate(`scrollTo(0, document.documentElement.scrollHeight)`); await evaluate(frames);
+  return { body, ...await evaluate(`({ big: parseFloat(getComputedStyle(document.body).fontSize), vw: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth,
+    off: [...document.querySelectorAll('nav a,nav button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.textContent),
+    gap: document.querySelector('nav').getBoundingClientRect().top - document.querySelector('.disclaim').getBoundingClientRect().bottom })`) };
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -211,7 +224,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();

@@ -622,6 +622,15 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(len(r["navContrast"]), 4)
                 self.assertGreaterEqual(min(r["navContrast"].values()), 4.5, r["navContrast"])
 
+    def test_large_browser_font_keeps_nav_on_screen(self):
+        for page, r in self.data["pages"].items():
+            with self.subTest(page=page):
+                b = r["bigText"]
+                self.assertEqual((b["body"], b["big"]), (16, 32), "內文要跟著瀏覽器字級變大")
+                self.assertEqual(b["off"], [], "導覽列有按鈕跑出畫面")
+                self.assertLessEqual(b["scrollW"], b["vw"])
+                self.assertGreaterEqual(b["gap"], 0, "頁尾被導覽列蓋住")
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
