@@ -5,6 +5,7 @@
 // 3. 瀏覽器裡 JSON.parse 每個 application/ld+json
 // 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
 // 5. 語言鈕：停在頁首、點過章節、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
+// 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -87,6 +88,24 @@ const probeLang = async rel => {
   return r;
 };
 
+// 主題：alive 代表真的是 bfcache 還原的同一份頁面，不是重新載入（重新載入本來就會讀到新主題，測不出問題）
+const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').textContent, alive: window.__alive === 1 })`;
+const probeTheme = async rel => {
+  await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`localStorage.removeItem('theme')`);
+  await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`window.__alive = 1`);
+  const r = { before: await evaluate(THEME) };
+  await goto(`${origin}/${rel.endsWith('work-crm.html') ? 'index.html' : 'work-crm.html'}?n=${++n}`);
+  await evaluate(`document.getElementById('themeToggle').click()`); r.set = await evaluate(THEME);
+  await evaluate(`void setTimeout(() => history.back(), 0)`); await sleep(400);
+  r.path = await evaluate(`location.pathname`); r.back = await evaluate(THEME);
+  // 同源 iframe 改 localStorage，外層頁會收到真的 storage 事件，等同別的分頁切換
+  await evaluate(`new Promise(ok => { const f = document.createElement('iframe'); f.src = '/style.css'; f.onload = () => {
+    f.contentWindow.localStorage.setItem('theme', ${JSON.stringify(r.before.theme)}); setTimeout(() => { f.remove(); ok(); }, 100); }; document.body.append(f); })`);
+  r.otherTab = await evaluate(THEME);
+  await evaluate(`localStorage.removeItem('theme')`);
+  return r;
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -125,7 +144,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();

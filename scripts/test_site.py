@@ -526,6 +526,16 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertEqual(lang["scrolled"]["hash"], "#" + lang["ids"][-1], "捲到別段後還帶著舊的 hash")
                 self.assertTrue(lang["noJsHref"].endswith(path), lang["noJsHref"])
 
+    def test_theme_follows_choice_made_on_another_page_or_tab(self):
+        for rel, r in self.data["pages"].items():
+            t = r["theme"]
+            with self.subTest(page=rel):
+                self.assertEqual(t["path"], "/" + rel)
+                self.assertTrue(t["back"]["alive"], "沒有走到 bfcache 還原，這項等於沒測")
+                self.assertNotEqual(t["before"]["theme"], t["set"]["theme"])
+                self.assertEqual((t["back"]["theme"], t["back"]["icon"]), (t["set"]["theme"], t["set"]["icon"]), "按上一頁後還是舊主題")
+                self.assertEqual((t["otherTab"]["theme"], t["otherTab"]["icon"]), (t["before"]["theme"], t["before"]["icon"]), "別的分頁換主題沒跟上")
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
