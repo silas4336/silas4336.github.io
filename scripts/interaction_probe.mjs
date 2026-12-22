@@ -6,6 +6,7 @@
 // 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
 // 5. 語言鈕：停在頁首、點過章節、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
 // 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
+// 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -88,6 +89,23 @@ const probeLang = async rel => {
   return r;
 };
 
+// 按住 Enter：第一下之後都是 autoRepeat，回報每一下之後燈箱開著沒
+const holdEnter = async () => {
+  const seen = [], ev = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
+  for (let i = 0; i < 5; i++) { await send('Input.dispatchKeyEvent', { type: 'keyDown', ...ev, text: '\r', autoRepeat: i > 0 }); seen.push(await evaluate(`!document.getElementById('lb').hidden`)); }
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev });
+  return seen;
+};
+const probeHold = async rel => {
+  await goto(`${origin}/${rel}?n=${++n}`);
+  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
+  await evaluate(`document.querySelector('.frame img').focus()`);
+  const r = { open: await holdEnter() };
+  await evaluate(`document.querySelector('.lb-x').focus()`);
+  r.close = await holdEnter();
+  return r;
+};
+
 // 主題：alive 代表真的是 bfcache 還原的同一份頁面，不是重新載入（重新載入本來就會讀到新主題，測不出問題）
 const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').textContent, color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
 const probeTheme = async rel => {
@@ -144,7 +162,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();

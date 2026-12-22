@@ -544,6 +544,14 @@ class InteractionHeadlessTest(unittest.TestCase):
                     s = r["theme"][step]
                     self.assertEqual("rgb({}, {}, {})".format(*bytes.fromhex(s["color"][1:])), s["bg"])
 
+    def test_holding_enter_does_not_flicker_lightbox(self):
+        held = {rel: r["hold"] for rel, r in self.data["pages"].items() if r["hold"]}
+        self.assertEqual(len(held), 10)
+        for rel, h in held.items():
+            with self.subTest(page=rel):
+                self.assertEqual(h["open"], [True] * 5)
+                self.assertEqual(h["close"], [False] * 5)
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

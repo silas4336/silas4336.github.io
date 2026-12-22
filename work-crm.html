@@ -135,9 +135,11 @@
     el.tabIndex=0; el.setAttribute("role","button");
     el.addEventListener("click",function(){ open(el); });
     el.addEventListener("keydown",function(e){
-      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(el); } });
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(!e.repeat) open(el); } });
   });
   lb.addEventListener("click",close);
+  /* 按住 Enter 不放會一直重複觸發：焦點剛移到關閉鈕就又被關掉，畫面一直閃 */
+  lb.addEventListener("keydown",function(e){ if(e.repeat && (e.key==="Enter"||e.key===" ")) e.preventDefault(); });
   document.addEventListener("keydown",function(e){ if(lb.hidden) return;
     if(e.key==="Escape") close();
     else if(e.key==="Tab"){ e.preventDefault(); lb.querySelector(".lb-x").focus(); } });
