@@ -326,6 +326,8 @@ class LinkAndStructuredDataTest(unittest.TestCase):
                 canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)[1]
                 self.assertEqual(data["url"], canonical)
                 self.assertIn("https://github.com/silas4336", data["sameAs"])
+                linkedin = set(re.findall(r'href="(https://www\.linkedin\.com/[^"]+)"', raw))
+                self.assertEqual(linkedin, {u for u in data["sameAs"] if "linkedin.com" in u}, "sameAs 要和頁面上的 LinkedIn 連結一致")
                 self.assertIn("Silas Chen", (data["name"], data["alternateName"]))
 
 
