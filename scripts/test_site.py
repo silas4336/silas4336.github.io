@@ -536,6 +536,14 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual((t["back"]["theme"], t["back"]["icon"]), (t["set"]["theme"], t["set"]["icon"]), "按上一頁後還是舊主題")
                 self.assertEqual((t["otherTab"]["theme"], t["otherTab"]["icon"]), (t["before"]["theme"], t["before"]["icon"]), "別的分頁換主題沒跟上")
 
+    def test_theme_color_matches_page_background(self):
+        """手機瀏覽器網址列的顏色要跟著頁面底色，淺色主題不能還是黑的"""
+        for rel, r in self.data["pages"].items():
+            for step in ("before", "set", "back", "otherTab"):
+                with self.subTest(page=rel, step=step):
+                    s = r["theme"][step]
+                    self.assertEqual("rgb({}, {}, {})".format(*bytes.fromhex(s["color"][1:])), s["bg"])
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

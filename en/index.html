@@ -101,7 +101,8 @@
 <script>
 (function(){
   var b=document.getElementById("themeToggle"); if(!b) return;
-  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "\u2600" : "\u263e"; }
+  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "\u2600" : "\u263e";
+    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme==="light" ? "#FBFAF8" : "#0A0E11"; } /* 手機瀏覽器的網址列顏色，等於 style.css 的 --bg */
   paint();
   var mq=matchMedia("(prefers-color-scheme: light)");
   if(mq.addEventListener) mq.addEventListener("change",function(){
