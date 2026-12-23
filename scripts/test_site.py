@@ -682,6 +682,10 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(page=rel):
                 self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
 
+    def test_gta6_shows_while_font_host_is_stuck(self):
+        f = self.data["gta6Fonts"]
+        self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

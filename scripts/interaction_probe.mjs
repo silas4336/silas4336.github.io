@@ -233,7 +233,7 @@ const probeZoom = async rel => {
 };
 
 // 字型主機不回應：請求扣住不放，最多等 3 秒看內容有沒有畫出來；之後才放行，確認晚到的字型樣式有套用
-const probeStuckFonts = async rel => {
+const probeStuckFonts = async (rel, ready = `!!document.querySelector('h1')`) => {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const url = `${origin}/${rel}?n=${++n}`;
   holdExternal();
@@ -241,9 +241,9 @@ const probeStuckFonts = async rel => {
   let painted = false;
   for (let i = 0; i < 30 && !painted; i++) {
     await sleep(100);
-    painted = await evaluate(`location.href === ${JSON.stringify(url)} && !!document.querySelector('h1') && performance.getEntriesByName('first-contentful-paint').length > 0`);
+    painted = await evaluate(`location.href === ${JSON.stringify(url)} && ${ready} && performance.getEntriesByName('first-contentful-paint').length > 0`);
   }
-  const toggled = painted && await evaluate(`(() => { const d = document.documentElement.dataset, a = d.theme, b = document.getElementById('themeToggle'); b.click(); const c = d.theme; b.click(); return a !== c; })()`);
+  const toggled = painted && await evaluate(`(() => { const d = document.documentElement.dataset, a = d.theme, b = document.getElementById('themeToggle'); if (!b) return null; b.click(); const c = d.theme; b.click(); return a !== c; })()`);
   const sheets = await releaseExternal(':root{--late-font:1}');
   let applied = false;
   for (let i = 0; i < 30 && !applied; i++) { await sleep(50); applied = await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--late-font') === '1'`); }
@@ -289,7 +289,7 @@ let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].errors = [...errors]; }
-  if (WITH_GTA6) out.gta6 = await probeGta6();
+  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();
 }
