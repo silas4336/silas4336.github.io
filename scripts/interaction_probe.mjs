@@ -4,7 +4,7 @@
 // 2. 同一頁載入後（含 JS 補上的屬性、燈箱）html lang、title、所有 aria-label／alt／placeholder／title 屬性，給測試比對語系
 // 3. 瀏覽器裡 JSON.parse 每個 application/ld+json
 // 4. gta6/ 的搜尋與篩選欄位（390px 手機）：貼入超長、含 HTML 的字串，不可變成元素或執行、不撐破版面
-// 5. 語言鈕：停在頁首、點過章節、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
+// 5. 語言鈕：停在頁首、點過章節（手機與直放平板）、捲到別段後各切換一次，記錄落在哪個網址與段落；關掉 JS 時連結照常可用
 // 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
 // 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
@@ -93,6 +93,10 @@ const probeLang = async rel => {
     await evaluate(`scrollBy(0, document.getElementById(${JSON.stringify(r.ids[1])}).getBoundingClientRect().top - innerHeight * .9)`); await evaluate(frames);
     r.scrolledUp = await press();
   }
+  // 直放平板：畫面高，短的段落底下會同時露出下一段的開頭，仍要停在點的那一段
+  await send('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: true });
+  r.tablet = {};
+  for (const id of r.ids) { await open('#' + id); r.tablet[id] = await press(); }
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   await open(''); r.noJsHref = await evaluate(`document.querySelector('nav a[hreflang]').href`);
   r.noJsDead = await evaluate(`({ toggle: getComputedStyle(document.getElementById('themeToggle')).display, zoom: [...document.querySelectorAll('.frame img')].filter(e => getComputedStyle(e).cursor === 'zoom-in').length })`);

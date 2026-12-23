@@ -84,11 +84,11 @@
   var a=document.querySelector("nav a[hreflang]"); if(!a) return;
   var base=a.getAttribute("href");
   a.addEventListener("click",function(){
-    var line=innerHeight*.4, cur="", want=location.hash.slice(1), keep=false,
+    var line=innerHeight*.4, cur="", first=false, want=location.hash.slice(1), keep=false,
         atEnd=scrollY+innerHeight>document.documentElement.scrollHeight-100;
     Array.prototype.forEach.call(document.querySelectorAll("main [id]"),function(e){
       var r=e.getBoundingClientRect();
-      if(scrollY>100 && r.top<line) cur=e.id; /* 還在頁首就不帶 */
+      if(scrollY>100 && r.top<line && !first){ cur=e.id; first=r.top>-20; } /* 還在頁首就不帶；平板上同時看得到兩段開頭時以上面那段為準，不然每切一次就往下跳一段 */
       if(atEnd && e.id===want && r.top<innerHeight && r.bottom>line) keep=true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */
     });
     if(keep) cur=want;
