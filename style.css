@@ -170,8 +170,8 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 .frame img:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .lb{position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.92);
   display:flex; align-items:center; justify-content:center; padding:28px; cursor:zoom-out}
-/* 手機：留白 28px 會讓「放大」後比頁面上的截圖還小。直放左右貼滿、上下讓出關閉鈕的高度；橫放高度最缺，整個用滿 */
-@media (max-width:620px){.lb{padding:60px 0}}
+/* 手機與展開的摺疊機：留白 28px 會讓「放大」後比頁面上的截圖還小（頁面寬 727px 以下都是）。直放左右貼滿、上下讓出關閉鈕的高度；橫放高度最缺，整個用滿 */
+@media (max-width:760px){.lb{padding:60px 0}}
 @media (max-height:480px){.lb{padding:0}}
 .lb[hidden]{display:none}
 .lb img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;

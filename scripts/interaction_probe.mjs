@@ -11,7 +11,7 @@
 // 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
 // 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
 // 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
-// 12. 手機直放與橫放：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
+// 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -215,7 +215,7 @@ const probeCrops = async rel => {
 // 手機燈箱：每張截圖在頁面上與燈箱裡實際畫出來的寬度（object-fit:contain 的左右留白不算），以及直放時關閉鈕有沒有蓋到圖
 const probeZoom = async rel => {
   const out = {};
-  for (const [name, width, height] of [['portrait', 390, 844], ['landscape', 844, 390]]) {
+  for (const [name, width, height] of [['portrait', 390, 844], ['landscape', 844, 390], ['foldable', 673, 841]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     await goto(`${origin}/${rel}?n=${++n}`);
     out[name] = await evaluate(`(async () => { const list = [];
