@@ -135,11 +135,13 @@
 (function(){
   var lb=document.getElementById("lb"); if(!lb) return;
   var big=lb.querySelector("img"), last=null;
+  /* 燈箱開著時背景不給讀屏讀到（aria-modal 不是每個瀏覽器都會擋） */
+  function shade(on){ Array.prototype.forEach.call(document.querySelectorAll(".skip,nav,main,footer"),function(e){ e.inert=on; }); }
   function open(el){ last=el; big.src=el.currentSrc||el.src; big.alt=el.alt||"";
     lb.hidden=false; document.documentElement.classList.add("lb-open");
     document.body.style.paddingRight=Math.max(0,innerWidth-document.documentElement.clientWidth)+"px"; /* 捲軸藏起來會讓頁面變寬，補回那段寬度，背景才不會往右移 */
-    document.body.style.overflow="hidden"; lb.querySelector(".lb-x").focus(); }
-  function close(){ lb.hidden=true; big.removeAttribute("src"); document.documentElement.classList.remove("lb-open");
+    document.body.style.overflow="hidden"; lb.querySelector(".lb-x").focus(); shade(true); }
+  function close(){ shade(false); lb.hidden=true; big.removeAttribute("src"); document.documentElement.classList.remove("lb-open");
     document.body.style.overflow=document.body.style.paddingRight=""; if(last) last.focus({preventScroll:true}); } /* 點只露出一半的截圖，關掉時不要把頁面捲走 */
   Array.prototype.forEach.call(document.querySelectorAll(".frame img"),function(el){
     el.tabIndex=0; el.setAttribute("role","button");

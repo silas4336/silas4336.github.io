@@ -715,6 +715,17 @@ class InteractionHeadlessTest(unittest.TestCase):
         f = self.data["gta6Fonts"]
         self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
 
+    def test_screen_reader_stays_inside_open_lightbox(self):
+        """aria-modal 不是每個瀏覽器都會擋：燈箱開著時背景要退出無障礙樹，關掉後恢復"""
+        trees = {rel: r["lightboxTree"] for rel, r in self.data["pages"].items() if r["lightboxTree"]}
+        self.assertEqual(len(trees), 10)
+        for rel, t in trees.items():
+            with self.subTest(page=rel):
+                self.assertEqual(t["open"], ["button Close" if rel.startswith("en/") else "button 關閉"])
+                self.assertGreater(len(t["before"]), 5)
+                self.assertEqual(t["closed"], t["before"])
+                self.assertTrue(t["focusBack"])
+
     def test_gta6_back_closes_enlarged_screenshot(self):
         """放大截圖時按上一頁：燈箱跟著關掉，不蓋在換掉的頁面上"""
         b = self.data["gta6Back"]
