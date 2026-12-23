@@ -632,6 +632,13 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertGreaterEqual(b["gap"], 0, "頁尾被導覽列蓋住")
                 self.assertLessEqual(b["skip"], 0, "還沒按 Tab，跳過連結就在頁首露出一截")
 
+    def test_cropped_screenshots_show_content(self):
+        self.assertTrue(self.data["pages"]["index.html"]["crops"] and self.data["pages"]["work-crm.html"]["crops"])
+        for page, r in self.data["pages"].items():
+            for name, rows in r["crops"].items():
+                with self.subTest(page=page, image=name):
+                    self.assertGreaterEqual(rows, 15, "縮圖露出來的那一塊幾乎是空白")
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

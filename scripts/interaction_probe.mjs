@@ -10,6 +10,7 @@
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
 // 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
 // 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
+// 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -187,6 +188,25 @@ const probeBigText = async rel => {
     gap: document.querySelector('nav').getBoundingClientRect().top - document.querySelector('.disclaim').getBoundingClientRect().bottom })`) };
 };
 
+// 裁切顯示（object-fit:cover）的截圖：把實際露出來的那一塊縮成 160×100，算有幾列看得到東西（同一列明暗差超過 40）
+const probeCrops = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await goto(`${origin}/${rel}?n=${++n}`);
+  return evaluate(`(async () => {
+    const out = {}, c = Object.assign(document.createElement('canvas'), { width: 160, height: 100 }), cx = c.getContext('2d', { willReadFrequently: true });
+    for (const i of document.querySelectorAll('.frame img,.thumb img')) {
+      const cs = getComputedStyle(i); if (cs.objectFit !== 'cover') continue;
+      i.loading = 'eager'; await i.decode();
+      const s = Math.max(i.clientWidth / i.naturalWidth, i.clientHeight / i.naturalHeight), w = i.clientWidth / s, h = i.clientHeight / s;
+      const [px, py] = cs.objectPosition.split(' ').map(v => parseFloat(v) / 100);
+      cx.drawImage(i, (i.naturalWidth - w) * px, (i.naturalHeight - h) * py, w, h, 0, 0, 160, 100);
+      const d = cx.getImageData(0, 0, 160, 100).data; let rows = 0;
+      for (let y = 0; y < 100; y++) { let lo = 255, hi = 0; for (let x = 0; x < 160; x++) { const g = d[(y * 160 + x) * 4 + 1]; lo = Math.min(lo, g); hi = Math.max(hi, g); } if (hi - lo > 40) rows++; }
+      out[i.getAttribute('src').split('/').pop()] = rows;
+    }
+    return out; })()`);
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -225,7 +245,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();
