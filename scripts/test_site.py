@@ -174,6 +174,22 @@ class SiteTest(unittest.TestCase):
                     missing.append(f"{os.path.relpath(page, ROOT)} → {ref}")
         self.assertEqual(missing, [], "找不到的連結／圖片")
 
+    def test_previous_and_next_project_links_agree(self):
+        """作品頁底部：A 的「下一個專案」是 B 時，B 的「上一個專案」要回到 A，而且照首頁的排列順序"""
+        for folder in ("", "en/"):
+            def read(name):
+                with open(os.path.join(ROOT, folder + name), encoding="utf-8") as f:
+                    return f.read()
+            order = list(dict.fromkeys(re.findall(r'<a class="row[^"]*" href="(work-[a-z]+\.html)"', read("index.html"))))
+            found = 0
+            for page in order:
+                for href, text in re.findall(r'<a class="back" href="(work-[a-z]+\.html)">([^<]*)</a>', read(page)):
+                    found += 1
+                    step = -1 if "←" in text else 1
+                    with self.subTest(page=folder + page, link=text):
+                        self.assertEqual(href, order[order.index(page) + step])
+            self.assertEqual(found, 3)
+
     def test_sitemap_matches_main_pages(self):
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             xml = f.read()
