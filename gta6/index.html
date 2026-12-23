@@ -4016,8 +4016,9 @@ document.addEventListener("click", e => {
   if (full !== img.src) { const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.onload = () => { big.src = full; }; pre.src = full; }
   const lb = h("div", { class: "lb", role: "dialog", "aria-modal": "true", "aria-label": "放大檢視" }, big,
     h("button", { class: "x", type: "button", "aria-label": "關閉", text: "✕" }));
-  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); document.removeEventListener("keydown", onKey); };
+  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); document.removeEventListener("keydown", onKey); removeEventListener("hashchange", close); };
   const onKey = ev => { if (ev.key === "Escape") close(); };
+  addEventListener("hashchange", close); // 開著時按上一頁：畫面已經換頁，燈箱不能還蓋在上面
   lb.addEventListener("click", ev => { if (ev.target === big) big.classList.toggle("zoom"); else close(); });
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock"); document.body.append(lb);

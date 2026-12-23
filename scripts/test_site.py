@@ -715,6 +715,13 @@ class InteractionHeadlessTest(unittest.TestCase):
         f = self.data["gta6Fonts"]
         self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
 
+    def test_gta6_back_closes_enlarged_screenshot(self):
+        """放大截圖時按上一頁：燈箱跟著關掉，不蓋在換掉的頁面上"""
+        b = self.data["gta6Back"]
+        self.assertEqual((b["open"]["lb"], b["open"]["lock"]), (1, True), b)
+        self.assertNotEqual(b["back"]["hash"], b["open"]["hash"])
+        self.assertEqual((b["back"]["lb"], b["back"]["lock"]), (0, False), b)
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
