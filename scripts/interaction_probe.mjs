@@ -13,6 +13,7 @@
 // 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
 // 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
 // 13. 字型主機一直不回應：內容照樣要畫出來、主題鈕能按；字型樣式晚到時要套用
+// 14. 桌機 1280×720 放大到 400%（等於 320×180）：往下讀時導覽列不可浮著蓋住內文，回到頁首仍完整看得到；200% 時照常浮著
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -250,6 +251,22 @@ const probeStuckFonts = async (rel, ready = `!!document.querySelector('h1')`) =>
   return { painted, toggled, sheets, applied };
 };
 
+// 瀏覽器放大：導覽列在頁首與捲到中段時，佔掉畫面高度的幾成
+const probeBrowserZoom = async rel => {
+  const out = {};
+  for (const [zoom, width, height] of [[200, 640, 360], [400, 320, 180]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: zoom / 100, mobile: false });
+    await goto(`${origin}/${rel}?n=${++n}`);
+    out[zoom] = await evaluate(`(async () => { const nav = document.querySelector('nav'), share = () => { const r = nav.getBoundingClientRect();
+        return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / innerHeight; };
+      const r = nav.getBoundingClientRect(), vw = document.documentElement.clientWidth, top = share();
+      const fits = r.left >= 0 && r.right <= vw && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= vw;
+      const covers = document.querySelector('main').firstElementChild.getBoundingClientRect().top < r.bottom && getComputedStyle(nav).position !== 'fixed';
+      scrollTo({ top: 600, behavior: 'instant' }); await ${frames}; return { top, fits, covers, reading: share() }; })()`);
+  }
+  return out;
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -288,7 +305,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();

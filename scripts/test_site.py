@@ -682,6 +682,17 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(page=rel):
                 self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
 
+    def test_nav_does_not_cover_text_at_400_percent_zoom(self):
+        """1280×720 放大到 400% 只剩 320×180：導覽列留在頁首，不浮在內文上；200% 照常浮著"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                z = r["browserZoom"]
+                self.assertTrue(z["200"]["fits"] and z["400"]["fits"], z)
+                self.assertFalse(z["400"]["covers"], "導覽列壓在頁首內容上")
+                self.assertGreater(z["400"]["top"], 0)
+                self.assertEqual(z["400"]["reading"], 0)
+                self.assertGreater(z["200"]["reading"], 0)
+
     def test_gta6_shows_while_font_host_is_stuck(self):
         f = self.data["gta6Fonts"]
         self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
