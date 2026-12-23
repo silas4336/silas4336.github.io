@@ -52,12 +52,13 @@ export async function openBrowser() {
   // 攔下的請求若在換頁時已被瀏覽器取消，放行／擋下會回錯；另記在 netErrors（不算頁面錯誤），不默默吞掉
   const netErrors = [];
   const settle = p => p.catch(e => { if (!closing) netErrors.push(e.message); });
-  let closing = false;
+  let closing = false, held = null; // held：外部請求先扣著不回應，模擬連不上或很慢的字型主機
   listeners.add(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     if (m.method === 'Fetch.requestPaused') {
       const { requestId, request } = m.params;
       if (request.url.startsWith(origin + '/')) settle(send('Fetch.continueRequest', { requestId }));
+      else if (held) held.push(m.params);
       else settle(send('Fetch.failRequest', { requestId, errorReason: 'Failed' }));
     }
   });
@@ -84,5 +85,14 @@ export async function openBrowser() {
     try { rmSync(dir, { recursive: true, force: true }); } catch (e) { console.error(`暫存資料夾沒刪掉（Windows 可能還鎖著）：${dir}：${e.code || e.message}`); }
   };
   const setOffline = v => { offline = v; if (v) server.closeAllConnections(); }; // 模擬斷網：本機伺服器直接斷線，連 Service Worker 發的請求也收不到
-  return { origin, setOffline, send, evaluate, goto, key, errors, netErrors, close };
+  const holdExternal = () => { held = []; };
+  // 放行扣住的請求：樣式表回傳指定的 CSS，其他照常擋下；回傳扣了幾份樣式表
+  const releaseExternal = async css => {
+    const list = held; held = null;
+    await Promise.all(list.map(({ requestId, resourceType }) => settle(resourceType === 'Stylesheet'
+      ? send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/css' }], body: Buffer.from(css).toString('base64') })
+      : send('Fetch.failRequest', { requestId, errorReason: 'Failed' }))));
+    return list.filter(r => r.resourceType === 'Stylesheet').length;
+  };
+  return { origin, setOffline, holdExternal, releaseExternal, send, evaluate, goto, key, errors, netErrors, close };
 }

@@ -676,6 +676,12 @@ class InteractionHeadlessTest(unittest.TestCase):
                             self.assertFalse(s["covered"], "關閉鈕蓋住截圖")
         self.assertEqual(seen, 132)
 
+    def test_page_shows_while_font_host_is_stuck(self):
+        """Google Fonts 連不上或很慢時，內容照樣畫出來、主題鈕能按，不是整頁空白；字型樣式晚到時仍會套用"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

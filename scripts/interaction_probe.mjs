@@ -12,11 +12,12 @@
 // 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
 // 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
 // 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
+// 13. 字型主機一直不回應：內容照樣要畫出來、主題鈕能按；字型樣式晚到時要套用
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
 const WITH_GTA6 = process.argv.includes('gta6');
-const { origin, send, evaluate, goto, key, errors, close } = await openBrowser();
+const { origin, send, evaluate, goto, key, errors, holdExternal, releaseExternal, close } = await openBrowser();
 const frames = 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))';
 
 // 可聚焦且看得見的元素（DOM 順序）；存進 window.__tabbable，之後每個 Tab 停點回報自己在清單的第幾個
@@ -231,6 +232,24 @@ const probeZoom = async rel => {
   return out;
 };
 
+// 字型主機不回應：請求扣住不放，最多等 3 秒看內容有沒有畫出來；之後才放行，確認晚到的字型樣式有套用
+const probeStuckFonts = async rel => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const url = `${origin}/${rel}?n=${++n}`;
+  holdExternal();
+  await send('Page.navigate', { url });
+  let painted = false;
+  for (let i = 0; i < 30 && !painted; i++) {
+    await sleep(100);
+    painted = await evaluate(`location.href === ${JSON.stringify(url)} && !!document.querySelector('h1') && performance.getEntriesByName('first-contentful-paint').length > 0`);
+  }
+  const toggled = painted && await evaluate(`(() => { const d = document.documentElement.dataset, a = d.theme, b = document.getElementById('themeToggle'); b.click(); const c = d.theme; b.click(); return a !== c; })()`);
+  const sheets = await releaseExternal(':root{--late-font:1}');
+  let applied = false;
+  for (let i = 0; i < 30 && !applied; i++) { await sleep(50); applied = await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--late-font') === '1'`); }
+  return { painted, toggled, sheets, applied };
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -269,7 +288,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();
