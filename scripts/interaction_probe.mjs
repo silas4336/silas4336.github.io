@@ -14,6 +14,7 @@
 // 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
 // 13. 字型主機一直不回應：內容照樣要畫出來、主題鈕能按；字型樣式晚到時要套用
 // 14. 桌機 1280×720 放大到 400%（等於 320×180）：往下讀時導覽列不可浮著蓋住內文，回到頁首仍完整看得到；200% 時照常浮著
+// 15. 截圖載不到時點開燈箱：替代文字在深色遮罩上要看得清楚（兩種主題）
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -267,6 +268,26 @@ const probeBrowserZoom = async rel => {
   return out;
 };
 
+// 截圖載不到：燈箱只剩替代文字，量它跟遮罩（疊在頁面底色上）的對比
+const probeBrokenShot = async rel => {
+  await goto(`${origin}/${rel}?n=${++n}`);
+  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
+  return evaluate(`(async () => {
+    const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const mix = (...colors) => { for (const c of colors) { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); } return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const el = document.querySelector('.frame img'), lb = document.getElementById('lb'), big = lb.querySelector('img'), out = {};
+    el.loading = 'eager'; await new Promise(ok => { el.onerror = ok; el.src = 'assets/not-there.webp'; });
+    for (const theme of ['dark', 'light']) {
+      document.documentElement.dataset.theme = theme;
+      await new Promise(ok => { big.onerror = ok; el.click(); });
+      const bg = lum(mix(getComputedStyle(document.body).backgroundColor, getComputedStyle(lb).backgroundColor)), fg = lum(mix(getComputedStyle(big).color));
+      out[theme] = { shown: big.naturalWidth === 0 && big.alt === el.alt && big.getBoundingClientRect().width > 40, contrast: (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) };
+      document.querySelector('.lb-x').click();
+    }
+    return out; })()`);
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -305,7 +326,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].brokenShot = await probeBrokenShot(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();

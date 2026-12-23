@@ -693,6 +693,16 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(z["400"]["reading"], 0)
                 self.assertGreater(z["200"]["reading"], 0)
 
+    def test_lightbox_alt_text_readable_when_image_fails(self):
+        """截圖載不到時燈箱只剩替代文字，兩種主題都要看得清楚"""
+        shots = {rel: r["brokenShot"] for rel, r in self.data["pages"].items() if r["brokenShot"]}
+        self.assertEqual(len(shots), 10)
+        for rel, r in shots.items():
+            for theme in ("dark", "light"):
+                with self.subTest(page=rel, theme=theme):
+                    self.assertTrue(r[theme]["shown"], r)
+                    self.assertGreaterEqual(r[theme]["contrast"], 4.5)
+
     def test_gta6_shows_while_font_host_is_stuck(self):
         f = self.data["gta6Fonts"]
         self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))

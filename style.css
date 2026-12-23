@@ -180,7 +180,8 @@ a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radi
 @media (max-height:480px){.lb{padding:0}}
 .lb[hidden]{display:none}
 .lb img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
-  border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default}
+  border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default;
+  color:#fff} /* 圖片載不到時會顯示替代文字；遮罩固定是深色，淺色主題的深色字會看不見 */
 /* 寬截圖會延伸到按鈕底下，白底截圖上的白色叉叉看不見，所以墊一塊深色圓底 */
 .lb-x{position:fixed; top:12px; right:16px; z-index:1; background:rgba(0,0,0,.72); border:0; border-radius:50%;
   color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; min-width:44px; min-height:44px; cursor:pointer}
