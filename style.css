@@ -30,8 +30,8 @@ a{color:inherit}
 .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.68rem;
   letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
 
-/* 跳到主要內容：平常藏起來，按 Tab 第一下才出現 */
-.skip{position:absolute; left:16px; top:-60px; z-index:100; padding:10px 16px; border-radius:8px;
+/* 跳到主要內容：平常藏起來，按 Tab 第一下才出現（藏的距離跟著字級走，字級設很大時才不會露出一截） */
+.skip{position:absolute; left:16px; top:-6rem; z-index:100; padding:10px 16px; border-radius:8px;
   background:var(--accent); color:var(--bg); text-decoration:none; font-size:.9rem}
 .skip:focus{top:16px}
 main:focus{outline:none}

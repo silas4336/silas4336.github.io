@@ -9,7 +9,7 @@
 // 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
 // 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
-// 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大
+// 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -180,8 +180,9 @@ const probeBigText = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
   const body = await evaluate(`parseFloat(getComputedStyle(document.body).fontSize)`);
   await evaluate(`document.head.appendChild(document.createElement('style')).textContent = 'html{font-size:200%}'`); await evaluate(frames);
+  const skip = await evaluate(`document.querySelector('.skip').getBoundingClientRect().bottom + scrollY`);
   await evaluate(`scrollTo(0, document.documentElement.scrollHeight)`); await evaluate(frames);
-  return { body, ...await evaluate(`({ big: parseFloat(getComputedStyle(document.body).fontSize), vw: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth,
+  return { body, skip, ...await evaluate(`({ big: parseFloat(getComputedStyle(document.body).fontSize), vw: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth,
     off: [...document.querySelectorAll('nav a,nav button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.textContent),
     gap: document.querySelector('nav').getBoundingClientRect().top - document.querySelector('.disclaim').getBoundingClientRect().bottom })`) };
 };

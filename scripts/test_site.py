@@ -630,6 +630,7 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(b["off"], [], "導覽列有按鈕跑出畫面")
                 self.assertLessEqual(b["scrollW"], b["vw"])
                 self.assertGreaterEqual(b["gap"], 0, "頁尾被導覽列蓋住")
+                self.assertLessEqual(b["skip"], 0, "還沒按 Tab，跳過連結就在頁首露出一截")
 
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
