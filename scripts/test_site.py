@@ -646,6 +646,20 @@ class InteractionHeadlessTest(unittest.TestCase):
                 with self.subTest(page=page, image=name):
                     self.assertGreaterEqual(rows, 15, "縮圖露出來的那一塊幾乎是空白")
 
+    def test_lightbox_really_enlarges_on_phones(self):
+        """手機點開截圖要比頁面上的大（裁切顯示的除外，那是為了看全圖）；直放時關閉鈕不蓋住圖"""
+        seen = 0
+        for rel, r in self.data["pages"].items():
+            for way, shots in r["zoom"].items():
+                for s in shots:
+                    seen += 1
+                    with self.subTest(page=rel, way=way, src=s["src"]):
+                        if not s["cropped"]:
+                            self.assertGreater(s["big"], s["page"])
+                        if way == "portrait":
+                            self.assertFalse(s["covered"], "關閉鈕蓋住截圖")
+        self.assertEqual(seen, 88)
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

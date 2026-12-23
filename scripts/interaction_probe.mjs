@@ -11,6 +11,7 @@
 // 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
 // 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
 // 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
+// 12. 手機直放與橫放：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -211,6 +212,25 @@ const probeCrops = async rel => {
     return out; })()`);
 };
 
+// 手機燈箱：每張截圖在頁面上與燈箱裡實際畫出來的寬度（object-fit:contain 的左右留白不算），以及直放時關閉鈕有沒有蓋到圖
+const probeZoom = async rel => {
+  const out = {};
+  for (const [name, width, height] of [['portrait', 390, 844], ['landscape', 844, 390]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await goto(`${origin}/${rel}?n=${++n}`);
+    out[name] = await evaluate(`(async () => { const list = [];
+      for (const i of document.querySelectorAll('.frame img')) {
+        i.loading = 'eager'; await i.decode();
+        const page = getComputedStyle(i).objectFit === 'contain' ? Math.min(i.clientWidth, i.clientHeight * i.naturalWidth / i.naturalHeight) : i.clientWidth;
+        i.click(); const big = document.querySelector('.lb img'); await big.decode();
+        const b = big.getBoundingClientRect(), x = document.querySelector('.lb-x').getBoundingClientRect();
+        list.push({ src: i.getAttribute('src').split('/').pop(), page, big: b.width, cropped: getComputedStyle(i).objectFit === 'cover', covered: b.right > x.left && b.top < x.bottom });
+        document.querySelector('.lb-x').click();
+      } return list; })()`);
+  }
+  return out;
+};
+
 // gta6：每個搜尋／篩選欄位貼入 5000 字含 HTML 的字串
 const PAYLOAD = '<img src=x onerror="window.__xss=1"><script>window.__xss=2<\/script>"\'&<b>粗</b>' + '長'.repeat(2400) + ' ' + 'x'.repeat(2500);
 const FIELD = `(async () => {
@@ -249,7 +269,7 @@ const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].errors = [...errors]; }
+  for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].errors = [...errors]; }
   if (WITH_GTA6) out.gta6 = await probeGta6();
 } finally {
   await close();
