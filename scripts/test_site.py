@@ -682,6 +682,14 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(page=rel):
                 self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
 
+    def test_page_shows_while_font_host_is_stuck_without_js(self):
+        """關掉 JavaScript 又連不上字型主機：內容照樣先出現（主題鈕沒有作用是預期的）"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                f = r["stuckFontsNoJs"]
+                self.assertEqual((f["painted"], f["applied"]), (True, True), f)
+                self.assertGreaterEqual(f["sheets"], 1)
+
     def test_nav_does_not_cover_text_at_400_percent_zoom(self):
         """1280×720 放大到 400% 只剩 320×180：導覽列留在頁首，不浮在內文上；200% 照常浮著"""
         for rel, r in self.data["pages"].items():
