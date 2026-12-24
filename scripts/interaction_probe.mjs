@@ -17,6 +17,7 @@
 // 15. 截圖載不到時點開燈箱：替代文字在深色遮罩上要看得清楚（兩種主題）
 // 16. gta6：開著放大的截圖按上一頁，燈箱要跟著關掉，不可蓋在換掉的頁面上，頁面也要能捲動
 // 17. 燈箱開著時，讀屏讀得到的只有燈箱：背景的標題、連結、截圖鈕都不在無障礙樹裡；關掉後要全部回來
+// 18. gta6 用鍵盤開關彈出層（閱讀設定、防雷、時間軸、筆記、放大截圖）：焦點要進去、Tab 不跑到背後、關掉後回到原本的按鈕
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -354,12 +355,34 @@ const probeGta6Back = async () => {
   return { open, back: await state() };
 };
 
+// gta6 的彈出層：把焦點放在開啟鈕上按 Enter，連按 Tab 記錄焦點有沒有跑到彈出層外面，再按 Esc 看焦點回到哪
+const probeGta6Layers = async () => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await goto(`${origin}/gta6/?n=${++n}#/book/1`);
+  await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (document.querySelector('.shot img') || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
+  const out = {};
+  for (const [name, opener, layer] of [['閱讀設定', '#aa', '.sheet'], ['防雷', '#spoilBtn', '.sheet'], ['時間軸', '.rb-cur', '.rb-drawer'], ['筆記', '.rcard-f .rbtn:not(.f-done)', '.sheet'], ['放大截圖', '.shot img', '.lb']]) {
+    await evaluate(`(() => { const e = window.__opener = document.querySelector(${JSON.stringify(opener)}); if (e.matches('img')) e.src = '../og-v2.jpg'; /* 外部圖片一律攔下，換成站內的圖才不會變成「載入失敗」鈕 */ e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); })()`);
+    const focusable = await evaluate('document.activeElement === window.__opener');
+    await key('Enter', 13);
+    const at = () => evaluate(`(() => { const l = document.querySelector(${JSON.stringify(layer)}), a = document.activeElement; return !l ? 'closed' : l.contains(a) ? 'in' : a === document.body ? 'body' : 'out'; })()`);
+    const start = await at(), stops = [];
+    for (let i = 0; i < 12; i++) { await key('Tab', 9); stops.push(await at()); }
+    const before = await evaluate('location.hash + scrollY'); await key('ArrowRight', 39); await sleep(150);
+    const still = before === await evaluate('location.hash + scrollY');
+    await key('Escape', 27);
+    out[name] = { focusable, start, stops: [...new Set(stops)].sort(), still, end: await at(), back: await evaluate('document.activeElement === window.__opener'),
+      inert: await evaluate(`document.querySelectorAll('[inert]').length`) };
+  }
+  return out;
+};
+
 const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].stuckFontsNoJs = await probeStuckFontsNoJs(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].brokenShot = await probeBrokenShot(rel); out.pages[rel].lightboxTree = await probeLightboxTree(rel); out.pages[rel].errors = [...errors]; }
-  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
+  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();
 }

@@ -1346,6 +1346,18 @@ function toast(msg, label, fn, opts) {
   setTimeout(() => t.remove(), 5200);
 }
 
+/* 彈出層開著時，鍵盤與讀屏都不能跑到背後那頁；關掉後焦點回到原本按的地方。提示訊息（.toast）不鎖，上面的按鈕照樣能按 */
+function trapFocus(first, ...layer) {
+  const from = document.activeElement;
+  const off = [...document.body.children].filter(el => !layer.includes(el) && !el.inert && !el.matches("script,.toast"));
+  off.forEach(el => { el.inert = true; });
+  first.focus({ preventScroll: true });
+  return () => {
+    off.forEach(el => { el.inert = false; });
+    if (from && from !== document.body && from.isConnected) from.focus({ preventScroll: true });
+  };
+}
+
 let closeSheet = null;
 function sheet(title, body, onClose) {
   if (closeSheet) closeSheet();
@@ -1355,14 +1367,16 @@ function sheet(title, body, onClose) {
       h("button", { class: "ib", type: "button", "aria-label": "關閉", onclick: close, text: "✕" })),
     h("div", { class: "sh-b" }, body));
   const onKey = e => { if (e.key === "Escape") close(); };
+  let release = null;
   function close() {
-    back.remove(); panel.remove(); document.documentElement.classList.remove("lock");
+    back.remove(); panel.remove(); document.documentElement.classList.remove("lock"); release();
     document.removeEventListener("keydown", onKey); closeSheet = null; onClose && onClose();
   }
   back.addEventListener("click", close);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock");
   document.body.append(back, panel);
+  release = trapFocus($(".sh-h .ib", panel), back, panel);
   closeSheet = close;
   return close;
 }
@@ -1507,6 +1521,8 @@ function mkShot(blk, i) {
     fig.replaceChildren(); fig.classList.remove("ok"); fig.classList.add("loading");
     const img = new Image();
     img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.loading = "lazy"; img.alt = "任務流程截圖";
+    img.tabIndex = 0; img.setAttribute("role", "button"); img.setAttribute("aria-label", "放大任務流程截圖");
+    img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) img.click(); } });
     img.addEventListener("load", () => { fig.classList.remove("loading"); fig.classList.add("ok"); });
     img.addEventListener("error", () => {
       fig.classList.remove("loading"); fig.replaceChildren(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
@@ -1745,14 +1761,16 @@ function openTimelineDrawer() {
   const drawer = h("aside", { class: "rb-drawer", role: "dialog", "aria-modal": "true", "aria-label": "章節時間軸" },
     ...buildTimelineContent(bookChap, true));
   const onKey = e => { if (e.key === "Escape") close(); };
+  let release = null;
   function close() {
-    back.remove(); drawer.remove(); document.documentElement.classList.remove("lock");
+    back.remove(); drawer.remove(); document.documentElement.classList.remove("lock"); release();
     document.removeEventListener("keydown", onKey); closeTimeline = null;
   }
   back.addEventListener("click", close);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock");
   document.body.append(back, drawer);
+  release = trapFocus($(".rb-tl-head .ib", drawer), back, drawer);
   closeTimeline = close;
   scrollTimelineItemVisible($(".rb-tl-item.is-cur", drawer), true);
 }
@@ -2050,6 +2068,7 @@ function renderNodeCard(m, opts = {}) {
   const memoBtn = h("button", { class: "rbtn", type: "button", onclick: () => openMemoSheet(m, syncMemo) });
   const syncMemo = () => {
     const txt = state.memos[m.id] || "";
+    if (memoSlot.contains(document.activeElement)) memoBtn.focus({ preventScroll: true }); // 「編輯」鈕會重畫，焦點先移到工具列的筆記鈕
     memoSlot.replaceChildren();
     if (txt) {
       memoSlot.append(h("div", { class: "m-memo" },
@@ -4016,12 +4035,15 @@ document.addEventListener("click", e => {
   if (full !== img.src) { const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.onload = () => { big.src = full; }; pre.src = full; }
   const lb = h("div", { class: "lb", role: "dialog", "aria-modal": "true", "aria-label": "放大檢視" }, big,
     h("button", { class: "x", type: "button", "aria-label": "關閉", text: "✕" }));
-  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); document.removeEventListener("keydown", onKey); removeEventListener("hashchange", close); };
+  let release = null;
+  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); release(); document.removeEventListener("keydown", onKey); removeEventListener("hashchange", close); };
   const onKey = ev => { if (ev.key === "Escape") close(); };
   addEventListener("hashchange", close); // 開著時按上一頁：畫面已經換頁，燈箱不能還蓋在上面
   lb.addEventListener("click", ev => { if (ev.target === big) big.classList.toggle("zoom"); else close(); });
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock"); document.body.append(lb);
+  lb.addEventListener("keydown", ev => { if (ev.repeat && (ev.key === "Enter" || ev.key === " ")) ev.preventDefault(); }); // 按住 Enter 不放：不要剛打開就又關掉
+  release = trapFocus($(".x", lb), lb);
 });
 
 /* ───── 路由 ───── */
@@ -4122,7 +4144,7 @@ $("#aa").addEventListener("click", () => sheet("閱讀設定", controls(false)))
 
 /* 鍵盤左右鍵與手機左右滑：在路書頁切換上下節點 */
 addEventListener("keydown", e => {
-  if (view.dataset.v !== "book" || e.target.closest("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (view.dataset.v !== "book" || closeSheet || closeTimeline || $(".lb") || e.target.closest("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowLeft") stepNode(-1);
   else if (e.key === "ArrowRight") stepNode(1);
 });

@@ -733,6 +733,19 @@ class InteractionHeadlessTest(unittest.TestCase):
         self.assertNotEqual(b["back"]["hash"], b["open"]["hash"])
         self.assertEqual((b["back"]["lb"], b["back"]["lock"]), (0, False), b)
 
+    def test_gta6_layers_keep_keyboard_focus_inside(self):
+        """鍵盤開啟彈出層：焦點進去、Tab 不跑到背後那頁、左右鍵不換背後的關卡，Esc 關掉後焦點回到開啟它的按鈕"""
+        layers = self.data["gta6Layers"]
+        self.assertEqual(len(layers), 5)
+        for name, r in layers.items():
+            with self.subTest(layer=name):
+                self.assertTrue(r["focusable"], "鍵盤到不了")
+                self.assertEqual(r["start"], "in")
+                self.assertNotIn("out", r["stops"])  # body＝走出網頁到瀏覽器自己的按鈕，正常
+                self.assertIn("in", r["stops"])
+                self.assertTrue(r["still"])
+                self.assertEqual((r["end"], r["back"], r["inert"]), ("closed", True, 0))
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
