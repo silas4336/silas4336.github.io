@@ -746,6 +746,16 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertTrue(r["still"])
                 self.assertEqual((r["end"], r["back"], r["inert"]), ("closed", True, 0))
 
+    def test_gta6_small_text_readable_in_every_theme(self):
+        """gta6 的標籤、按鈕等小字在深色、淺色、跟著系統的淺色下對比都要夠"""
+        themes = self.data["gta6Contrast"]
+        self.assertEqual(len(themes), 3)
+        for theme, routes in themes.items():
+            for route, r in routes.items():
+                with self.subTest(theme=theme, route=route):
+                    self.assertGreater(r["measured"], 10)
+                    self.assertEqual(r["low"], {})
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

@@ -18,6 +18,7 @@
 // 16. gta6：開著放大的截圖按上一頁，燈箱要跟著關掉，不可蓋在換掉的頁面上，頁面也要能捲動
 // 17. 燈箱開著時，讀屏讀得到的只有燈箱：背景的標題、連結、截圖鈕都不在無障礙樹裡；關掉後要全部回來
 // 18. gta6 用鍵盤開關彈出層（閱讀設定、防雷、時間軸、筆記、放大截圖）：焦點要進去、Tab 不跑到背後、關掉後回到原本的按鈕
+// 19. gta6 各頁在深色、手動淺色、跟著系統的淺色下，小字跟底色的對比（漸層底、刻意淡掉的已標記步驟不量）
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -377,12 +378,53 @@ const probeGta6Layers = async () => {
   return out;
 };
 
+// gta6 每一頁看得見的文字：把每層底色疊起來，再把透明度算進字色，列出對比不夠的（key＝標籤與 class，值＝最低對比與例字）
+const LOW_CONTRAST = `(() => {
+  const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const mix = (colors, last = 1) => { cx.globalAlpha = 1; colors.forEach((c, i) => { cx.globalAlpha = i === colors.length - 1 ? last : 1; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); }); return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const low = {}; let measured = 0;
+  for (const e of document.querySelectorAll('body *')) {
+    if (![...e.childNodes].some(x => x.nodeType === 3 && x.data.trim()) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('.sd,:disabled')) continue;
+    const layers = []; let opacity = 1, gradient = false;
+    for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); opacity *= +s.opacity; if (s.backgroundImage !== 'none') { gradient = true; break; } layers.unshift(s.backgroundColor); }
+    if (gradient) continue;
+    measured++;
+    const s = getComputedStyle(e), size = parseFloat(s.fontSize), a = lum(mix(['#fff', ...layers])), b = lum(mix(['#fff', ...layers, s.color], opacity));
+    const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), key = e.tagName + '.' + e.className;
+    if (ratio < (size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5) && !(low[key]?.[0] <= ratio)) low[key] = [+ratio.toFixed(2), e.textContent.trim().slice(0, 16)];
+  }
+  return { measured, low };
+})()`;
+const probeGta6Contrast = async () => {
+  const out = {};
+  for (const [name, theme, scheme] of [['深色', 'dark', 'dark'], ['淺色', 'light', 'dark'], ['跟著系統的淺色', 'auto', 'light']]) {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: scheme }] });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // 桌機才看得到左側時間軸
+    await goto(`${origin}/style.css`);
+    await evaluate(`localStorage.setItem('gta6.theme', '"${theme}"'); localStorage.setItem('gta6.spoil', '"off"')`);
+    await goto(`${origin}/gta6/?n=${++n}#/`);
+    await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (window.CODEX || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
+    out[name] = {};
+    for (const route of ['#/', '#/book/1', '#/ch/1', '#/checklists', '#/checklists?t=trophy', '#/endings', '#/secrets', '#/codes', '#/wiki', '#/eggs', '#/settings']) {
+      await evaluate(`location.hash = ${JSON.stringify(route)}`); await sleep(150);
+      // 第一關標成完成、第一個清單項目打勾：完成狀態的顏色也要量到
+      if (route === '#/book/1') await evaluate(`document.querySelector('.chkbtn[aria-pressed=false]')?.click(); document.querySelector('.toast')?.remove()`);
+      if (route === '#/') await evaluate(`document.getElementById('offline').hidden = false`);
+      await evaluate(frames);
+      out[name][route] = await evaluate(LOW_CONTRAST);
+    }
+  }
+  await goto(`${origin}/style.css`); await evaluate('localStorage.clear()');
+  return out;
+};
+
 const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].stuckFontsNoJs = await probeStuckFontsNoJs(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].brokenShot = await probeBrokenShot(rel); out.pages[rel].lightboxTree = await probeLightboxTree(rel); out.pages[rel].errors = [...errors]; }
-  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
+  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Contrast = await probeGta6Contrast(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();
 }
