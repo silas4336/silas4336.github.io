@@ -3845,19 +3845,30 @@ function buildIndex() {
       push({ k: "u", g: "o", ch: 0, date: day.date, it }, [day.date, it.tag, it.text].filter(Boolean).map(plain).join(" "), 1)));
   }
 }
+/* 把原文換成搜尋比對用的寫法（同 norm＋compactQ），並記住每個字對回原文的哪裡：1,200 找得到 1200、「…」變三個點，位置都不會跑掉 */
+function foldText(text) {
+  let q = "", i = 0; const from = [], to = [];
+  for (const ch of text) {
+    for (const c of norm(ch).split("")) { q += c; from.push(i); to.push(i + ch.length); }
+    i += ch.length;
+  }
+  let out = "", last = 0; const start = [], end = [];
+  const keep = (a, b) => { out += q.slice(a, b); start.push(...from.slice(a, b)); end.push(...to.slice(a, b)); };
+  for (const m of q.matchAll(/(?<=\d),(?=\d)|(?<=\d)\s+(?=[萬千百億])/g)) { keep(last, m.index); last = m.index + m[0].length; }
+  keep(last, q.length);
+  return { q: out, start, end };
+}
 function snippet(text, terms) {
-  const n = norm(text);
-  let at = -1;
-  for (const t of terms) { const i = n.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
-  const from = Math.max(0, at - 18), to = Math.min(text.length, from + 92);
-  const part = text.slice(from, to), pn = norm(part);
-  const out = h("p", {}); if (from > 0) out.append("…");
-  const marks = [];
-  terms.forEach(t => { let i = pn.indexOf(t); while (i >= 0) { marks.push([i, i + t.length]); i = pn.indexOf(t, i + t.length); } });
+  const f = foldText(text), marks = [];
+  terms.map(compactQ).filter(Boolean).forEach(t => {
+    for (let i = f.q.indexOf(t); i >= 0; i = f.q.indexOf(t, i + t.length)) marks.push([f.start[i], f.end[i + t.length - 1]]);
+  });
   marks.sort((a, b) => a[0] - b[0]);
-  let p = 0;
-  for (const [a, b] of marks) { if (a < p) continue; out.append(part.slice(p, a), h("mark", { text: part.slice(a, b) })); p = b; }
-  out.append(part.slice(p)); if (to < text.length) out.append("…");
+  const from = Math.max(0, (marks.length ? marks[0][0] : 0) - 18), to = Math.min(text.length, from + 92);
+  const out = h("p", {}); if (from > 0) out.append("…");
+  let p = from;
+  for (const [a, b] of marks) { if (a < p || b > to) continue; out.append(text.slice(p, a), h("mark", { text: text.slice(a, b) })); p = b; }
+  out.append(text.slice(p, to)); if (to < text.length) out.append("…");
   return out;
 }
 function hitLink(e, terms) {

@@ -112,11 +112,41 @@ const probePrint = async () => {
   return out;
 };
 
+// 搜尋結果的摘要：要看得到找到的那一段，標亮的字要真的是搜尋的字（回傳沒標亮的筆數與標錯的字）
+const probeSearch = async () => {
+  const out = {};
+  await openWith({ spoil: '"off"' }, '#/search'); await until('window.CODEX');
+  for (const q of ['傑森', '$1,200', '1200', '…', '警用 無線電']) {
+    out[q] = await evaluate(`(async () => { const i = document.querySelector('input[type=search]'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 400));
+      const fold = s => s.normalize('NFKC').toLowerCase().replace(/(?<=\\d),(?=\\d)/g, ''), terms = fold(i.value).split(' '), hits = [...document.querySelectorAll('.hit')];
+      return { hits: hits.length, unmarked: hits.filter(h => !h.querySelector('mark')).length, wrong: [...new Set(hits.flatMap(h => [...h.querySelectorAll('mark')].map(m => m.textContent)).filter(t => !terms.includes(fold(t))))].slice(0, 5) }; })()`);
+  }
+  return out;
+};
+
+// 桌機放大到 400%（1280×720 只剩 320×180）：往下讀時，固定的列不可把內文蓋掉；回到頁首仍按得到
+const probeZoom = async () => {
+  const out = {};
+  for (const [name, width, height] of [['200%', 640, 360], ['400%', 320, 180]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await openWith({ spoil: '"off"' }, '#/book/1'); await sleep(300);
+    out[name] = await evaluate(`(async () => {
+      const top = [...document.querySelectorAll('.top,.nav,.rb-bar')].map(e => e.getBoundingClientRect());
+      const apart = top.every((a, i) => top.every((b, j) => i >= j || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)), h1 = document.querySelector('#view h1').getBoundingClientRect();
+      const r = { apart, titleClear: top.every(b => b.top >= h1.bottom || b.bottom <= h1.top), sideways: document.documentElement.scrollWidth > innerWidth };
+      scrollTo(0, 900); await new Promise(ok => setTimeout(ok, 200));
+      r.covered = +([...Array(innerHeight).keys()].filter(y => document.elementFromPoint(innerWidth / 2, y)?.closest('.top,.nav,.rb-bar')).length / innerHeight).toFixed(2);
+      return r; })()`);
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  return out;
+};
+
 const out = {};
 try {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const [name, fn] of Object.entries({ badData: probeBadData, full: probeFull, tabs: probeTabs, restore: probeRestore, focus: probeFocus, print: probePrint })) out[name] = await fn();
+  for (const [name, fn] of Object.entries({ badData: probeBadData, full: probeFull, tabs: probeTabs, restore: probeRestore, focus: probeFocus, print: probePrint, search: probeSearch, zoom: probeZoom })) out[name] = await fn();
 } finally {
   await close();
 }

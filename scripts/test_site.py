@@ -928,6 +928,16 @@ class Gta6HeadlessTest(unittest.TestCase):
                 self.assertGreater(r["ink"], 10)
 
 
+    def test_search_summary_shows_and_marks_the_match(self):
+        """搜尋「1200」「$1,200」時，每一筆的摘要都看得到那個數字；標亮的字就是搜尋的字，不會偏掉"""
+        rows = self.data["search"]
+        self.assertEqual(len(rows), 5)
+        for q, r in rows.items():
+            with self.subTest(q=q):
+                self.assertGreater(r["hits"], 0)
+                self.assertEqual((r["unmarked"], r["wrong"]), (0, []))
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
