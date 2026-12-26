@@ -1557,6 +1557,16 @@ function missionRow(m, o = {}) {
       h("span", {}, ico("check"))));
 }
 
+/* 重畫會把剛按的按鈕換掉，鍵盤與讀屏的位置會掉回頁首：重畫後把焦點放回同一個位置的按鈕（項目勾完被收掉時就是下一項） */
+function keepFocus(redraw) {
+  const a = document.activeElement, sel = a && view.contains(a) && a.classList[0] ? "button." + a.classList[0] : "";
+  const i = sel ? $$(sel, view).indexOf(a) : -1;
+  redraw();
+  if (i < 0 || a.isConnected) return;
+  const next = $$(sel, view), to = next[Math.min(i, next.length - 1)] || $(".chip[aria-pressed=true]", view);
+  if (to) to.focus({ preventScroll: true });
+}
+
 function toggleDone(id, srcEl) {
   const prevMax = maxAllowedChap();
   const adding = !state.done.has(id);
@@ -1570,7 +1580,7 @@ function toggleDone(id, srcEl) {
     toast(nextMax >= 6 ? "🎉 主線破關！防雷已自動解鎖全部內容" : `🎉 進度推進！防雷已自動解鎖第 ${nextMax} 章`, null, null, { pass: true });
   }
   if (view.dataset.v === "book") { syncBookDone(id); return; }
-  const y = scrollY; route(true); scrollTo(0, y);
+  const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
 }
 
 /* ───── 預先下載圖片與螢幕常亮 ───── */
@@ -3001,13 +3011,13 @@ function codesView(q) {
       const cnt = allCodes.filter(x => x.ch === c).length;
       chChips.append(h("button", { class: "chip", type: "button", "data-cch": String(c),
         "aria-pressed": String(curCh === String(c)),
-        onclick: () => { curCh = String(c); history.replaceState(null, "", "#/codes?ch=" + c); draw(); } },
+        onclick: () => { curCh = String(c); history.replaceState(null, "", "#/codes?ch=" + c); keepFocus(draw); } },
         locked ? `🔒 第${c}章` : `第${c}章`, locked ? null : h("small", { text: String(cnt) })));
     });
     const visCnt = allCodes.filter(x => !chapLocked(x.ch)).length;
     chChips.append(h("button", { class: "chip", type: "button", "data-cch": "all",
       "aria-pressed": String(curCh === "all"),
-      onclick: () => { curCh = "all"; history.replaceState(null, "", "#/codes?ch=all"); draw(); } },
+      onclick: () => { curCh = "all"; history.replaceState(null, "", "#/codes?ch=all"); keepFocus(draw); } },
       "全部", h("small", { text: String(visCnt) })));
   };
 
@@ -3063,7 +3073,7 @@ function codesView(q) {
             row.classList.toggle("done", on); btn.setAttribute("aria-pressed", String(on));
             const op = pool.filter(x => state.col.has(x.id)).length;
             statEl.textContent = `已開過 ${op} / ${pool.length}` + (arr.length < pool.length ? `・顯示 ${arr.length}` : "");
-            if (onlyLeft && on) draw();
+            if (onlyLeft && on) keepFocus(draw);
           } }, h("span", {}, ico("check")));
         const pin = h("button", { class: "code-pin", type: "button", title: "點一下複製密碼", text: it.code,
           onclick: async e => {
@@ -3436,7 +3446,7 @@ function checklistsView(q, defaultTab) {
       const locked = isSelChLocked(k);
       strip.append(h("button", { class: "chip", type: "button", "data-fch": k, "aria-pressed": String(selCh === k),
         text: locked ? `🔒 ${label}` : label,
-        onclick: () => { selCh = k; syncUrl(); onPick(); } }));
+        onclick: () => { selCh = k; syncUrl(); keepFocus(onPick); } }));
     });
     return strip;
   }
@@ -3521,7 +3531,7 @@ function checklistsView(q, defaultTab) {
             h("div", { class: "chap-body" }, items.map(it => renderChkRow(it, { onChange: () => {
               cntEl.textContent = `${chkDoneCount(base)}/${base.length}`;
               syncStat();
-              if (onlyLeft) drawList();
+              if (onlyLeft) keepFocus(drawList);
             } }))));
           body.append(det);
         });

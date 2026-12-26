@@ -20,6 +20,7 @@
 // 18. gta6 用鍵盤開關彈出層（閱讀設定、防雷、時間軸、筆記、放大截圖）：焦點要進去、Tab 不跑到背後、關掉後回到原本的按鈕
 // 19. gta6 各頁在深色、手動淺色、跟著系統的淺色下，小字跟底色的對比（漸層底、刻意淡掉的已標記步驟不量）
 // 20. gta6「頂端」鈕：系統設了減少動態效果時直接到頂，沒設時照常平滑捲動
+// 21. gta6 用鍵盤按章節鈕、打勾：清單重畫後焦點要留在原位（勾完被收掉時到下一項），不可掉回頁首
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -439,12 +440,35 @@ const probeGta6Glide = async () => {
   return out;
 };
 
+const probeGta6KeepFocus = async () => {
+  const out = {};
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await goto(`${origin}/style.css`); await evaluate(`localStorage.clear(); localStorage.setItem('gta6.spoil', '"off"')`);
+  const label = e => `(e => e.getAttribute('aria-label') || e.firstChild?.textContent || e.tagName)(${e})`;
+  for (const [name, route, before, pick] of [
+    ['密碼換章節', '#/codes', '', `document.querySelector('[data-cch="2"]')`],
+    ['清單換章節', '#/checklists', '', `document.querySelector('[data-fch="2"]')`],
+    ['只看未勾時打勾', '#/checklists', '只看未勾', `document.querySelectorAll('#view button.chk')[1]`],
+    ['只看未開過時打勾', '#/codes', '未開過', `document.querySelectorAll('#view button.chk')[1]`],
+    ['任務標成完成', '#/checklists?t=trophy', '', `document.querySelectorAll('#view button.chk')[1]`],
+  ]) {
+    await goto(`${origin}/gta6/?n=${++n}${route}`); await sleep(300);
+    if (before) await evaluate(`[...document.querySelectorAll('#view .chip')].find(b => b.textContent === '${before}').click()`);
+    const third = await evaluate(label(`document.querySelectorAll('#view button.chk')[2]`));
+    const from = await evaluate(`(e => { e.focus(); return ${label('e')}; })(${pick})`);
+    await key('Enter', 13); await evaluate(frames);
+    out[name] = { from, third, gone: !!before, to: await evaluate(label('document.activeElement')) };
+  }
+  await goto(`${origin}/style.css`); await evaluate('localStorage.clear()');
+  return out;
+};
+
 const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].stuckFontsNoJs = await probeStuckFontsNoJs(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].brokenShot = await probeBrokenShot(rel); out.pages[rel].lightboxTree = await probeLightboxTree(rel); out.pages[rel].errors = [...errors]; }
-  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Contrast = await probeGta6Contrast(); out.gta6Glide = await probeGta6Glide(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
+  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Contrast = await probeGta6Contrast(); out.gta6Glide = await probeGta6Glide(); out.gta6KeepFocus = await probeGta6KeepFocus(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();
 }

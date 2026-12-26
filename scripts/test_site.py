@@ -772,6 +772,15 @@ class InteractionHeadlessTest(unittest.TestCase):
         self.assertEqual(g["reduce"]["soon"], 0)
         self.assertGreater(g["no-preference"]["soon"], 0)
 
+    def test_gta6_keyboard_position_survives_redraw(self):
+        """鍵盤按章節鈕、打勾後清單重畫：焦點留在原位，項目被收掉時移到下一項，不掉回頁首"""
+        rows = self.data["gta6KeepFocus"]
+        self.assertEqual(len(rows), 5)
+        for name, r in rows.items():
+            with self.subTest(action=name):
+                self.assertEqual(r["to"].removeprefix("取消完成：").removeprefix("標記完成："),
+                                 (r["third"] if r["gone"] else r["from"]).removeprefix("標記完成："))
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)
