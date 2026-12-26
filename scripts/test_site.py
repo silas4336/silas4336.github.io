@@ -895,6 +895,16 @@ class Gta6HeadlessTest(unittest.TestCase):
                 self.assertGreater(r["text"], 500)
 
 
+    def test_broken_backup_code_keeps_current_progress(self):
+        """備份碼壞掉（某一項型別不對）：說無效，原本的進度原封不動"""
+        r = self.data["restore"]
+        self.assertEqual((r["before"], len(r["tries"])), ("1", 3))
+        for name, t in r["tries"].items():
+            with self.subTest(code=name):
+                self.assertTrue(t["toast"].startswith("備份碼無效"), t)
+                self.assertEqual(t["after"], "1")
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 

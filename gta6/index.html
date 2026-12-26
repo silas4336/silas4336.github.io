@@ -3956,24 +3956,25 @@ function restoreCode(text) {
   const t = String(text || "").trim();
   if (!t.startsWith("GTA6:")) throw new Error("格式不對");
   const o = JSON.parse(fromB64(t.slice(5)));
-  if (o.v !== 1 && o.v !== 2) throw new Error("版本不符");
-  state.done = new Set((o.done || []).map(alias).filter(id => byId[id]));
-  state.fav = new Set((o.fav || []).map(alias).filter(id => byId[id]));
+  if (!o || (o.v !== 1 && o.v !== 2)) throw new Error("版本不符");
+  // 全部讀懂了才換掉現在的進度：讀到一半才發現壞掉的話，原本的進度要原封不動
+  const list = (k, label) => { if (o[k] != null && !Array.isArray(o[k])) throw new Error(label + "資料壞了"); return strList(o[k]); };
+  const done = list("done", "任務").map(alias).filter(id => byId[id]), fav = list("fav", "收藏").map(alias).filter(id => byId[id]);
+  const ticks = list("ticks", "清單"), col = list("col", "收集");
+  state.done = new Set(done); state.fav = new Set(fav); state.ticks = new Set(ticks); state.col = new Set(col);
   state.steps = {};
-  Object.entries(o.steps || {}).forEach(([id, arr]) => {
+  Object.entries(plainObj(o.steps)).forEach(([id, arr]) => {
     id = alias(id);
     const keys = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
     if (byId[id] && keys.length) state.steps[id] = keys;
   });
-  state.ticks = new Set((o.ticks || []).filter(x => typeof x === "string"));
-  state.col = new Set((o.col || []).filter(x => typeof x === "string"));
-  state.pcounts = (o.pcounts && typeof o.pcounts === "object") ? o.pcounts : {};
+  state.pcounts = plainObj(o.pcounts);
   state.memos = {};
-  Object.entries(o.memos || {}).forEach(([id, txt]) => {
+  Object.entries(plainObj(o.memos)).forEach(([id, txt]) => {
     id = alias(id);
     if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
   });
-  if (o.spoil === "auto" || o.spoil === "off" || (Number.isInteger(o.spoil) && o.spoil >= 1 && o.spoil <= 5)) state.spoil = o.spoil;
+  if (okSpoil(o.spoil)) state.spoil = o.spoil;
   if (typeof o.spoilInner === "boolean") state.spoilInner = o.spoilInner;
   const pid = o.pos && alias(o.pos.id);
   state.pos = pid && byId[pid] ? { id: pid, b: Math.max(0, o.pos.b | 0), k: typeof o.pos.k === "string" ? o.pos.k : null, md: o.pos.md === "p" ? "p" : "s", n: o.pos.n | 0 } : null;
