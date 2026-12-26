@@ -19,6 +19,7 @@
 // 17. 燈箱開著時，讀屏讀得到的只有燈箱：背景的標題、連結、截圖鈕都不在無障礙樹裡；關掉後要全部回來
 // 18. gta6 用鍵盤開關彈出層（閱讀設定、防雷、時間軸、筆記、放大截圖）：焦點要進去、Tab 不跑到背後、關掉後回到原本的按鈕
 // 19. gta6 各頁在深色、手動淺色、跟著系統的淺色下，小字跟底色的對比（漸層底、刻意淡掉的已標記步驟不量）
+// 20. gta6「頂端」鈕：系統設了減少動態效果時直接到頂，沒設時照常平滑捲動
 import { openBrowser, sleep } from './cdp.mjs';
 
 const PAGES = process.argv.slice(2).filter(a => !a.startsWith('gta6'));
@@ -420,12 +421,30 @@ const probeGta6Contrast = async () => {
   return out;
 };
 
+const probeGta6Glide = async () => {
+  const out = {};
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  for (const motion of ['no-preference', 'reduce']) {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion }] });
+    await goto(`${origin}/gta6/?n=${++n}#/book/1`); await sleep(500);
+    out[motion] = await evaluate(`(async () => {
+      const btn = [...document.querySelectorAll('.cta button')].find(b => b.textContent.trim() === '頂端');
+      btn.scrollIntoView(); await new Promise(r => setTimeout(r, 300));
+      const from = scrollY; btn.click(); await ${frames};
+      const soon = scrollY; await new Promise(r => setTimeout(r, 1500));
+      return { from, soon, end: scrollY };
+    })()`);
+  }
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  return out;
+};
+
 const out = { pages: {} };
 let n = 0;
 try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const rel of PAGES) { errors.length = 0; out.pages[rel] = await probePage(rel); out.pages[rel].langSwitch = await probeLang(rel); out.pages[rel].theme = await probeTheme(rel); out.pages[rel].hold = await probeHold(rel); out.pages[rel].shift = await probeLightboxShift(rel); out.pages[rel].print = await probePrint(rel); out.pages[rel].navContrast = await probeNavContrast(rel); out.pages[rel].bigText = await probeBigText(rel); out.pages[rel].crops = await probeCrops(rel); out.pages[rel].zoom = await probeZoom(rel); out.pages[rel].stuckFonts = await probeStuckFonts(rel); out.pages[rel].stuckFontsNoJs = await probeStuckFontsNoJs(rel); out.pages[rel].browserZoom = await probeBrowserZoom(rel); out.pages[rel].brokenShot = await probeBrokenShot(rel); out.pages[rel].lightboxTree = await probeLightboxTree(rel); out.pages[rel].errors = [...errors]; }
-  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Contrast = await probeGta6Contrast(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
+  if (WITH_GTA6) { out.gta6 = await probeGta6(); out.gta6Back = await probeGta6Back(); out.gta6Layers = await probeGta6Layers(); out.gta6Contrast = await probeGta6Contrast(); out.gta6Glide = await probeGta6Glide(); out.gta6Fonts = await probeStuckFonts('gta6/index.html', `!!document.getElementById('view')?.innerText.trim()`); }
 } finally {
   await close();
 }

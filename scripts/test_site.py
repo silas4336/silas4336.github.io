@@ -762,6 +762,16 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertEqual(r["mutePicks"], [])
 
+    def test_gta6_scroll_buttons_follow_reduced_motion(self):
+        """減少動態效果時按「頂端」直接到頂，不可一路捲過去；沒設定的人照常平滑捲動"""
+        g = self.data["gta6Glide"]
+        for motion, r in g.items():
+            with self.subTest(motion=motion):
+                self.assertGreater(r["from"], 1000)
+                self.assertEqual(r["end"], 0)
+        self.assertEqual(g["reduce"]["soon"], 0)
+        self.assertGreater(g["no-preference"]["soon"], 0)
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

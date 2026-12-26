@@ -1090,6 +1090,7 @@ const REGION_STAMPS = {
   5: "VICE CITY · MIDNIGHT FINALE",
 };
 const fxOn = () => state.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glide = () => fxOn() ? "smooth" : "auto"; // 程式指定的平滑捲動不受 CSS 的減少動態效果管，要自己看設定
 function svgBox(vb, body, cls) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", vb);
@@ -1701,7 +1702,7 @@ function buildTimelineContent(ch, isDrawer) {
         "aria-label": `${c.letter} ${c.title}${locked ? "（防雷鎖定）" : ""}`, onclick: () => {
           if (closeTimeline) closeTimeline();
           if (c.no !== ch.no) location.hash = "#/book/" + c.no;
-          else scrollTo({ top: 0, behavior: "smooth" });
+          else scrollTo({ top: 0, behavior: glide() });
         } }, c.letter),
       h("span", { class: "rb-flag-sub", text: locked ? "防雷" : `${done}/${c.missions.length}` }));
   });
@@ -1741,7 +1742,7 @@ function buildTimelineContent(ch, isDrawer) {
   const progBtn = nextM ? h("button", { class: "rb-tl-qbtn is-prog", type: "button", "data-tl-progbtn": "",
     onclick: () => { if (closeTimeline) closeTimeline(); jumpToProgressNode(); } }, ico("loc"), `進度 ${nextM.code}`) : null;
   const topBtn = h("button", { class: "rb-tl-qbtn", type: "button",
-    onclick: () => { if (closeTimeline) closeTimeline(); scrollTo({ top: 0, behavior: "smooth" }); } }, ico("up"), "本章頂端");
+    onclick: () => { if (closeTimeline) closeTimeline(); scrollTo({ top: 0, behavior: glide() }); } }, ico("up"), "本章頂端");
 
   const doneCnt = ch.missions.filter(m => state.done.has(m.id)).length;
   const wrap = h("div", { class: "rb-tl-wrap" },
@@ -1851,7 +1852,7 @@ function jumpToNode(id, opts = {}) {
       target = byB;
     }
   }
-  target.scrollIntoView({ block: "start", behavior: opts.smooth ? "smooth" : "auto" });
+  target.scrollIntoView({ block: "start", behavior: opts.smooth ? glide() : "auto" });
   const topOffset = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 52)
     + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bh")) || 46) + 10;
   /* content-visibility:auto 與折疊高度變化後校準定位，確保精準對齊頂端 */
@@ -2264,7 +2265,7 @@ function bookView(no, focusId, q) {
   const nextCh = G.chapters.find(c => c.no === ch.no + 1);
   view.append(h("div", { class: "cta" },
     prevCh ? h("a", { class: "btn", href: "#/book/" + prevCh.no }, ico("back"), `${prevCh.letter} ${prevCh.title}`) : null,
-    h("button", { class: "btn", type: "button", style: "flex:0 1 auto", onclick: () => scrollTo({ top: 0, behavior: "smooth" }) }, ico("up"), "頂端"),
+    h("button", { class: "btn", type: "button", style: "flex:0 1 auto", onclick: () => scrollTo({ top: 0, behavior: glide() }) }, ico("up"), "頂端"),
     nextCh ? h("a", { class: "btn pri", href: "#/book/" + nextCh.no },
       `${nextCh.letter} ${nextCh.title}${chapLocked(nextCh.no) ? "（防雷鎖定）" : ""}`, ico("next")) : null));
 
@@ -2496,7 +2497,7 @@ function chapterView(no, q) {
     secAnchors.append(h("button", { class: "chip", type: "button", text: label, onclick: () => {
       targetDet.open = true;
       secFoldBtn.sync();
-      targetDet.scrollIntoView({ behavior: "smooth", block: "start" });
+      targetDet.scrollIntoView({ behavior: glide(), block: "start" });
     } }));
   };
 
