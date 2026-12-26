@@ -606,7 +606,7 @@ mark{background:color-mix(in srgb,var(--accent2) 52%,transparent);color:inherit;
 .btn.pri{background:var(--grad-hot);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 36%,transparent)}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:var(--on-fill)}
 .btn:active{transform:scale(.97);filter:brightness(.94)}
-.btn:disabled{opacity:.65}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.65}
 .notice{margin-top:12px;padding:10px 13px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-size:.86rem;line-height:1.55;display:flex;gap:9px}
 .notice b{color:var(--accent2);white-space:nowrap}
 .star{color:var(--gold);font-size:.85em;flex:none}
@@ -1519,8 +1519,10 @@ function textBlocks(blocks) {
 function mkShot(blk, i) {
   const path = blk.i;
   const fig = h("figure", { class: "shot", "data-b": i, style: blk.w && blk.h ? `--ar:${blk.w}/${blk.h}` : null });
+  // 換掉按鈕或圖之前焦點就在裡面的話，換完要接回來，鍵盤與讀屏才不會掉回頁首
+  const swap = el => { const had = fig.contains(document.activeElement); fig.replaceChildren(el); if (had) el.focus({ preventScroll: true }); };
   const load = retry => {
-    fig.replaceChildren(); fig.classList.remove("ok"); fig.classList.add("loading");
+    fig.classList.remove("ok"); fig.classList.add("loading");
     const img = new Image();
     img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.loading = "lazy"; img.alt = "任務流程截圖";
     img.tabIndex = 0; img.setAttribute("role", "button"); img.setAttribute("aria-label", "放大任務流程截圖");
@@ -1528,11 +1530,11 @@ function mkShot(blk, i) {
     img.addEventListener("load", () => { fig.classList.remove("loading"); fig.classList.add("ok"); });
     img.addEventListener("error", () => {
       if (!retry && navigator.onLine) { load(true); return; } // 離線快取裡可能存到圖床的錯誤頁，先自己跳過快取重抓一次
-      fig.classList.remove("loading"); fig.replaceChildren(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
+      fig.classList.remove("loading"); swap(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
         text: navigator.onLine ? "圖片載入失敗，點一下重試" : "離線中，這張圖還沒存過" }));
     });
     img.src = IMG + path + (retry ? "?r=" + Date.now() : "");
-    fig.append(img);
+    swap(img);
   };
   if (state.imgs) load(); else fig.append(h("button", { class: "imgbtn", type: "button", text: "顯示圖片", onclick: () => load() }));
   return fig;
@@ -1610,6 +1612,7 @@ async function prefetch(paths, onProgress) {
 }
 function downloadBtn(paths, label, compact) {
   const b = h("button", { class: compact ? "rbtn" : "btn", type: "button" });
+  let busy = false;
   const idle = async () => {
     const have = await cachedCount(paths);
     b.replaceChildren(ico(have >= paths.length ? "check" : "img"),
@@ -1617,10 +1620,11 @@ function downloadBtn(paths, label, compact) {
         : (compact ? `${label} (${have}/${paths.length})` : `${label}（${have} / ${paths.length} 張已存）`));
   };
   b.addEventListener("click", async () => {
-    b.disabled = true;
+    if (busy) return;
+    busy = true; b.setAttribute("aria-disabled", "true"); // 不用 disabled：按鈕一停用，鍵盤與讀屏的焦點就掉回頁首
     const r = await prefetch(paths, (d, t) => { b.textContent = t ? `下載中 ${d} / ${t}` : "已經都存好了"; });
     if (r) for (let i = 0; i < 20 && await cachedCount(paths) < paths.length - r.fail; i++) await new Promise(ok => setTimeout(ok, 250));
-    b.disabled = false;
+    busy = false; b.removeAttribute("aria-disabled");
     const have = await cachedCount(paths);
     if (r && r.fail) toast(`有 ${r.fail} 張下載失敗，可再按一次重試`);
     else if (r && have < paths.length) toast(`瀏覽器的儲存空間只夠存 ${have} 張，其餘離線時看不到`);

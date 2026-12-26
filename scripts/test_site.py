@@ -863,6 +863,28 @@ class ServiceWorkerHeadlessTest(unittest.TestCase):
         self.assertEqual([k for k in img["keys"] if "?" in k], [])
 
 
+class Gta6HeadlessTest(unittest.TestCase):
+    """2026-12-26：scripts/gta6_probe.mjs 在無頭瀏覽器裡實測 gta6 的進度儲存、焦點與列印。"""
+
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", os.path.join(HERE, "gta6_probe.mjs")], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise AssertionError(f"gta6_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.data = json.loads(r.stdout)
+
+    def test_keyboard_focus_stays_on_download_and_retry(self):
+        """按「離線截圖」時與下載完，焦點都留在鈕上；圖片重試後焦點留在那張圖（失敗是重試鈕，成功是圖）"""
+        f = self.data["focus"]
+        self.assertTrue(f["found"], "沒有出現重試鈕")
+        self.assertIn("下載中", f["busy"]["text"])
+        self.assertTrue(f["busy"]["here"])
+        self.assertTrue(f["download"]["here"])
+        self.assertEqual(f["retryFails"], {"inside": True, "label": "圖片載入失敗，點一下重試"})
+        self.assertEqual(f["retryWorks"], {"inside": True, "label": "放大任務流程截圖"})
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
