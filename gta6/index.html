@@ -922,8 +922,12 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
   get(k, d) { try { const v = localStorage.getItem("gta6." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); } catch (e) {} },
+  set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
 };
+/* 進度與筆記存不進去（空間滿、瀏覽器擋住）要說出來；排在這次操作之後，才不會被「已儲存」蓋掉 */
+function persist(k, v) {
+  if (!store.set(k, v)) queueMicrotask(() => toast("瀏覽器存不進去，關掉這頁變更就會不見。請先到「設定」複製備份碼"));
+}
 /* 儲存的內容可能被改壞（型別不對）：清單只留字串，物件不是物件就當空的，不能讓整頁打不開 */
 const strList = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
 const plainObj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -1064,14 +1068,14 @@ Object.entries(plainObj(store.get("memos", {}))).forEach(([id, txt]) => {
 });
 state.pos.id = alias(state.pos.id);
 if (!byId[state.pos.id]) state.pos = null;
-const saveDone = () => store.set("done", [...state.done]);
-const saveFav = () => store.set("fav", [...state.fav]);
-const saveSteps = () => store.set("steps", state.steps);
-const saveTicks = () => store.set("ticks", [...state.ticks]);
-const saveCol = () => store.set("col", [...state.col]);
-const savePcounts = () => store.set("pcounts", state.pcounts);
+const saveDone = () => persist("done", [...state.done]);
+const saveFav = () => persist("fav", [...state.fav]);
+const saveSteps = () => persist("steps", state.steps);
+const saveTicks = () => persist("ticks", [...state.ticks]);
+const saveCol = () => persist("col", [...state.col]);
+const savePcounts = () => persist("pcounts", state.pcounts);
 const saveSpoil = () => { store.set("spoil", state.spoil); store.set("spoilInner", state.spoilInner); };
-const saveMemos = () => store.set("memos", state.memos);
+const saveMemos = () => persist("memos", state.memos);
 saveDone(); saveFav(); saveSteps(); saveMemos(); store.set("pos", state.pos && byId[state.pos.id] ? state.pos : null);
 
 function applyPrefs() {

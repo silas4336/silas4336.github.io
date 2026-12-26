@@ -905,6 +905,14 @@ class Gta6HeadlessTest(unittest.TestCase):
                 self.assertEqual(t["after"], "1")
 
 
+    def test_failed_save_is_reported(self):
+        """瀏覽器空間滿了或擋住儲存：筆記與打勾都要說存不進去，不能照樣說「已儲存」"""
+        f = self.data["full"]
+        self.assertEqual(f["saved"], "{}")
+        self.assertIn("存不進去", f["memo"])
+        self.assertIn("存不進去", f["done"])
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
