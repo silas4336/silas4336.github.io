@@ -895,6 +895,23 @@ noscript{display:block;padding:40px 20px;text-align:center}
   .rb-bar{left:304px}
   .rb-bar .rb-hint{display:none}
 }
+
+/* 列印：白紙黑字（色票同淺色主題）。固定在畫面上的東西會在每一張紙重複蓋住內文，一律不印；還沒捲到的區塊也要印得出來 */
+@media print{
+  :root[data-theme],:root:not([data-theme]){
+    --bg:#fff; --surface:#fff; --surface2:#f2eae0; --line:rgba(28,22,38,.2);
+    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
+    --shadow:none; --badge-bg:#191523; --badge-fg:#fffaf4;
+    --b-main:#ad1860; --b-side:#006a72; --b-heist:#964006; --b-stranger:#2a55d6; --b-opt:#825200; --b-extra:#665f73;
+    color-scheme:light;
+  }
+  *,*::before,*::after{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 章節標題與代號是漸層底白字，瀏覽器預設不印底色，字會淡到看不見 */
+  .vi-bg,.vi-splash,.top,#prog,#offline,.nav,.rb-bar,.rb-desktop-rail,.rb-back,.rb-drawer,.sheet-back,.sheet,.lb,.toast,.burst-p,.rcard-f,.cta{display:none!important}
+  main,main[data-v="book"]{margin:0!important;padding:0!important;max-width:none!important;min-height:0!important;animation:none!important}
+  .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .rcard{content-visibility:visible!important;box-shadow:none}
+  .shot,.rcard-h{break-inside:avoid}
+}
 </style>
 </head>
 <body>

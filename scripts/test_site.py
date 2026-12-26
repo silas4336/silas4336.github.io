@@ -918,6 +918,16 @@ class Gta6HeadlessTest(unittest.TestCase):
         self.assertEqual(self.data["tabs"], {"done": 2, "memos": ["乙頁", "甲頁"], "shownInA": 2})
 
 
+    def test_print_is_readable_without_floating_bars(self):
+        """不管選哪個主題，列印時頂欄、導覽、時間軸不印，白底深字，還沒捲到的區塊也印得出來"""
+        rows = self.data["print"]
+        self.assertEqual(len(rows), 4)
+        for route, r in rows.items():
+            with self.subTest(route=route):
+                self.assertEqual((r["fixed"], r["invisible"], r["bg"], r["left"]), ([], 0, "rgb(255, 255, 255)", 0))
+                self.assertGreater(r["ink"], 10)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 

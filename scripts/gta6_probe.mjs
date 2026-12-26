@@ -93,21 +93,22 @@ const probeFocus = async () => {
   return out;
 };
 
-// 列印：深色主題下，浮動的頂欄與導覽不印、字在白紙上看得清楚、還沒捲到的區塊也印得出來
+// 列印：不管選哪個主題，浮動的頂欄與導覽不印、字在白紙上看得清楚、還沒捲到的區塊也印得出來
 const probePrint = async () => {
   const out = {};
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
-  for (const route of ['#/', '#/book/1', '#/codes']) {
-    await openWith({ theme: '"dark"', spoil: '"off"' }, route); await sleep(400);
-    await send('Emulation.setEmulatedMedia', { media: 'print' }); await sleep(600);
+  for (const [route, theme, scheme] of [['#/', 'dark', 'dark'], ['#/book/1', 'light', 'dark'], ['#/codes', 'auto', 'light'], ['#/checklists', 'auto', 'dark']]) {
+    const features = [{ name: 'prefers-reduced-motion', value: 'no-preference' }, { name: 'prefers-color-scheme', value: scheme }];
+    await send('Emulation.setEmulatedMedia', { media: '', features });
+    await openWith({ theme: JSON.stringify(theme), spoil: '"off"' }, route); await sleep(400);
+    await send('Emulation.setEmulatedMedia', { media: 'print', features }); await sleep(600);
     out[route] = await evaluate(`(() => {
       const lum = c => { const [r, g, b] = c.match(/[\\d.]+/g).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
       const shown = e => e.checkVisibility();
       return { fixed: [...document.querySelectorAll('body *')].filter(e => shown(e) && getComputedStyle(e).position === 'fixed').map(e => e.id || e.className),
         bg: getComputedStyle(document.body).backgroundColor, ink: +(1.05 / (lum(getComputedStyle(document.body).color) + .05)).toFixed(1),
         invisible: [...document.querySelectorAll('.rv')].filter(e => +getComputedStyle(e).opacity < 1).length, left: Math.round(document.querySelector('main').getBoundingClientRect().left) }; })()`);
-    await send('Emulation.setEmulatedMedia', { media: '' });
   }
+  await send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   return out;
 };
 
