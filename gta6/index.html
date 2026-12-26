@@ -2536,9 +2536,9 @@ function wikiView(q, defaultTab) {
   if (tab !== "guides" && tab !== "codex") tab = "guides";
 
   const safeNotesCnt = (G.notes || []).filter(n => !noteLocked(n)).length;
-  const topChips = h("div", { class: "chips", role: "tablist", "aria-label": "百科分類" },
+  const topChips = h("div", { class: "chips", role: "group", "aria-label": "百科分類" },
     [["guides", "實用攻略", safeNotesCnt], ["codex", "收集圖鑑", null]].map(([k, label, cnt]) =>
-      h("button", { class: "chip", type: "button", role: "tab", "data-wt": k, "aria-pressed": String(tab === k),
+      h("button", { class: "chip", type: "button", "data-wt": k, "aria-pressed": String(tab === k),
         onclick: () => {
           tab = k;
           history.replaceState(null, "", k === "guides" ? "#/wiki" : "#/wiki?t=" + k);
@@ -2981,7 +2981,7 @@ function codesView(q) {
   const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
   view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), searchInput));
 
-  const chChips = h("div", { class: "chips", role: "tablist", "aria-label": "章節篩選" });
+  const chChips = h("div", { class: "chips", role: "group", "aria-label": "章節篩選" });
   const catChips = h("div", { class: "chips", style: "padding-top:0" },
     [["all", "全部"], ["fixed", "主線固定"], ["據點", "據點"], ["探索", "探索"]].map(([k, l]) =>
       h("button", { class: "chip", type: "button", "data-cc": k, "aria-pressed": String(curCat === k), text: l,
@@ -2997,13 +2997,13 @@ function codesView(q) {
     [1, 2, 3].forEach(c => {
       const locked = chapLocked(c);
       const cnt = allCodes.filter(x => x.ch === c).length;
-      chChips.append(h("button", { class: "chip", type: "button", role: "tab", "data-cch": String(c),
+      chChips.append(h("button", { class: "chip", type: "button", "data-cch": String(c),
         "aria-pressed": String(curCh === String(c)),
         onclick: () => { curCh = String(c); history.replaceState(null, "", "#/codes?ch=" + c); draw(); } },
         locked ? `🔒 第${c}章` : `第${c}章`, locked ? null : h("small", { text: String(cnt) })));
     });
     const visCnt = allCodes.filter(x => !chapLocked(x.ch)).length;
-    chChips.append(h("button", { class: "chip", type: "button", role: "tab", "data-cch": "all",
+    chChips.append(h("button", { class: "chip", type: "button", "data-cch": "all",
       "aria-pressed": String(curCh === "all"),
       onclick: () => { curCh = "all"; history.replaceState(null, "", "#/codes?ch=all"); draw(); } },
       "全部", h("small", { text: String(visCnt) })));
@@ -3171,9 +3171,9 @@ function endingsView(q) {
   };
   view.append(h("div", { class: "sect", style: "display:flex;justify-content:space-between;align-items:center" },
     h("span", { text: "8 種結局無劇透觸發對照" }), seenStat));
-  const bChips = h("div", { class: "chips", role: "tablist", "aria-label": "路線篩選" },
+  const bChips = h("div", { class: "chips", role: "group", "aria-label": "路線篩選" },
     [["all", "全部 8 種"], ["A", "路線 A・高感情（5）"], ["B", "路線 B・低感情（3）"]].map(([k, l]) =>
-      h("button", { class: "chip", type: "button", role: "tab", "data-eb": k, "aria-pressed": String(branch === k), text: l,
+      h("button", { class: "chip", type: "button", "data-eb": k, "aria-pressed": String(branch === k), text: l,
         onclick: () => { branch = k; drawRoutes(); } })));
   const rOut = h("div", {});
   view.append(bChips, rOut);
@@ -3246,10 +3246,10 @@ function secretsView(q) {
         h("b", { text: "可遊玩・可穿越・可打勾追蹤的 10 大特別彩蛋" }),
         h("p", { text: "整理 GTA 6 最特別的互動隱藏玩法（含 2002 罪惡都市 12 站逐站打勾清單、後室迷宮、外星人三部曲、地獄撒旦與 4 款內建電玩），進度自動存入手機與備份碼。" }))));
 
-  const chips = h("div", { class: "chips", role: "tablist", "aria-label": "彩蛋玩法分類" },
-    h("button", { class: "chip", type: "button", role: "tab", "data-sc": "all", "aria-pressed": String(curCat === "all"),
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "彩蛋玩法分類" },
+    h("button", { class: "chip", type: "button", "data-sc": "all", "aria-pressed": String(curCat === "all"),
       onclick: () => { curCat = "all"; draw(); } }, "全部", h("small", { text: String(secs.length) })),
-    ...cats.map(c => h("button", { class: "chip", type: "button", role: "tab", "data-sc": c, "aria-pressed": String(curCat === c),
+    ...cats.map(c => h("button", { class: "chip", type: "button", "data-sc": c, "aria-pressed": String(curCat === c),
       onclick: () => { curCat = c; draw(); } }, c, h("small", { text: String(secs.filter(s => s.cat === c).length) }))));
   const out = h("div", {});
   const secStat = h("span", { class: "small muted tnum" });
@@ -3409,14 +3409,14 @@ function checklistsView(q, defaultTab) {
 
   const chapBadge = h("small", { text: String(visibleChks().length) });
   const missBadge = h("small", { text: String(chkMissLeft()) });
-  const topChips = h("div", { class: "chips", role: "tablist", "aria-label": "清單分類" },
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "chap", "aria-pressed": String(tab === "chap"),
+  const topChips = h("div", { class: "chips", role: "group", "aria-label": "清單分類" },
+    h("button", { class: "chip", type: "button", "data-ct": "chap", "aria-pressed": String(tab === "chap"),
       onclick: () => { tab = "chap"; syncUrl(); renderTab(); } }, "各章必做", chapBadge),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "miss", "aria-pressed": String(tab === "miss"),
+    h("button", { class: "chip", type: "button", "data-ct": "miss", "aria-pressed": String(tab === "miss"),
       onclick: () => { tab = "miss"; syncUrl(); renderTab(); } }, "會錯過", missBadge),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "trophy", "aria-pressed": String(tab === "trophy"),
+    h("button", { class: "chip", type: "button", "data-ct": "trophy", "aria-pressed": String(tab === "trophy"),
       onclick: () => { tab = "trophy"; syncUrl(); renderTab(); } }, "獎盃任務"),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "progress", "aria-pressed": String(tab === "progress"),
+    h("button", { class: "chip", type: "button", "data-ct": "progress", "aria-pressed": String(tab === "progress"),
       onclick: () => { tab = "progress"; syncUrl(); renderTab(); } }, "100%"));
   const endBar = h("a", { class: "promo-bar", href: "#/endings", style: "margin:2px 0 8px;padding:10px 13px" },
     ico("route"),
@@ -3428,11 +3428,11 @@ function checklistsView(q, defaultTab) {
   view.append(topChips, endBar, out);
 
   function buildChapFilterStrip(onPick) {
-    const strip = h("div", { class: "chips", style: "padding-top:0;padding-bottom:6px", role: "tablist", "aria-label": "選擇章節" });
+    const strip = h("div", { class: "chips", style: "padding-top:0;padding-bottom:6px", role: "group", "aria-label": "選擇章節" });
     const defs = [["1", "第1章"], ["2", "第2章"], ["3", "第3章"], ["4", "第4章"], ["5", "第5章"], ["0", "破關後"], ["all", "全部"]];
     defs.forEach(([k, label]) => {
       const locked = isSelChLocked(k);
-      strip.append(h("button", { class: "chip", type: "button", role: "tab", "data-fch": k, "aria-pressed": String(selCh === k),
+      strip.append(h("button", { class: "chip", type: "button", "data-fch": k, "aria-pressed": String(selCh === k),
         text: locked ? `🔒 ${label}` : label,
         onclick: () => { selCh = k; syncUrl(); onPick(); } }));
     });

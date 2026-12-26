@@ -756,6 +756,12 @@ class InteractionHeadlessTest(unittest.TestCase):
                     self.assertGreater(r["measured"], 10)
                     self.assertEqual(r["low"], {})
 
+    def test_gta6_filter_buttons_announce_which_one_is_selected(self):
+        """分類鈕選了哪一個，讀屏要聽得出來（role=tab 沒有 aria-selected 就不會念）"""
+        for route, r in self.data["gta6Contrast"]["深色"].items():
+            with self.subTest(route=route):
+                self.assertEqual(r["mutePicks"], [])
+
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
         self.assertEqual(len(g), 4)

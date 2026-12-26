@@ -413,6 +413,7 @@ const probeGta6Contrast = async () => {
       if (route === '#/') await evaluate(`document.getElementById('offline').hidden = false`);
       await evaluate(frames);
       out[name][route] = await evaluate(LOW_CONTRAST);
+      out[name][route].mutePicks = await evaluate(`[...document.querySelectorAll('[role=tab]:not([aria-selected])')].map(e => e.textContent)`); // 讀屏對 role=tab 只看 aria-selected，寫 aria-pressed 聽不出選了哪個
     }
   }
   await goto(`${origin}/style.css`); await evaluate('localStorage.clear()');
