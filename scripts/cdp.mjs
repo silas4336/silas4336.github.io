@@ -11,9 +11,25 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// 瀏覽器和 Node 的 fetch 一律拒連的埠（Fetch 規格的 bad port，只列 1024 以上）。系統配的隨機埠可能剛好是其中一個（Windows 的動態範圍可能從 1024 起），
+// 拿到的話瀏覽器會停在錯誤頁，整支探測都是不相干的錯（例如 caches is not defined）。
+export const BLOCKED_PORTS = new Set([1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080]);
+// 開在瀏覽器連得到的隨機埠；拿到拒連的埠就換一個，換到之前先占著，系統才不會又配同一個。nextPort 只給測試指定埠用
+export async function listenOnUsablePort(handler, nextPort = () => 0) {
+  const skipped = [];
+  try {
+    for (;;) {
+      const server = createServer(handler);
+      await new Promise((ok, bad) => { server.once('error', bad); server.listen(nextPort(), '127.0.0.1', ok); });
+      if (!BLOCKED_PORTS.has(server.address().port)) return server;
+      skipped.push(server);
+    }
+  } finally { skipped.forEach(s => s.close()); }
+}
+
 export async function openBrowser() {
   let offline = false, broken = 0;
-  const server = createServer((req, res) => {
+  const server = await listenOnUsablePort((req, res) => {
     if (offline) { req.socket.destroy(); return; }
     if (broken) { res.writeHead(broken, { 'content-type': 'text/html' }); res.end('server error'); return; }
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -23,7 +39,6 @@ export async function openBrowser() {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(readFileSync(file));
   });
-  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const origin = `http://127.0.0.1:${server.address().port}`;
 
   const browser = [process.env.CHROME_PATH,
@@ -32,12 +47,17 @@ export async function openBrowser() {
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean).find(p => existsSync(p));
   if (!browser) { server.close(); console.error('找不到 Chrome／Edge，請設定 CHROME_PATH'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'portfolio-probe-'));
-  const proc = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
+  const launch = () => spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
     '--disable-gpu', '--disable-extensions', '--disable-background-networking', '--mute-audio',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', // Service Worker 自己發的請求不經過下面的 Fetch 攔截，從網域解析擋掉，確保不連外
      '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
-  let port = 0;
-  for (let i = 0; i < 100 && !port; i++) { await sleep(100); const f = join(dir, 'DevToolsActivePort'); if (existsSync(f)) port = +readFileSync(f, 'utf8').split('\n')[0]; }
+  const portFile = join(dir, 'DevToolsActivePort');
+  let proc, port = 0;
+  do { // 除錯埠也是瀏覽器隨機挑的，挑到 Node 拒連的埠就關掉重開一次瀏覽器
+    if (port) { const gone = new Promise(ok => proc.once('exit', ok)); proc.kill(); await gone; rmSync(portFile, { force: true }); port = 0; }
+    proc = launch();
+    for (let i = 0; i < 100 && !port; i++) { await sleep(100); if (existsSync(portFile)) port = +readFileSync(portFile, 'utf8').split('\n')[0]; }
+  } while (BLOCKED_PORTS.has(port));
   if (!port) { proc.kill(); server.close(); console.error('瀏覽器沒有開出除錯埠'); process.exit(2); }
   let target;
   for (let i = 0; i < 50 && !target; i++) { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); if (!target) await sleep(100); }

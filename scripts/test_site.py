@@ -796,6 +796,29 @@ class InteractionHeadlessTest(unittest.TestCase):
                 self.assertEqual(r["errors"], [])
 
 
+class ProbeServerPortTest(unittest.TestCase):
+    """2026-12-26：ServiceWorkerHeadlessTest 偶爾整組 ERROR（caches is not defined）。系統配的隨機埠剛好是瀏覽器拒連的埠
+    （5060、6000…），測試頁開不成，停在瀏覽器的錯誤頁。"""
+
+    def test_probe_server_skips_ports_browsers_refuse(self):
+        script = """
+          const { listenOnUsablePort, BLOCKED_PORTS } = await import(process.argv[1]);
+          const wrong = []; // 名單要和 Node 內建 fetch（同一份規格）實際拒連的一致；拒連的埠不會真的連線
+          for (const p of [...BLOCKED_PORTS]) { const why = await fetch(`http://127.0.0.1:${p}/`).then(() => '', e => e.cause?.message); if (why !== 'bad port') wrong.push([p, why]); }
+          const free = [...BLOCKED_PORTS], tried = [];
+          const next = () => { const p = tried.length < 3 ? free[free.length - 1 - tried.length] : 0; tried.push(p); return p; };
+          const server = await listenOnUsablePort((req, res) => res.end('ok'), next);
+          const { port } = server.address();
+          console.log(JSON.stringify({ wrong, tried: tried.length, blocked: BLOCKED_PORTS.has(port), body: await (await fetch(`http://127.0.0.1:${port}/`)).text() }));
+          server.close(); server.closeAllConnections();
+        """
+        url = "file:///" + os.path.join(HERE, "cdp.mjs").replace(os.sep, "/").lstrip("/")
+        r = subprocess.run(["node", "--input-type=module", "-e", script, url], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), {"wrong": [], "tried": 4, "blocked": False, "body": "ok"})
+
+
 class ServiceWorkerHeadlessTest(unittest.TestCase):
     """2026-12-22：gta6/、neko/ 與 xmas-play-2026/ 同一個 origin，caches 共用。真的在無頭瀏覽器安裝兩支 sw.js
     （scripts/sw_probe.mjs），activate 只能清自己的舊快取，不能動別的 App；斷線後兩個 App 都要開得起來。"""
