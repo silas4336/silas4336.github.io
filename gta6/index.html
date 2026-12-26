@@ -924,6 +924,10 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("gta6." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); } catch (e) {} },
 };
+/* 儲存的內容可能被改壞（型別不對）：清單只留字串，物件不是物件就當空的，不能讓整頁打不開 */
+const strList = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
+const plainObj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+const okSpoil = v => v === "auto" || v === "off" || (Number.isInteger(v) && v >= 1 && v <= 5);
 /* 搜尋／篩選欄位的字數上限：避免貼上長文把整段塞進網址與歷史紀錄（#/search?q=…） */
 const SEARCH_MAX = 100;
 /* 所有來自資料的文字都用 textContent / createTextNode 放進頁面，不經過 innerHTML */
@@ -1030,36 +1034,36 @@ function ensureCodex() {
 const alias = id => (G.aliases && G.aliases[id]) || id;
 const hkey = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) >>> 0; return x.toString(36); };
 const state = {
-  done: new Set(store.get("done", []).map(alias).filter(id => byId[id])),
-  pos: store.get("pos", null),
-  fs: store.get("fs", 17),
-  theme: store.get("theme", "auto"),
+  done: new Set(strList(store.get("done", [])).map(alias).filter(id => byId[id])),
+  pos: plainObj(store.get("pos", null)),
+  fs: Math.min(26, Math.max(14, +store.get("fs", 17) || 17)),
+  theme: ["light", "dark"].find(x => x === store.get("theme", "auto")) || "auto",
   imgs: store.get("imgs", true),
-  open: store.get("open", null),
+  open: Array.isArray(store.get("open", null)) ? store.get("open", null) : null,
   steps: {},
-  fav: new Set(store.get("fav", []).map(alias).filter(id => byId[id])),
+  fav: new Set(strList(store.get("fav", [])).map(alias).filter(id => byId[id])),
   stepsOn: store.get("stepsOn", true),
   swipe: store.get("swipe", true),
   awake: store.get("awake", false),
-  ticks: new Set(store.get("ticks", [])),
-  col: new Set(store.get("col", [])),
-  pcounts: store.get("pcounts", {}) || {},
-  spoil: store.get("spoil", "auto"),
+  ticks: new Set(strList(store.get("ticks", []))),
+  col: new Set(strList(store.get("col", []))),
+  pcounts: plainObj(store.get("pcounts", {})),
+  spoil: okSpoil(store.get("spoil", "auto")) ? store.get("spoil", "auto") : "auto",
   spoilInner: store.get("spoilInner", false),
   fx: store.get("fx", true),
   memos: {},
 };
-Object.entries(store.get("steps", {}) || {}).forEach(([id, arr]) => {
+Object.entries(plainObj(store.get("steps", {}))).forEach(([id, arr]) => {
   id = alias(id);
   const keys = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
   if (byId[id] && keys.length) state.steps[id] = [...new Set([...(state.steps[id] || []), ...keys])];
 });
-Object.entries(store.get("memos", {}) || {}).forEach(([id, txt]) => {
+Object.entries(plainObj(store.get("memos", {}))).forEach(([id, txt]) => {
   id = alias(id);
   if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
 });
-if (state.pos) state.pos.id = alias(state.pos.id);
-if (state.pos && !byId[state.pos.id]) state.pos = null;
+state.pos.id = alias(state.pos.id);
+if (!byId[state.pos.id]) state.pos = null;
 const saveDone = () => store.set("done", [...state.done]);
 const saveFav = () => store.set("fav", [...state.fav]);
 const saveSteps = () => store.set("steps", state.steps);

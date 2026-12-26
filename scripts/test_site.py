@@ -885,6 +885,16 @@ class Gta6HeadlessTest(unittest.TestCase):
         self.assertEqual(f["retryWorks"], {"inside": True, "label": "放大任務流程截圖"})
 
 
+    def test_damaged_storage_still_opens(self):
+        """儲存的進度被改壞（null、數字、物件、清單裡混了別的、不是 JSON）：攻略照樣開得起來"""
+        rows = self.data["badData"]
+        self.assertEqual(len(rows), 5)
+        for name, r in rows.items():
+            with self.subTest(data=name):
+                self.assertEqual(r["errors"], [])
+                self.assertGreater(r["text"], 500)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
