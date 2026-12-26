@@ -1526,6 +1526,7 @@ function mkShot(blk, i) {
     img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) img.click(); } });
     img.addEventListener("load", () => { fig.classList.remove("loading"); fig.classList.add("ok"); });
     img.addEventListener("error", () => {
+      if (!retry && navigator.onLine) { load(true); return; } // 離線快取裡可能存到圖床的錯誤頁，先自己跳過快取重抓一次
       fig.classList.remove("loading"); fig.replaceChildren(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
         text: navigator.onLine ? "圖片載入失敗，點一下重試" : "離線中，這張圖還沒存過" }));
     });

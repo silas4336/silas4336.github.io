@@ -2,7 +2,7 @@
 // 頁面與文字（index.html、data.js、codex.js）：有網路時先抓新版（3 秒內沒回應就用快取），沒網路用快取。
 // 圖片在原站 CDN：看過的存起來（上限 IMG_MAX 張，全部約 275 張），下次沒網路也看得到。
 // 重跑 scripts/build_gta6.py 更新 data.js／codex.js 或改了 index.html 後，把 CACHE 的版本號加 1，已安裝的 PWA 才會收到新內容。
-const CACHE = "gta6-guide-v19";
+const CACHE = "gta6-guide-v20";
 const IMG_CACHE = "gta6-images-v2";
 const IMG_HOST = "img1.gamersky.com";
 const IMG_MAX = 350;
@@ -31,11 +31,11 @@ async function trimImages(cache) {
 }
 
 // opaque 回應在瀏覽器的配額裡每張算很大（約 7MB），容量滿了 put 會失敗：丟掉最舊的幾張再試一次，還是不行就算了
-async function putImage(cache, req, first, second) {
-  try { await cache.put(req, first); }
+async function putImage(cache, key, first, second) {
+  try { await cache.put(key, first); }
   catch (e) {
-    for (const key of (await cache.keys()).slice(0, 15)) await cache.delete(key);
-    try { await cache.put(req, second); } catch (e2) { return; }
+    for (const old of (await cache.keys()).slice(0, 15)) await cache.delete(old);
+    try { await cache.put(key, second); } catch (e2) { return; }
   }
   await trimImages(cache);
 }
@@ -43,11 +43,13 @@ async function putImage(cache, req, first, second) {
 async function cachedImage(event) {
   const req = event.request;
   const cache = await caches.open(IMG_CACHE);
-  const hit = await cache.match(req);
+  // 圖床的錯誤頁也是 opaque，看不出來就會被存成圖。頁面載不出圖時會帶 ?r= 重試：跳過快取重抓，並存回原本的網址蓋掉壞的那份
+  const url = new URL(req.url), key = url.origin + url.pathname;
+  const hit = !url.search && await cache.match(key);
   if (hit) return hit;
   const res = await fetch(req);
   // <img> 發出的是 no-cors 請求，原站沒有 CORS 標頭，拿到的是 opaque（status 0）；兩種都存
-  if (res.ok || res.type === "opaque") event.waitUntil(putImage(cache, req, res.clone(), res.clone()));
+  if (res.ok || res.type === "opaque") event.waitUntil(putImage(cache, key, res.clone(), res.clone()));
   return res;
 }
 
@@ -71,9 +73,11 @@ self.addEventListener("fetch", event => {
       return res;
     });
     if (!cached) return fresh;
+    // 伺服器回 404／500 時不要把錯誤頁給使用者，改用快取的版本
+    const freshOrCached = fresh.then(res => (res.ok ? res : cached));
 
     const timeout = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_TIMEOUT_MS));
     event.waitUntil(fresh.catch(err => console.warn("背景更新失敗，先用快取", err)));
-    return Promise.race([fresh.catch(() => cached), timeout]);
+    return Promise.race([freshOrCached.catch(() => cached), timeout]);
   }));
 });

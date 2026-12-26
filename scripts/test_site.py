@@ -809,6 +809,17 @@ class ServiceWorkerHeadlessTest(unittest.TestCase):
                 self.assertEqual(off[app]["errors"], [])
         self.assertEqual(off["xmas"], "xmas-play-v20")
 
+    def test_server_error_page_never_replaces_cached_app(self):
+        """GitHub Pages 暫時回 503 時，裝過的 App 要用快取開，不能整頁變成錯誤頁"""
+        self.assertIn("GTA", self.data["serverError"]["gta6"])
+        self.assertIn("貓咪數獨", self.data["serverError"]["neko"])
+
+    def test_gta6_screenshot_recovers_after_image_host_error(self):
+        """圖床出錯時存到的錯誤頁不能一直占著：圖床恢復後自己補回來，之後離線也看得到"""
+        img = self.data["images"]
+        self.assertEqual((img["down"], img["recovered"], img["fromCache"]), ("失敗", "看得到", "看得到"), img)
+        self.assertEqual([k for k in img["keys"] if "?" in k], [])
+
 
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""

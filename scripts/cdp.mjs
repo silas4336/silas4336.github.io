@@ -12,9 +12,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function openBrowser() {
-  let offline = false;
+  let offline = false, broken = 0;
   const server = createServer((req, res) => {
     if (offline) { req.socket.destroy(); return; }
+    if (broken) { res.writeHead(broken, { 'content-type': 'text/html' }); res.end('server error'); return; }
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     const file = normalize(join(ROOT, p));
@@ -48,14 +49,14 @@ export async function openBrowser() {
     if (m.id && pending.has(m.id)) { const { ok, bad } = pending.get(m.id); pending.delete(m.id); m.error ? bad(new Error(m.error.message)) : ok(m.result); }
     else if (m.method) listeners.forEach(fn => fn(m));
   };
-  const send = (method, params = {}) => new Promise((ok, bad) => { const id = ++seq; pending.set(id, { ok, bad }); ws.send(JSON.stringify({ id, method, params })); });
+  const send = (method, params = {}, sessionId) => new Promise((ok, bad) => { const id = ++seq; pending.set(id, { ok, bad }); ws.send(JSON.stringify({ id, method, params, sessionId })); });
   // 攔下的請求若在換頁時已被瀏覽器取消，放行／擋下會回錯；另記在 netErrors（不算頁面錯誤），不默默吞掉
   const netErrors = [];
   const settle = p => p.catch(e => { if (!closing) netErrors.push(e.message); });
   let closing = false, held = null; // held：外部請求先扣著不回應，模擬連不上或很慢的字型主機
   listeners.add(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
-    if (m.method === 'Fetch.requestPaused') {
+    if (m.method === 'Fetch.requestPaused' && !m.sessionId) {
       const { requestId, request } = m.params;
       if (request.url.startsWith(origin + '/')) settle(send('Fetch.continueRequest', { requestId }));
       else if (held) held.push(m.params);
@@ -71,7 +72,8 @@ export async function openBrowser() {
   };
   const goto = async url => {
     const loaded = new Promise(ok => { const fn = m => { if (m.method === 'Page.loadEventFired') { listeners.delete(fn); ok(); } }; listeners.add(fn); });
-    await send('Page.navigate', { url });
+    const { errorText } = await send('Page.navigate', { url });
+    if (errorText) throw new Error(`${url} 打不開：${errorText}`); // 不說清楚的話，後面會在瀏覽器的錯誤頁上量，報出不相干的錯
     let t; await Promise.race([loaded, new Promise(r => { t = setTimeout(r, 10000); })]); clearTimeout(t);
   };
   const key = async (k, code, modifiers = 0) => {
@@ -85,6 +87,18 @@ export async function openBrowser() {
     try { rmSync(dir, { recursive: true, force: true }); } catch (e) { console.error(`暫存資料夾沒刪掉（Windows 可能還鎖著）：${dir}：${e.code || e.message}`); }
   };
   const setOffline = v => { offline = v; if (v) server.closeAllConnections(); }; // 模擬斷網：本機伺服器直接斷線，連 Service Worker 發的請求也收不到
+  const setBroken = status => { broken = status; }; // 模擬伺服器出錯：每個請求都回這個狀態碼，0＝恢復正常
+  // 接管某支 Service Worker 自己發往外部網址的請求（上面的 Fetch 攔截管不到），answer() 給 { status, type, body（base64）}
+  const answerWorker = async (script, urlPattern, answer) => {
+    const { targetInfos } = await send('Target.getTargets');
+    const { sessionId } = await send('Target.attachToTarget', { targetId: targetInfos.find(t => t.type === 'service_worker' && t.url === script).targetId, flatten: true });
+    listeners.add(m => {
+      if (m.sessionId !== sessionId || m.method !== 'Fetch.requestPaused') return;
+      const { status, type, body } = answer();
+      settle(send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: status, responseHeaders: [{ name: 'content-type', value: type }], body }, sessionId));
+    });
+    await send('Fetch.enable', { patterns: [{ urlPattern }] }, sessionId);
+  };
   const holdExternal = () => { held = []; };
   // 放行扣住的請求：樣式表回傳指定的 CSS，其他照常擋下；回傳扣了幾份樣式表
   const releaseExternal = async css => {
@@ -94,5 +108,5 @@ export async function openBrowser() {
       : send('Fetch.failRequest', { requestId, errorReason: 'Failed' }))));
     return list.filter(r => r.resourceType === 'Stylesheet').length;
   };
-  return { origin, setOffline, holdExternal, releaseExternal, send, evaluate, goto, key, errors, netErrors, close };
+  return { origin, setOffline, setBroken, answerWorker, holdExternal, releaseExternal, send, evaluate, goto, key, errors, netErrors, close };
 }
