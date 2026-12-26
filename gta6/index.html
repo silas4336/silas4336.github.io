@@ -896,6 +896,18 @@ noscript{display:block;padding:40px 20px;text-align:center}
   .rb-bar .rb-hint{display:none}
 }
 
+/* 桌機放大到 400%（1280×720 只剩 320×180）：三條固定的列會蓋掉九成畫面，改成排在頁首、跟著頁面捲走 */
+@media (max-height:260px){
+  .top,.nav,.rb-bar{position:absolute}
+  .nav{inset:var(--hh) 0 auto 0;border-top:0;border-bottom:1px solid var(--line)}
+  .rb-bar{top:calc(var(--hh) + var(--nh))}
+  #prog{top:0}
+  #offline{position:absolute;top:calc(var(--hh) + var(--nh) + var(--bh))}
+  main{padding-top:calc(var(--hh) + var(--nh) + 14px);padding-bottom:34px}
+  main[data-v="book"]{padding-top:calc(var(--hh) + var(--nh) + var(--bh) + 12px)}
+  .rcard,.rcard-b [data-b],.chkrow,.ditem,.hud-item{scroll-margin-top:8px}
+}
+
 /* 列印：白紙黑字（色票同淺色主題）。固定在畫面上的東西會在每一張紙重複蓋住內文，一律不印；還沒捲到的區塊也要印得出來 */
 @media print{
   :root[data-theme],:root:not([data-theme]){

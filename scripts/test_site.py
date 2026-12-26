@@ -938,6 +938,16 @@ class Gta6HeadlessTest(unittest.TestCase):
                 self.assertEqual((r["unmarked"], r["wrong"]), (0, []))
 
 
+    def test_page_zoom_leaves_room_to_read(self):
+        """桌機放大到 200%、400%：頁首的列互不重疊、不蓋住標題、不用左右捲；400% 往下讀時固定的列不可蓋住內文"""
+        z = self.data["zoom"]
+        for level, r in z.items():
+            with self.subTest(zoom=level):
+                self.assertEqual((r["apart"], r["titleClear"], r["sideways"]), (True, True, False))
+        self.assertLess(z["200%"]["covered"], 0.5)
+        self.assertEqual(z["400%"]["covered"], 0)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
