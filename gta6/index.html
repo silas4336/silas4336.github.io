@@ -1038,34 +1038,43 @@ function ensureCodex() {
 const alias = id => (G.aliases && G.aliases[id]) || id;
 const hkey = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) >>> 0; return x.toString(36); };
 const state = {
-  done: new Set(strList(store.get("done", [])).map(alias).filter(id => byId[id])),
   pos: plainObj(store.get("pos", null)),
   fs: Math.min(26, Math.max(14, +store.get("fs", 17) || 17)),
   theme: ["light", "dark"].find(x => x === store.get("theme", "auto")) || "auto",
   imgs: store.get("imgs", true),
   open: Array.isArray(store.get("open", null)) ? store.get("open", null) : null,
-  steps: {},
-  fav: new Set(strList(store.get("fav", [])).map(alias).filter(id => byId[id])),
   stepsOn: store.get("stepsOn", true),
   swipe: store.get("swipe", true),
   awake: store.get("awake", false),
-  ticks: new Set(strList(store.get("ticks", []))),
-  col: new Set(strList(store.get("col", []))),
-  pcounts: plainObj(store.get("pcounts", {})),
   spoil: okSpoil(store.get("spoil", "auto")) ? store.get("spoil", "auto") : "auto",
   spoilInner: store.get("spoilInner", false),
   fx: store.get("fx", true),
-  memos: {},
 };
-Object.entries(plainObj(store.get("steps", {}))).forEach(([id, arr]) => {
-  id = alias(id);
-  const keys = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
-  if (byId[id] && keys.length) state.steps[id] = [...new Set([...(state.steps[id] || []), ...keys])];
-});
-Object.entries(plainObj(store.get("memos", {}))).forEach(([id, txt]) => {
-  id = alias(id);
-  if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
-});
+/* 從儲存讀出進度與筆記。啟動時讀一次；別的分頁改了也重讀，否則這頁下次存檔會拿舊的一份蓋掉別頁剛存的 */
+const missionIds = k => new Set(strList(store.get(k, [])).map(alias).filter(id => byId[id]));
+const LOADERS = {
+  done: () => { state.done = missionIds("done"); },
+  fav: () => { state.fav = missionIds("fav"); },
+  ticks: () => { state.ticks = new Set(strList(store.get("ticks", []))); },
+  col: () => { state.col = new Set(strList(store.get("col", []))); },
+  pcounts: () => { state.pcounts = plainObj(store.get("pcounts", {})); },
+  steps: () => {
+    state.steps = {};
+    Object.entries(plainObj(store.get("steps", {}))).forEach(([id, arr]) => {
+      id = alias(id);
+      const keys = strList(arr);
+      if (byId[id] && keys.length) state.steps[id] = [...new Set([...(state.steps[id] || []), ...keys])];
+    });
+  },
+  memos: () => {
+    state.memos = {};
+    Object.entries(plainObj(store.get("memos", {}))).forEach(([id, txt]) => {
+      id = alias(id);
+      if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
+    });
+  },
+};
+Object.values(LOADERS).forEach(load => load());
 state.pos.id = alias(state.pos.id);
 if (!byId[state.pos.id]) state.pos = null;
 const saveDone = () => persist("done", [...state.done]);
@@ -2105,6 +2114,7 @@ function renderNodeCard(m, opts = {}) {
     memoBtn.replaceChildren(ico("memo"), txt ? "筆記 ✓" : "筆記");
   };
   syncMemo();
+  card.syncMemo = syncMemo;
   body.append(memoSlot);
 
   const clrBtn = h("button", { class: "rbtn", type: "button", hidden: sd.size ? null : true, text: "清標記", onclick: () => {
@@ -4143,6 +4153,21 @@ function route(keepScroll) {
   triggerViewAnim(keepScroll);
   wakeSync();
 }
+
+/* 別的分頁改了進度：這頁馬上換成新的。正在看攻略時只更新打勾與筆記，不整頁重畫；開著彈出層或正在打字時先不動畫面 */
+addEventListener("storage", e => {
+  const key = e.key === null ? null : e.key.replace(/^gta6\./, "");
+  if (key !== null && (e.key === key || !LOADERS[key])) return;
+  const before = state.done;
+  if (key === null) Object.values(LOADERS).forEach(load => load()); else LOADERS[key]();
+  syncSpoilBtn();
+  if (view.dataset.v === "book") {
+    missions.forEach(m => { if (before.has(m.id) !== state.done.has(m.id)) syncBookDone(m.id); });
+    bookCards.forEach(x => x.el.syncMemo());
+  } else if (!closeSheet && !$(".lb") && !document.activeElement.matches("input,textarea")) {
+    const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
+  }
+});
 
 let spyRaf = 0;
 function updateParallax() {

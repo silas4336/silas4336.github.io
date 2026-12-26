@@ -913,6 +913,11 @@ class Gta6HeadlessTest(unittest.TestCase):
         self.assertIn("存不進去", f["done"])
 
 
+    def test_two_tabs_do_not_overwrite_each_other(self):
+        """兩個分頁各改各的：任務與筆記都要留著，先開的那頁也看得到另一頁剛勾的"""
+        self.assertEqual(self.data["tabs"], {"done": 2, "memos": ["乙頁", "甲頁"], "shownInA": 2})
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 
