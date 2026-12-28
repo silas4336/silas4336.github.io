@@ -1025,6 +1025,24 @@ class Gta6FusionTest(unittest.TestCase):
                 self.assertTrue(toast.startswith("備份碼無效"), toast)
                 self.assertTrue(untouched)
 
+    def test_v14_buttons_announce_choice_and_purpose(self):
+        """分類鈕選了哪一個讀屏要念得出來（role=tab 沒有 aria-selected 就不會念）；「已達成」「+1」這種鈕要說得出是哪一項"""
+        names = dict(self.data["names"])
+        sim, flm = names.pop("sim"), names.pop("flm")
+        self.assertEqual(len(names), 26)
+        for route, r in names.items():
+            with self.subTest(route=route):
+                self.assertEqual(r, {"mute": [], "nameless": []})
+        self.assertEqual(len(set(sim)), 4, sim)
+        self.assertEqual(flm, ["紅鶴 -1 隻", "紅鶴 +1 隻", "紅鶴 +5 隻"])
+
+    def test_countdown_tells_state_once(self):
+        """感情倒數：開始、到期時讀屏念得到，數字每 0.25 秒更新但狀態不重念；離開再回來還在數；時段滑桿念得出幾點"""
+        c = self.data["clock"]
+        self.assertEqual((c["status"], c["running"], c["rewrites"], c["kept"], c["slider"]), (True, "計時中・離開遊戲或切頁仍持續", 0, True, "2 時"))
+        self.assertEqual((c["zero"][0], c["zero"][2]), ("00:00", True))
+        self.assertIn("已達 18 分鐘", c["zero"][1])
+
     def test_service_worker_serves_extras_offline_and_spares_other_apps(self):
         """跑真的 sw.js：只清 gta6 自己的舊快取；伺服器回 503 或斷線時，extras.js 拿得到快取的那份，不是錯誤頁"""
         sw = self.data["sw"]

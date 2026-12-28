@@ -2807,7 +2807,8 @@ async function clockToolsView() {
   };
 
   const tNum = h("div", { class: "tclock-num", text: "18:00" });
-  const tState = h("span", { class: "small muted" });
+  const tState = h("span", { class: "small muted", role: "status" });
+  const say = t => { if (tState.textContent !== t) tState.textContent = t; }; // 每 0.25 秒畫一次，字沒變就不動，讀屏才不會一直重念
   const tBar = h("i", {});
   const startBtn = h("button", { class: "btn", type: "button" });
   const resetBtn = h("button", { class: "btn pri", type: "button", text: "已按右鍵關心，重置 18 分鐘" });
@@ -2832,12 +2833,12 @@ async function clockToolsView() {
     box.classList.toggle("is-warn", sec === 0);
     startBtn.textContent = running ? "暫停計時" : (rem > 0 && rem < ROM_MS ? "繼續倒數" : "開始 18 分鐘倒數");
     if (sec === 0) {
-      tState.textContent = "⚠️ 已達 18 分鐘！請快按住 → 「關心一下」搭檔";
+      say("⚠️ 已達 18 分鐘！請快按住 → 「關心一下」搭檔");
       if (running && !alertedZero) { alertedZero = true; beepAlert(); }
     } else if (running) {
-      tState.textContent = "計時中・離開遊戲或切頁仍持續";
+      say("計時中・離開遊戲或切頁仍持續");
     } else {
-      tState.textContent = rem < ROM_MS ? "已暫停" : "單人探索超過 18 分鐘未聯絡會扣感情";
+      say(rem < ROM_MS ? "已暫停" : "單人探索超過 18 分鐘未聯絡會扣感情");
     }
   };
   startBtn.addEventListener("click", () => {
@@ -2877,6 +2878,7 @@ async function clockToolsView() {
   const twOut = h("div", { class: "card" });
 
   const drawTW = () => {
+    slider.setAttribute("aria-valuetext", `${hr} 時`);
     allChip.setAttribute("aria-pressed", String(allHrs));
     hrLabel.textContent = allHrs ? "全部 0–23 時" : `遊戲時間 ${String(hr).padStart(2, "0")}:00`;
     const match = w => {
@@ -3180,10 +3182,10 @@ async function collectHubView(q) {
           goalTxt,
           h("div", { class: "bar", style: "margin-top:10px" }, bar),
           h("div", { class: "cnt-ctrl" },
-            h("button", { type: "button", text: "-1", onclick: () => addFlm(-1) }),
+            h("button", { type: "button", text: "-1", "aria-label": "紅鶴 -1 隻", onclick: () => addFlm(-1) }),
             outNum,
-            h("button", { type: "button", text: "+1", onclick: e => addFlm(1, e) }),
-            h("button", { type: "button", text: "+5", onclick: e => addFlm(5, e) }))),
+            h("button", { type: "button", text: "+1", "aria-label": "紅鶴 +1 隻", onclick: e => addFlm(1, e) }),
+            h("button", { type: "button", text: "+5", "aria-label": "紅鶴 +5 隻", onclick: e => addFlm(5, e) }))),
         h("div", { class: "card pad", style: "margin-bottom:10px" },
           h("b", { style: "display:block;margin-bottom:6px", text: "黑白鳥嘴辨識要領" }),
           h("ul", { class: "bl" }, flm.tips.map(t => h("li", {}, rich(t))))),
@@ -3685,11 +3687,11 @@ async function updatesView() {
     m[s] = s === "全部" ? E.glitches.length : E.glitches.filter(g => g.status === s).length;
     return m;
   }, {});
-  const chips = h("div", { class: "chips", role: "tablist", "aria-label": "漏洞狀態篩選" });
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "漏洞狀態篩選" });
   const listCard = h("div", { class: "card" });
   const drawGl = () => {
     chips.replaceChildren(...statuses.map(s => h("button", {
-      class: "chip", type: "button", role: "tab", "aria-pressed": String(curSt === s),
+      class: "chip", type: "button", "aria-pressed": String(curSt === s),
       text: `${s} (${counts[s] || 0})`,
       onclick: () => { curSt = s; drawGl(); }
     })));
@@ -3867,7 +3869,7 @@ function endingsView(q) {
       h("div", {}, h("b", { style: "font-size:.86rem", text: label }),
         sub ? h("div", { class: "small muted", text: sub }) : null),
       h("button", {
-        class: "chip", type: "button", "aria-pressed": String(!!val),
+        class: "chip", type: "button", "aria-pressed": String(!!val), "aria-label": `${label}：${val ? "已達成" : "未達成"}`,
         text: val ? "已達成" : "未達成",
         onclick: () => { onChg(!val); drawSim(); }
       }));
@@ -4458,7 +4460,7 @@ function checklistsView(q, defaultTab) {
           h("div", { class: "small muted tnum", text: tierStr }));
       };
 
-      const trChips = h("div", { class: "chips", role: "tablist", "aria-label": "獎盃篩選" },
+      const trChips = h("div", { class: "chips", role: "group", "aria-label": "獎盃篩選" },
         [
           ["all", `全部 (${allTr.length})`],
           ["top", `白金・金 (${allTr.filter(t => t.tier === "白金" || t.tier === "金").length})`],
@@ -4467,7 +4469,7 @@ function checklistsView(q, defaultTab) {
           ["left", "未達成"],
           ["miss", `會錯過 (${allTr.filter(t => t.miss).length})`],
         ].map(([k, lb]) => h("button", {
-          class: "chip", type: "button", role: "tab", "data-trf": k, "aria-pressed": String(trFilt === k),
+          class: "chip", type: "button", "data-trf": k, "aria-pressed": String(trFilt === k),
           text: lb, onclick: () => { trFilt = k; drawTr(); }
         })));
       const trList = h("div", { class: "card" });
@@ -4562,10 +4564,10 @@ function checklistsView(q, defaultTab) {
       let catFilt = "all", prioFilt = "all";
 
       const sumCard = h("div", { class: "card pad", style: "margin-bottom:10px" });
-      const catChips = h("div", { class: "chips", role: "tablist", "aria-label": "挑戰分類" });
-      const prioChips = h("div", { class: "chips", style: "padding-top:0", role: "tablist", "aria-label": "挑戰優先度篩選" },
+      const catChips = h("div", { class: "chips", role: "group", "aria-label": "挑戰分類" });
+      const prioChips = h("div", { class: "chips", style: "padding-top:0", role: "group", "aria-label": "挑戰優先度篩選" },
         [["all", "全部優先度"], ["順手", "順手"], ["好做", "好做"], ["可跳", "可跳"], ["left", "未達成"]].map(([k, l]) =>
-          h("button", { class: "chip", type: "button", role: "tab", "data-chp": k, "aria-pressed": String(prioFilt === k),
+          h("button", { class: "chip", type: "button", "data-chp": k, "aria-pressed": String(prioFilt === k),
             text: l, onclick: () => { prioFilt = k; drawCh(); } })));
       const cheatHost = h("div", { style: "margin-bottom:10px" });
       const chList = h("div", { class: "card" });
@@ -4585,12 +4587,12 @@ function checklistsView(q, defaultTab) {
           h("div", { class: "bar", style: "margin-top:4px" }, h("i", { style: "width:" + Math.min(100, done / 70 * 100).toFixed(1) + "%" })));
 
         catChips.replaceChildren(
-          h("button", { class: "chip", type: "button", role: "tab", "aria-pressed": String(catFilt === "all"),
+          h("button", { class: "chip", type: "button", "aria-pressed": String(catFilt === "all"),
             onclick: () => { catFilt = "all"; drawCh(); } }, "全部", h("small", { text: `${done}/${allCh.length}` })),
           ...cats.map(c => {
             const sub = allCh.filter(x => x.cat === c);
             const cd = sub.filter(x => state.col.has(x.id)).length;
-            return h("button", { class: "chip", type: "button", role: "tab", "aria-pressed": String(catFilt === c),
+            return h("button", { class: "chip", type: "button", "aria-pressed": String(catFilt === c),
               onclick: () => { catFilt = c; drawCh(); } }, c, h("small", { text: `${cd}/${sub.length}` }));
           }));
         $$("[data-chp]", prioChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chp === prioFilt)));
