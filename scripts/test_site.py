@@ -954,6 +954,89 @@ class Gta6HeadlessTest(unittest.TestCase):
         self.assertEqual(z["400%"]["covered"], 0)
 
 
+class Gta6FusionTest(unittest.TestCase):
+    """2026-12-28：GTA6 v14 併入無障礙、列印、離線、存檔修正後，兩邊都不能少。scripts/gta6_dom_probe.mjs 把整個 App 跑在
+    自寫的迷你 DOM（scripts/mini_dom.mjs、mini_css.mjs），只要 node，不用瀏覽器；畫面與真正的列印仍靠 Gta6HeadlessTest。"""
+
+    @classmethod
+    def setUpClass(cls):
+        groups = (["paint"], ["search", "sw"], ["pages", "names", "badData", "full", "tabs", "backup", "focus", "retry", "clock"])
+        jobs = [subprocess.Popen(["node", os.path.join(HERE, "gta6_dom_probe.mjs"), os.path.join(ROOT, "gta6", "index.html"), *g], cwd=ROOT,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8") for g in groups]
+        cls.data = {}
+        for job in jobs:
+            out, err = job.communicate(timeout=180)
+            if job.returncode != 0:
+                raise AssertionError(f"gta6_dom_probe.mjs 失敗（{job.returncode}）：{err.strip()}")
+            cls.data.update(json.loads(out))
+
+    def test_every_v14_page_shows_all_of_its_data(self):
+        """v14 的每一頁都開得起來，畫面上的列數和資料檔的筆數相同，沒有因為合併少掉"""
+        rows = dict(self.data["pages"])
+        self.assertEqual(rows.pop("errors"), [])
+        self.assertEqual(len(rows), 14)
+        for name, (shown, total) in rows.items():
+            with self.subTest(page=name):
+                self.assertEqual(shown, total)
+
+    def test_small_text_readable_in_every_theme_and_on_paper(self):
+        """深色、淺色、跟著系統的淺色與列印：含 v14 新頁、已展開的結局、防雷警告、倒數歸零，小字對比都要夠"""
+        self.assertEqual(len(self.data["paint"]["contrast"]), 4)
+        for theme, r in self.data["paint"]["contrast"].items():
+            with self.subTest(theme=theme):
+                self.assertGreater(r["measured"], 5000)
+                self.assertEqual(r["low"], {})
+
+    def test_nothing_floats_over_text_when_printed_or_at_400_percent(self):
+        """v14 新頁印出來沒有固定的列蓋著；1280×720 放大到 400% 時頂欄與五個分頁跟著頁面捲走"""
+        for how in ("print", "zoom"):
+            self.assertEqual(len(self.data["paint"][how]), 18)
+            for route, floating in self.data["paint"][how].items():
+                with self.subTest(how=how, route=route):
+                    self.assertEqual(floating, [])
+
+    def test_damaged_v14_storage_still_opens(self):
+        """進階收集、紅鶴、能力分配、倒數計時的儲存內容被改壞：照樣開得起來，不會冒出 NaN"""
+        self.assertEqual(len(self.data["badData"]), 6)
+        for name, r in self.data["badData"].items():
+            with self.subTest(data=name):
+                self.assertEqual(r, {"errors": [], "short": 0, "junk": False})
+
+    def test_failed_save_is_reported_on_v14_pages(self):
+        self.assertEqual(len(self.data["full"]), 4)
+        for name, toast in self.data["full"].items():
+            with self.subTest(page=name):
+                self.assertIn("存不進去", toast)
+
+    def test_two_tabs_keep_each_others_v14_progress(self):
+        """兩個分頁各勾各的金武／服裝、各加各的紅鶴、各分配各的能力：都要留著"""
+        t = self.data["tabs"]
+        self.assertEqual((t["exCol"], t["flamingo"], t["stat"], t["shownInA"], t["errors"]), (2, 6, ["j", "l"], 2, []))
+
+    def test_v3_backup_round_trip_and_old_codes(self):
+        """v3 備份碼還原後再匯出要一模一樣；v1、v2 照樣能還原；壞掉的碼說無效，原本的進度（含進階收集）不動"""
+        b = self.data["backup"]
+        self.assertEqual((b["v"], b["toast"], b["same"], b["filled"], b["errors"]), (3, "已還原進度", True, [3, 2, 5, 1, 1], []))
+        self.assertLessEqual({"exCol", "flamingo", "statAlloc", "memos", "pcounts", "pos"}, set(b["keys"]))
+        self.assertEqual((b["v1"], b["v2"]), (["已還原進度", 1, 2, 3],) * 2)
+        self.assertEqual(len(b["tries"]), 4)
+        for name, (toast, untouched) in b["tries"].items():
+            with self.subTest(code=name):
+                self.assertTrue(toast.startswith("備份碼無效"), toast)
+                self.assertTrue(untouched)
+
+    def test_service_worker_serves_extras_offline_and_spares_other_apps(self):
+        """跑真的 sw.js：只清 gta6 自己的舊快取；伺服器回 503 或斷線時，extras.js 拿得到快取的那份，不是錯誤頁"""
+        sw = self.data["sw"]
+        with open(os.path.join(ROOT, "gta6", "sw.js"), encoding="utf-8") as f:
+            current = re.search(r'const CACHE = "([^"]+)"', f.read())[1]
+        self.assertEqual(sw["left"], sorted([current, "gta6-images-v2", "neko-app-v4", "xmas-play-v20"]))
+        for net in ("通", "壞", "斷"):
+            for name in ("extras.js", "data.js", "index.html"):
+                with self.subTest(net=net, file=name):
+                    self.assertEqual(sw[net][name], "新的 " + name)
+
+
 class Gta6DataTest(unittest.TestCase):
     """gta6/data.js 與 gta6/codex.js 是 scripts/build_gta6.py 產生的，頁面直接用它們，結構壞了整頁就空白。"""
 

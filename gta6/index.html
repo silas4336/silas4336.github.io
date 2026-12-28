@@ -35,7 +35,7 @@ try {
   /* GTA VI 官方 Vice Night 視覺色票（取樣自官方主視覺與 Logo 漸層） */
   --bg:#0a0b12; --surface:#131522; --surface2:#1c1f31; --line:rgba(255,255,255,.095);
   --text:#f7f4fa; --muted:#9a9db4;
-  --accent:#f143a2; --accent2:#ff9347; --aqua:#38d9c8; --gold:#ffcb60; --cobalt:#3d6ff6; --ok:#2ee09a; --bad:#ff6b6b; --on-fill:#042419;
+  --accent:#f143a2; --accent2:#ff9347; --aqua:#38d9c8; --gold:#ffcb60; --cobalt:#3d6ff6; --ok:#2ee09a; --bad:#ff6b6b; --on-fill:#042419; --tier-pt:#7de2ff; --tier-ag:#cbd5e1; --tier-cu:#e09a6c;
   --on-accent:#fff; --shadow:0 14px 38px rgba(4,5,12,.58);
   --badge-bg:#fff8fb; --badge-fg:#14101c;
   --rail-bg:#0d0f19; --rail-line:rgba(255,255,255,.085); --rail-text:#ebe7f3; --rail-muted:#9a9db4;
@@ -59,7 +59,7 @@ body[data-ch="5"]{--aura1:rgba(241,67,162,.19);--aura2:rgba(61,111,246,.19)}
   :root:not([data-theme]){
     /* Ocean Beach Art Deco 日間粉彩泥牆色票。強調色都當小字用，疊在自己的淡色底上也要有 4.5 的對比，不要調淺；兩份（自動／手動淺色）要一起改 */
     --bg:#faf5ee; --surface:#ffffff; --surface2:#f2eae0; --line:rgba(28,22,38,.11);
-    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
+    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff; --tier-pt:#0a5c78; --tier-ag:#4b5563; --tier-cu:#87400f;
     --shadow:0 10px 28px rgba(32,20,38,.1);
     --badge-bg:#191523; --badge-fg:#fffaf4;
     --aura1:rgba(241,67,162,.1); --aura2:rgba(56,217,200,.11);
@@ -69,7 +69,7 @@ body[data-ch="5"]{--aura1:rgba(241,67,162,.19);--aura2:rgba(61,111,246,.19)}
 }
 :root[data-theme="light"]{
   --bg:#faf5ee; --surface:#ffffff; --surface2:#f2eae0; --line:rgba(28,22,38,.11);
-  --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
+  --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff; --tier-pt:#0a5c78; --tier-ag:#4b5563; --tier-cu:#87400f;
   --shadow:0 10px 28px rgba(32,20,38,.1);
   --badge-bg:#191523; --badge-fg:#fffaf4;
   --aura1:rgba(241,67,162,.1); --aura2:rgba(56,217,200,.11);
@@ -891,9 +891,9 @@ noscript{display:block;padding:40px 20px;text-align:center}
   background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),color-mix(in srgb,var(--aqua) 6%,var(--surface)))}
 .tclock-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tclock-num{font-family:var(--font-disp);font-size:2.6rem;line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;
-  background:var(--grad-hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent} /* 深色主題等於 --grad-hot；淺色時跟著變深，數字才看得清楚 */
 .tclock.is-warn{border-color:#ff5e6c;box-shadow:0 0 22px rgba(255,94,108,.24)}
-.tclock.is-warn .tclock-num{background:none;color:#ff6b78}
+.tclock.is-warn .tclock-num{background:none;color:var(--bad)}
 .tclock-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tclock-acts .btn{flex:1 1 130px;min-height:42px;font-size:.84rem}
 .tclock-acts .btn.pri{background:var(--grad-hot);border-color:transparent;color:#fff;font-weight:800}
@@ -903,10 +903,10 @@ noscript{display:block;padding:40px 20px;text-align:center}
 .dual-map a:first-child{color:var(--accent)}
 .dual-map a:last-child{color:var(--aqua)}
 .tb-tier{font-size:.68rem;font-weight:850;padding:1px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
-.tb-白金{color:#7de2ff;background:rgba(125,226,255,.14)}
-.tb-金{color:#ffcb60;background:rgba(255,203,96,.14)}
-.tb-銀{color:#cbd5e1;background:rgba(203,213,225,.14)}
-.tb-銅{color:#e09a6c;background:rgba(224,154,108,.14)}
+.tb-白金{color:var(--tier-pt);background:color-mix(in srgb,var(--tier-pt) 14%,transparent)}
+.tb-金{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.tb-銀{color:var(--tier-ag);background:color-mix(in srgb,var(--tier-ag) 14%,transparent)}
+.tb-銅{color:var(--tier-cu);background:color-mix(in srgb,var(--tier-cu) 14%,transparent)}
 .tb-順手{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .tb-好做{color:var(--aqua);background:color-mix(in srgb,var(--aqua) 12%,transparent)}
 .tb-可跳{color:var(--muted);background:var(--surface2)}
@@ -928,7 +928,7 @@ noscript{display:block;padding:40px 20px;text-align:center}
 .ver-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);
   color:var(--accent);font-size:.74rem;font-weight:800;margin-right:6px}
 .st-gl{font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
-.st-gl.is-ok{color:var(--ok)}.st-gl.is-fix{color:#ff6b78}.st-gl.is-chk{color:var(--gold)}
+.st-gl.is-ok{color:var(--ok)}.st-gl.is-fix{color:var(--bad)}.st-gl.is-chk{color:var(--gold)}
 
 /* 桌機寬螢幕：左側常駐深色路書時間軸 */
 @media (min-width:980px){
@@ -956,7 +956,7 @@ noscript{display:block;padding:40px 20px;text-align:center}
 @media print{
   :root[data-theme],:root:not([data-theme]){
     --bg:#fff; --surface:#fff; --surface2:#f2eae0; --line:rgba(28,22,38,.2);
-    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
+    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff; --tier-pt:#0a5c78; --tier-ag:#4b5563; --tier-cu:#87400f;
     --shadow:none; --badge-bg:#191523; --badge-fg:#fffaf4;
     --b-main:#ad1860; --b-side:#006a72; --b-heist:#964006; --b-stranger:#2a55d6; --b-opt:#825200; --b-extra:#665f73;
     color-scheme:light;
@@ -4055,7 +4055,7 @@ function endingsView(q) {
         ico("shield"),
         h("b", { style: "font-size:.95rem", text: "已破關專區｜12+1 種結局與變體解析（含劇透）" }),
         h("span", { class: "dtag", text: endingSpoilOpen ? "已解鎖" : "二段防雷鎖定中" })),
-      shieldWarn ? h("div", { class: "small", style: "margin-top:7px;color:#ff8b94;line-height:1.58",
+      shieldWarn ? h("div", { class: "small", style: "margin-top:7px;color:var(--bad);line-height:1.58",
         text: `防雷偵測：你的章節防雷鎖定目前停在第 ${maxAllowedChap()} 章。下方內容包含最終章結局劇情與角色命運，建議破關第 5 章後再打開。` }) : null);
 
     if (!endingSpoilOpen) {
