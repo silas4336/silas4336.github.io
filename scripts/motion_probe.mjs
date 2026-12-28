@@ -48,7 +48,9 @@ const probeTouch = async rel => {
   if (await evaluate(`!!document.querySelector('[data-zoom]')`)) {
     await evaluate(`document.documentElement.dataset.theme = 'light'; document.querySelector('[data-zoom]').focus()`);
     await key('Enter', 13); const opened = await evaluate(LB);
-    await key('Tab', 9); await key('Tab', 9, 8); const trapped = (await evaluate(LB)).onClose;
+    // 原生 dialog：Tab 可以走到瀏覽器自己的介面（這時 activeElement 是 body），但不能跑到背後的頁面
+    const trap = []; for (const mod of [0, 0, 0, 8]) { await key('Tab', 9, mod); trap.push(await evaluate(`(a => !a || a === document.body ? 'body' : document.getElementById('lb').contains(a) ? 'in' : 'out')(document.activeElement)`)); }
+    const trapped = trap.includes('in') && !trap.includes('out');
     await key('Escape', 27);
     r.lightbox = { ...opened, trapped, closed: await evaluate(`!document.getElementById('lb').open`), restored: await evaluate(`document.activeElement === document.querySelector('[data-zoom]')`) };
   }

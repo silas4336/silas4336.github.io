@@ -331,8 +331,10 @@ class RedesignFusionTest(unittest.TestCase):
             css = f.read()
         self.assertRegex(css, r"body\{[^}]*font:1rem/")
         self.assertRegex(css, r"\.skip\{[^}]*top:-\d+rem")
-        self.assertEqual(re.findall(r"scroll-padding-top:[\d.]+px", css), [])
+        self.assertEqual(re.findall(r"scroll-margin-top:[\d.]+px", css), [])
+        self.assertIsNone(re.search(r"\{[^}]*scroll-padding-top:", re.sub(r"/\*.*?\*/", "", css, flags=re.S)), "Tab 到頂部列的按鈕時整頁會往上跳")
         self.assertNotIn("overflow-x:auto", css, "頂部列放不下時要換行，不要藏在看不見的橫向捲動裡")
+        self.assertEqual(re.findall(r"grid-template-columns:1fr[;}]", css), [], "單欄要寫 minmax(0,1fr)，不然長單字會把整頁撐寬")
 
 
 if __name__ == "__main__":

@@ -147,7 +147,7 @@ const probeLightboxShift = async rel => {
 };
 
 // 主題：alive 代表真的是 bfcache 還原的同一份頁面，不是重新載入（重新載入本來就會讀到新主題，測不出問題）
-const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').getAttribute('aria-label'), color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
+const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.querySelector('#themeToggle .sun').getClientRects().length ? 'sun' : 'moon', color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
 const probeTheme = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`localStorage.removeItem('theme')`);
   await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`window.__alive = 1`);
@@ -433,7 +433,7 @@ const probeGta6Glide = async () => {
       const btn = [...document.querySelectorAll('.cta button')].find(b => b.textContent.trim() === '頂端');
       btn.scrollIntoView(); await new Promise(r => setTimeout(r, 300));
       const from = scrollY; btn.click(); await ${frames};
-      const soon = scrollY; await new Promise(r => setTimeout(r, 1500));
+      const soon = scrollY; for (let i = 0; i < 50 && scrollY; i++) await new Promise(r => setTimeout(r, 100)); // 慢的電腦要多等一下才捲得完
       return { from, soon, end: scrollY };
     })()`);
   }

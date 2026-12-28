@@ -41,10 +41,10 @@
     var base = lang.getAttribute("href");
     lang.addEventListener("click", function () {
       var bar = document.querySelector(".top"), under = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0; /* 頂部列底下才看得到內容 */
-      var pad = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0;
+      var secs = document.querySelectorAll("main section[id]"), pad = secs[0] ? parseFloat(getComputedStyle(secs[0]).scrollMarginTop) || 0 : 0; /* 點章節連結時會停在離上緣這麼遠的地方 */
       var line = Math.max(innerHeight * .4, pad + 24), cur = "", first = false, want = location.hash.slice(1), keep = false;
       var atEnd = scrollY + innerHeight > doc.scrollHeight - 100;
-      Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function (e) {
+      Array.prototype.forEach.call(secs, function (e) {
         var r = e.getBoundingClientRect();
         if (scrollY > 100 && r.top < line && !first) { cur = e.id; first = r.top > under - 20; } /* 還在頁首就不帶；平板上同時看得到兩段開頭時以上面那段為準，不然每切一次就往下跳一段 */
         if (atEnd && e.id === want && r.top < innerHeight && r.bottom > line) keep = true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */

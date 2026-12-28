@@ -11,9 +11,9 @@ const NAMES = ['index', 'work-website', 'work-maigpt', 'work-crm', 'work-agentic
 const PAGES = [...NAMES.map(n => n + '.html'), ...NAMES.map(n => 'en/' + n + '.html'), '404.html'];
 const open = (rel, opt = {}) => {
   const file = path.join(ROOT, rel);
-  // site.js 會問 --bg 與 scroll-padding：交給迷你 CSS 算（主題會換，所以每次重算）
+  // site.js 會問 --bg 與 scroll-margin-top：交給迷你 CSS 算（主題會換，所以每次重算）
   const setup = a => { a.css = env => styler(file, a, { 'prefers-color-scheme': 'dark', ...env });
-    a.win.getComputedStyle = e => { const c = a.css({ width: a.win.innerWidth, height: a.win.innerHeight }); return { getPropertyValue: k => c.get(e, k) || '', scrollPaddingTop: parseFloat(c.get(e, 'scroll-padding-top')) * (/rem/.test(c.get(e, 'scroll-padding-top') || '') ? 16 : 1) + 'px' }; }; };
+    a.win.getComputedStyle = e => { const c = a.css({ width: a.win.innerWidth, height: a.win.innerHeight }); return { getPropertyValue: k => c.get(e, k) || '', scrollMarginTop: (parseFloat(c.get(e, 'scroll-margin-top')) || 0) * 16 + 'px' }; }; };
   return openApp(file, { media: { 'prefers-reduced-motion': 'reduce', 'prefers-color-scheme': 'dark' }, setup, ...opt });
 };
 
@@ -24,7 +24,7 @@ const langSwitch = a => {
   const secs = a.$$('main section[id]'), out = {};
   for (const [name, [w, h, bar]] of Object.entries(SCREENS)) {
     win.innerWidth = w; win.innerHeight = h;
-    const html = doc.documentElement, pad = parseFloat(win.getComputedStyle(html).scrollPaddingTop) || 0, stuck = a.css({ width: w, height: h }).get(a.$('.top'), 'position') === 'sticky';
+    const html = doc.documentElement, pad = parseFloat(win.getComputedStyle(secs[0]).scrollMarginTop) || 0, stuck = a.css({ width: w, height: h }).get(a.$('.top'), 'position') === 'sticky';
     let y = 520; const at = {};
     secs.forEach((s, i) => { const from = y, tall = [900, 260, 640, 300][i % 4]; at[s.id] = from; y += tall; s.getBoundingClientRect = () => ({ top: from - win.scrollY, bottom: from + tall - win.scrollY }); });
     a.$('.top').getBoundingClientRect = () => stuck ? { top: 0, bottom: bar } : { top: -win.scrollY, bottom: bar - win.scrollY };
