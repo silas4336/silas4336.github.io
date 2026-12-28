@@ -174,6 +174,22 @@ class SiteTest(unittest.TestCase):
                     missing.append(f"{os.path.relpath(page, ROOT)} → {ref}")
         self.assertEqual(missing, [], "找不到的連結／圖片")
 
+    def test_previous_and_next_project_links_agree(self):
+        """作品頁底部：A 的「下一個專案」是 B 時，B 的「上一個專案」要回到 A，而且照首頁的排列順序"""
+        for folder in ("", "en/"):
+            def read(name):
+                with open(os.path.join(ROOT, folder + name), encoding="utf-8") as f:
+                    return f.read()
+            order = list(dict.fromkeys(re.findall(r'<a class="row[^"]*" href="(work-[a-z]+\.html)"', read("index.html"))))
+            found = 0
+            for page in order:
+                for href, text in re.findall(r'<a class="back" href="(work-[a-z]+\.html)">([^<]*)</a>', read(page)):
+                    found += 1
+                    step = -1 if "←" in text else 1
+                    with self.subTest(page=folder + page, link=text):
+                        self.assertEqual(href, order[order.index(page) + step])
+            self.assertEqual(found, 3)
+
     def test_sitemap_matches_main_pages(self):
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             xml = f.read()
@@ -217,6 +233,79 @@ class SiteTest(unittest.TestCase):
                     bad.append(os.path.relpath(p, ROOT))
         self.assertEqual(bad, [], "缺少 noindex 的頁面")
 
+    def test_no_preview_leftovers(self):
+        """移除 preview-* 設計預覽頁後，不該殘留目錄或任何公開頁面的斷鏈引用。"""
+        self.assertEqual(glob.glob(os.path.join(ROOT, "preview-*")), [])
+        for rel in ("sitemap.xml", "robots.txt"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                self.assertNotIn("preview-", f.read(), rel)
+        for p in main_pages():
+            with open(p, encoding="utf-8") as f:
+                self.assertNotIn("preview-", f.read(), os.path.relpath(p, ROOT))
+
+    def test_seo_meta_anchors_and_lightbox_a11y(self):
+        """主站 12 頁 SEO/OG/canonical/hreflang 完整一致、站內錨點有效、作品頁燈箱具備 dialog ARIA 與 Tab 鎖定。"""
+        class PageCheck(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.metas, self.links, self.anchors, self.ids = {}, [], [], set()
+                self.lb_attrs = None
+
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if a.get("id"):
+                    self.ids.add(a["id"])
+                if a.get("id") == "lb":
+                    self.lb_attrs = a
+                if tag == "meta":
+                    k = a.get("name") or a.get("property")
+                    if k:
+                        self.metas[k] = a.get("content", "")
+                elif tag == "link":
+                    self.links.append(a)
+                elif tag == "a" and a.get("href"):
+                    self.anchors.append(a["href"])
+
+        parsed = {}
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace("\\", "/")
+            pc = PageCheck()
+            with open(p, encoding="utf-8") as f:
+                raw = f.read()
+            pc.feed(raw)
+            parsed[rel] = (pc, raw)
+
+        for rel, (pc, raw) in parsed.items():
+            expected = "https://silas4336.github.io/" + ("" if rel == "index.html" else "en/" if rel == "en/index.html" else rel)
+            canon = [l.get("href") for l in pc.links if l.get("rel") == "canonical"]
+            self.assertEqual(canon, [expected], rel + " canonical 不符")
+            hreflangs = {l.get("hreflang"): l.get("href") for l in pc.links if l.get("rel") == "alternate"}
+            self.assertEqual(set(hreflangs.keys()), {"zh-Hant", "en", "x-default"}, rel + " hreflang 不完整")
+            for req in ("description", "og:title", "og:description", "og:image", "og:url", "twitter:card"):
+                self.assertTrue(pc.metas.get(req, "").strip(), f"{rel} 缺少 {req}")
+            self.assertEqual(pc.metas["og:url"], expected, rel + " og:url 不符")
+            self.assertEqual(pc.metas.get("og:locale"), "en_US" if rel.startswith("en/") else "zh_TW", rel + " og:locale")
+            for req in ("og:image:alt", "twitter:image:alt"):
+                self.assertIn("Silas Chen", pc.metas.get(req, ""), f"{rel} 缺少 {req}")
+                self.assertEqual(bool(re.search(r"[一-鿿]", pc.metas[req])), not rel.startswith("en/"), f"{rel} {req} 語言不對")
+            og_img = pc.metas["og:image"]
+            if og_img.startswith("https://silas4336.github.io/"):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, og_img[len("https://silas4336.github.io/"):])), rel + " og:image 檔案不存在")
+            if "work-" in rel:
+                self.assertIsNotNone(pc.lb_attrs, rel + " 缺少 #lb")
+                self.assertEqual(pc.lb_attrs.get("role"), "dialog", rel + " #lb 缺少 role=dialog")
+                self.assertEqual(pc.lb_attrs.get("aria-modal"), "true", rel + " #lb 缺少 aria-modal=true")
+                self.assertIn('e.key==="Tab"', raw, rel + " 燈箱缺少 Tab 焦點鎖定")
+            for href in pc.anchors:
+                if "#" not in href or re.match(r"^(https?:|mailto:|tel:|//)", href):
+                    continue
+                path_part, frag = href.split("#", 1)
+                if not frag:
+                    continue
+                target = rel if not path_part else os.path.normpath(os.path.join(os.path.dirname(rel), path_part)).replace("\\", "/")
+                self.assertIn(target, parsed, f"{rel} 錨點目標不存在：{href}")
+                self.assertIn(frag, parsed[target][0].ids, f"{rel} 找不到錨點 #{frag} 於 {target}")
+
 
 def load_gta6_data():
     with open(os.path.join(ROOT, "gta6", "data.js"), encoding="utf-8") as f:
@@ -234,6 +323,635 @@ def load_gta6_extras():
     with open(os.path.join(ROOT, "gta6", "extras.js"), encoding="utf-8") as f:
         text = f.read()
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
+
+
+class LinkAndStructuredDataTest(unittest.TestCase):
+    """2026-12-10 第三輪：主站另開分頁的連結都要 noopener noreferrer；中英首頁有可解析的 Person 結構化資料。"""
+
+    def test_blank_target_links_have_noopener_noreferrer(self):
+        bad = []
+        for p in main_pages():
+            with open(p, encoding="utf-8") as f:
+                for tag in re.findall(r"<a\b[^>]*>", f.read()):
+                    if re.search(r'target="_blank"', tag):
+                        rel = (re.search(r'rel="([^"]*)"', tag) or [None, ""])[1].split()
+                        if not {"noopener", "noreferrer"} <= set(rel):
+                            bad.append(os.path.relpath(p, ROOT) + " " + tag[:80])
+        self.assertEqual(bad, [])
+
+    def test_home_pages_have_person_json_ld_matching_canonical(self):
+        for rel in ("index.html", "en/index.html"):
+            with self.subTest(page=rel):
+                with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                    raw = f.read()
+                blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+                self.assertEqual(len(blocks), 1)
+                data = json.loads(blocks[0])
+                self.assertEqual(data["@type"], "Person")
+                canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)[1]
+                self.assertEqual(data["url"], canonical)
+                self.assertIn("https://github.com/silas4336", data["sameAs"])
+                linkedin = set(re.findall(r'href="(https://www\.linkedin\.com/[^"]+)"', raw))
+                self.assertEqual(linkedin, {u for u in data["sameAs"] if "linkedin.com" in u}, "sameAs 要和頁面上的 LinkedIn 連結一致")
+                self.assertIn("Silas Chen", (data["name"], data["alternateName"]))
+
+
+class HomeNavTest(unittest.TestCase):
+    def test_home_nav_scrolls_in_place(self):
+        """首頁網址是 / 與 /en/，導覽列寫 index.html#work 會變成另一個網址而整頁重新載入"""
+        for rel in ("index.html", "en/index.html"):
+            with self.subTest(page=rel), open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                nav = re.search(r"<nav\b.*?</nav>", f.read(), re.S)[0]
+                self.assertEqual([h for h in re.findall(r'href="([^"]+)"', nav) if "#" in h], ["#work", "#side", "#experience"])
+
+
+class A11yTest(unittest.TestCase):
+    """2026-12-09：主站 12 頁要有 <main id="main"> 地標與「跳到主要內容」連結；手機觸控目標至少 44px"""
+
+    def test_main_landmark_and_skip_link(self):
+        for path in main_pages():
+            rel = os.path.relpath(path, ROOT)
+            with open(path, encoding="utf-8") as f:
+                src = f.read()
+            with self.subTest(page=rel):
+                self.assertEqual(src.count('<main class="wrap" id="main" tabindex="-1">'), 1, "缺少 <main> 地標")
+                self.assertEqual(src.count("</main>"), 1)
+                self.assertLess(src.index('<main class="wrap" id="main" tabindex="-1">'), src.index("</main>"))
+                self.assertLess(src.index("</main>"), src.index("<footer>"), "</main> 要在 footer 前面")
+                body = src[src.index("<body>") + len("<body>"):].lstrip()
+                self.assertTrue(body.startswith('<a class="skip" href="#main">'), "跳過連結要是 body 第一個元素")
+                label = "Skip to content" if rel.startswith("en") else "跳到主要內容"
+                self.assertIn(f'<a class="skip" href="#main">{label}</a>', src)
+
+    def test_language_link_has_full_accessible_name(self):
+        """語言鈕畫面上只有「EN」「中」，螢幕閱讀器要念得出是哪個語言版本"""
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            with self.subTest(page=rel), open(p, encoding="utf-8") as f:
+                tag = re.search(r"<a\b[^>]*\bhreflang=[^>]*>", f.read())[0]
+                self.assertIn('aria-label="中文版"' if rel.startswith("en/") else 'aria-label="English version"', tag)
+
+    def test_lightbox_close_button_visible_on_white_screenshot(self):
+        """寬截圖會延伸到關閉鈕底下；白色叉叉要有夠深的底，疊在純白圖上對比仍 ≥ 4.5"""
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            rule = re.search(r"\.lb-x\{([^}]*)\}", f.read())[1]
+        bg = re.search(r"background:rgba\(0,0,0,([\d.]+)\)", rule)
+        self.assertIsNotNone(bg, "關閉鈕沒有深色底")
+        self.assertNotIn("opacity", rule)
+        v = 1 - float(bg[1])  # 疊在白色上的灰階值
+        lum = v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+        self.assertGreaterEqual(1.05 / (lum + .05), 4.5)
+
+    def test_css_skip_link_and_touch_targets(self):
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.skip\{[^}]*position:absolute")
+        self.assertRegex(css, r"\.skip:focus\{[^}]*(top|left):")
+        coarse = re.search(r"@media \(pointer:coarse\)\{(.*?)\}\}", css, re.S)
+        self.assertIsNotNone(coarse, "缺少觸控裝置的點擊範圍規則")
+        rules = coarse.group(1)
+        self.assertRegex(rules, r"nav a,nav button\{[^}]*min-height:44px")
+        self.assertRegex(rules, r"nav button\{[^}]*min-width:44px")
+        self.assertIn("::after", rules)
+
+
+class MotionHeadlessTest(unittest.TestCase):
+    """2026-12-10：真的開無頭 Chrome／Edge（scripts/motion_probe.mjs，零依賴、不連網）量主站 12 頁：
+    系統開「減少動態效果」時全頁（含 ::before／::after）沒有轉場與動畫、不平滑捲動；沒開時維持原本效果；
+    實按 Tab 第一個焦點是跳過連結且有焦點框；觸控 320／360px 的導覽列、Tab 巡檢、跳過連結與燈箱。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        rels = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in main_pages()]
+        r = subprocess.run(["node", os.path.join(HERE, "motion_probe.mjs"), *rels], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=300)
+        if r.returncode != 0:
+            raise AssertionError(f"motion_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.rels, cls.data = rels, json.loads(r.stdout)
+
+    def test_all_pages_measured(self):
+        self.assertEqual(sorted(self.data), sorted(self.rels))
+        self.assertEqual(len(self.rels), 12)
+
+    def test_reduced_motion_disables_transitions_animations_and_smooth_scroll(self):
+        for rel in self.rels:
+            r = self.data[rel]["reduce"]
+            with self.subTest(page=rel):
+                self.assertTrue(r["mq"], "沒吃到模擬的減少動態效果")
+                self.assertLessEqual(r["tr"], 0.001, f"{r['trAt']} 仍有 {r['tr']}s 轉場")
+                self.assertLessEqual(r["an"], 0.001, f"{r['anAt']} 仍有 {r['an']}s 動畫")
+                self.assertEqual(r["scroll"], "auto")
+                self.assertEqual(r["errors"], [])
+
+    def test_without_preference_motion_is_kept(self):
+        """確認上一項不是量不到：沒開減少動態效果時每頁都量得到轉場，且維持平滑捲動"""
+        for rel in self.rels:
+            r = self.data[rel]["no-preference"]
+            with self.subTest(page=rel):
+                self.assertFalse(r["mq"])
+                self.assertGreaterEqual(r["tr"], 0.1)
+                self.assertEqual(r["scroll"], "smooth")
+                self.assertEqual(r["errors"], [])
+
+    def test_first_tab_focuses_skip_link_with_visible_outline(self):
+        for rel in self.rels:
+            for motion in ("reduce", "no-preference"):
+                f = self.data[rel][motion]["focus"]
+                with self.subTest(page=rel, motion=motion):
+                    self.assertIsNotNone(f, "按 Tab 沒有元素拿到焦點")
+                    self.assertEqual(f["cls"], "skip")
+                    self.assertTrue(f["fv"])
+                    self.assertEqual(f["outline"], "solid")
+                    self.assertGreaterEqual(float(f["width"].rstrip("px")), 2)
+
+    def test_bottom_nav_fits_narrow_phones_with_44px_buttons(self):
+        """英文導覽列較長，320px 曾經左右各超出 15px、「中」「EN」鈕只有 35～40px 寬"""
+        for rel in self.rels:
+            for width, nav in self.data[rel]["touch"]["nav"].items():
+                with self.subTest(page=rel, width=width):
+                    self.assertTrue(nav["coarse"], "沒吃到模擬的觸控裝置")
+                    self.assertEqual(nav["vw"], int(width))
+                    self.assertLessEqual(nav["overflow"], nav["vw"], "整頁出現橫向捲動")
+                    self.assertGreaterEqual(nav["left"], 0)
+                    self.assertLessEqual(nav["right"], nav["vw"])
+                    self.assertGreaterEqual(len(nav["items"]), 5)
+                    for it in nav["items"]:
+                        self.assertGreaterEqual(round(it["w"], 1), 44, it)
+                        self.assertGreaterEqual(round(it["h"], 1), 44, it)
+                        self.assertGreaterEqual(it["l"], nav["left"], it)
+                        self.assertLessEqual(it["r"], nav["right"], it)
+
+    def test_tab_stops_are_not_hidden_behind_bottom_nav(self):
+        for rel in self.rels:
+            t = self.data[rel]["touch"]
+            with self.subTest(page=rel):
+                self.assertGreaterEqual(len(t["stops"]), 8)
+                self.assertLess(len(t["stops"]), 80, "Tab 走不完整頁")
+                self.assertEqual([s for s in t["stops"] if s["covered"]], [])
+                self.assertEqual(t["errors"], [])
+
+    def test_skip_link_moves_focus_into_main(self):
+        for rel in self.rels:
+            with self.subTest(page=rel):
+                self.assertEqual(self.data[rel]["touch"]["skipTo"], "main")
+                self.assertTrue(self.data[rel]["touch"]["nextInMain"])
+
+    def test_lightbox_keyboard_and_close_button(self):
+        boxes = {rel: self.data[rel]["touch"]["lightbox"] for rel in self.rels}
+        self.assertEqual(sum(b is not None for b in boxes.values()), 10)
+        for rel, b in boxes.items():
+            if b is None:
+                continue
+            with self.subTest(page=rel):
+                for k in ("open", "onClose", "trapped", "closed", "restored"):
+                    self.assertTrue(b[k], k)
+                self.assertGreaterEqual(min(b["w"], b["h"]), 44)
+                self.assertEqual((b["outline"], b["width"], b["color"]), ("solid", "2px", "rgb(255, 255, 255)"))
+
+
+class InteractionHeadlessTest(unittest.TestCase):
+    """2026-12-11：開無頭 Chrome／Edge（scripts/interaction_probe.mjs）實按 Tab 走完主站 12 頁、比對語系文字、
+    解析 JSON-LD，並在 gta6 搜尋與篩選欄位貼入近 5000 字含 HTML 的字串。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        rels = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in main_pages()]
+        r = subprocess.run(["node", os.path.join(HERE, "interaction_probe.mjs"), *rels, "gta6"], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=300)
+        if r.returncode != 0:
+            raise AssertionError(f"interaction_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.rels, cls.data = rels, json.loads(r.stdout)
+
+    def test_tab_visits_every_control_in_dom_order_with_visible_outline(self):
+        self.assertEqual(sorted(self.data["pages"]), sorted(self.rels))
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertGreater(r["tab"]["count"], 5)
+                self.assertEqual([s["i"] for s in r["stops"]], list(range(r["tab"]["count"])))
+                self.assertEqual(r["tab"]["positive"], [], "不要用正的 tabindex")
+                self.assertTrue(r["tab"]["skipTarget"])
+                self.assertEqual(r["back"], r["tab"]["count"] - 2, "Shift+Tab 要回到前一個")
+                for s in r["stops"]:
+                    self.assertTrue(s["fv"] and s["outline"] == "solid" and s["width"] >= 2, f"{s['at']} 焦點框不明顯：{s}")
+                self.assertEqual(r["errors"], [])
+
+    def test_texts_match_page_language_and_json_ld_parses(self):
+        for rel, r in self.data["pages"].items():
+            t = r["texts"]
+            with self.subTest(page=rel):
+                en = rel.startswith("en/")
+                self.assertEqual(t["lang"], "en" if en else "zh-Hant")
+                self.assertTrue(t["title"].strip())
+                self.assertIsNot(r.get("lightboxOpen"), False, "燈箱按 Enter 沒打開")
+                for a in t["attrs"]:
+                    if a["attr"] != "alt":
+                        self.assertTrue(a["value"].strip(), f"空的 {a['attr']}（{a['tag']}）")
+                    if en and a["lang"] == "en":
+                        self.assertNotRegex(a["value"], r"[一-鿿]", f"英文頁的 {a['attr']} 還有中文")
+                for ld in t["ld"]:
+                    self.assertTrue(ld["ok"], ld.get("error"))
+                    self.assertEqual(ld["context"], "https://schema.org")
+                    self.assertTrue(ld["type"])
+
+    def test_language_switch_keeps_section_and_works_without_js(self):
+        """切換語言要停在同一段（中英頁 id 相同），頁首不帶 hash；沒有 JS 時是一般連結"""
+        for rel, r in self.data["pages"].items():
+            en = rel.startswith("en/")
+            path = "/" + (rel[3:] if en else "en/" + rel).replace("index.html", "")
+            lang = r["langSwitch"]
+            with self.subTest(page=rel):
+                self.assertEqual(lang["ids"], self.data["pages"][rel[3:] if en else "en/" + rel]["langSwitch"]["ids"], "中英頁段落 id 不同")
+                self.assertEqual((lang["top"]["path"], lang["top"]["hash"]), (path, ""))
+                for sec, got in lang["byHash"].items():
+                    self.assertEqual((got["path"], got["hash"], got["visible"]), (path, "#" + sec, True))
+                if lang["scrolled"]:
+                    self.assertEqual(lang["scrolled"]["hash"], "#" + lang["ids"][-1], "捲到別段後還帶著舊的 hash")
+                self.assertTrue(lang["noJsHref"].endswith(path), lang["noJsHref"])
+
+    def test_language_switch_on_portrait_tablet_stays_on_section(self):
+        """768×1024 看得到短段落和下一段的開頭，切換語言仍要停在點的那一段，不能每切一次就往下跳一段"""
+        for rel, r in self.data["pages"].items():
+            tablet = r["langSwitch"]["tablet"]
+            with self.subTest(page=rel):
+                self.assertEqual({sec: got["hash"] for sec, got in tablet.items()}, {sec: "#" + sec for sec in r["langSwitch"]["ids"]})
+
+    def test_language_switch_after_scrolling_back_up(self):
+        """點過第二段又往上捲回第一段，切換語言要到第一段（或頁首），不是網址上那段"""
+        for rel, r in self.data["pages"].items():
+            lang = r["langSwitch"]
+            if len(lang["ids"]) > 1:
+                with self.subTest(page=rel):
+                    self.assertIn(lang["scrolledUp"]["hash"], ("", "#" + lang["ids"][0]))
+
+    def test_every_work_page_section_can_be_linked(self):
+        """語言鈕靠段落 id 停在同一段；作品頁有段落沒寫 id，切換語言就會跳回頁首"""
+        for p in main_pages():
+            rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            if "work-" in rel:
+                with self.subTest(page=rel), open(p, encoding="utf-8") as f:
+                    self.assertEqual(re.findall(r"<section(?![^>]*\bid=)[^>]*>", f.read()), [])
+
+    def test_theme_follows_choice_made_on_another_page_or_tab(self):
+        for rel, r in self.data["pages"].items():
+            t = r["theme"]
+            with self.subTest(page=rel):
+                self.assertEqual(t["path"], "/" + rel)
+                self.assertTrue(t["back"]["alive"], "沒有走到 bfcache 還原，這項等於沒測")
+                self.assertNotEqual(t["before"]["theme"], t["set"]["theme"])
+                self.assertEqual((t["back"]["theme"], t["back"]["icon"]), (t["set"]["theme"], t["set"]["icon"]), "按上一頁後還是舊主題")
+                self.assertEqual((t["otherTab"]["theme"], t["otherTab"]["icon"]), (t["before"]["theme"], t["before"]["icon"]), "別的分頁換主題沒跟上")
+
+    def test_theme_color_matches_page_background(self):
+        """手機瀏覽器網址列的顏色要跟著頁面底色，淺色主題不能還是黑的"""
+        for rel, r in self.data["pages"].items():
+            for step in ("before", "set", "back", "otherTab"):
+                with self.subTest(page=rel, step=step):
+                    s = r["theme"][step]
+                    self.assertEqual("rgb({}, {}, {})".format(*bytes.fromhex(s["color"][1:])), s["bg"])
+
+    def test_holding_enter_does_not_flicker_lightbox(self):
+        held = {rel: r["hold"] for rel, r in self.data["pages"].items() if r["hold"]}
+        self.assertEqual(len(held), 10)
+        for rel, h in held.items():
+            with self.subTest(page=rel):
+                self.assertEqual(h["open"], [True] * 5)
+                self.assertEqual(h["close"], [False] * 5)
+
+    def test_opening_lightbox_does_not_shift_page_sideways(self):
+        """桌機開燈箱會藏起捲軸，頁面變寬，背景內容不可跟著往右移"""
+        moved = {rel: r["shift"] for rel, r in self.data["pages"].items() if r["shift"]}
+        self.assertEqual(len(moved), 10)
+        for rel, s in moved.items():
+            with self.subTest(page=rel):
+                self.assertGreater(s["before"]["bar"], 0, "這個瀏覽器沒有佔寬度的捲軸，這項等於沒測")
+                self.assertEqual([s[k]["open"] for k in ("before", "open", "closed")], [False, True, False])
+                self.assertEqual({s[k]["x"] for k in ("before", "open", "closed")}, {s["before"]["x"]})
+
+    def test_closing_lightbox_keeps_scroll_position(self):
+        """點只露出一半的截圖，關掉燈箱後要停在原本的位置，不可為了對焦把頁面捲走"""
+        for rel, r in self.data["pages"].items():
+            if r["shift"]:
+                with self.subTest(page=rel):
+                    self.assertGreater(r["shift"]["before"]["y"], 0)
+                    self.assertEqual(r["shift"]["closed"]["y"], r["shift"]["before"]["y"])
+
+    def test_without_js_no_control_pretends_to_work(self):
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["langSwitch"]["noJsDead"], {"toggle": "none", "zoom": 0})
+
+    def test_print_hides_floating_nav_and_uses_light_colors(self):
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["print"], {"theme": "dark", "bg": "rgb(255, 255, 255)", "ink": "rgb(21, 25, 28)", "floating": []})
+
+    def test_nav_text_readable_over_any_screenshot(self):
+        for page, r in self.data["pages"].items():
+            with self.subTest(page=page):
+                self.assertEqual(len(r["navContrast"]), 4)
+                self.assertGreaterEqual(min(r["navContrast"].values()), 4.5, r["navContrast"])
+
+    def test_large_browser_font_keeps_nav_on_screen(self):
+        for page, r in self.data["pages"].items():
+            with self.subTest(page=page):
+                b = r["bigText"]
+                self.assertEqual((b["body"], b["big"]), (16, 32), "內文要跟著瀏覽器字級變大")
+                self.assertEqual(b["off"], [], "導覽列有按鈕跑出畫面")
+                self.assertLessEqual(b["scrollW"], b["vw"])
+                self.assertGreaterEqual(b["gap"], 0, "頁尾被導覽列蓋住")
+                self.assertLessEqual(b["skip"], 0, "還沒按 Tab，跳過連結就在頁首露出一截")
+
+    def test_cropped_screenshots_show_content(self):
+        self.assertTrue(self.data["pages"]["index.html"]["crops"] and self.data["pages"]["work-crm.html"]["crops"])
+        for page, r in self.data["pages"].items():
+            for name, rows in r["crops"].items():
+                with self.subTest(page=page, image=name):
+                    self.assertGreaterEqual(rows, 15, "縮圖露出來的那一塊幾乎是空白")
+
+    def test_lightbox_really_enlarges_on_phones(self):
+        """手機點開截圖要比頁面上的大（裁切顯示的除外，那是為了看全圖）；直放與摺疊機展開時關閉鈕不蓋住圖"""
+        seen = 0
+        for rel, r in self.data["pages"].items():
+            for way, shots in r["zoom"].items():
+                for s in shots:
+                    seen += 1
+                    with self.subTest(page=rel, way=way, src=s["src"]):
+                        if not s["cropped"]:
+                            self.assertGreater(s["big"], s["page"])
+                        if way != "landscape":
+                            self.assertFalse(s["covered"], "關閉鈕蓋住截圖")
+        self.assertEqual(seen, 132)
+
+    def test_page_shows_while_font_host_is_stuck(self):
+        """Google Fonts 連不上或很慢時，內容照樣畫出來、主題鈕能按，不是整頁空白；字型樣式晚到時仍會套用"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
+
+    def test_page_shows_while_font_host_is_stuck_without_js(self):
+        """關掉 JavaScript 又連不上字型主機：內容照樣先出現（主題鈕沒有作用是預期的）"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                f = r["stuckFontsNoJs"]
+                self.assertEqual((f["painted"], f["applied"]), (True, True), f)
+                self.assertGreaterEqual(f["sheets"], 1)
+
+    def test_nav_does_not_cover_text_at_400_percent_zoom(self):
+        """1280×720 放大到 400% 只剩 320×180：導覽列留在頁首，不浮在內文上；200% 照常浮著"""
+        for rel, r in self.data["pages"].items():
+            with self.subTest(page=rel):
+                z = r["browserZoom"]
+                self.assertTrue(z["200"]["fits"] and z["400"]["fits"], z)
+                self.assertFalse(z["400"]["covers"], "導覽列壓在頁首內容上")
+                self.assertGreater(z["400"]["top"], 0)
+                self.assertEqual(z["400"]["reading"], 0)
+                self.assertGreater(z["200"]["reading"], 0)
+
+    def test_lightbox_alt_text_readable_when_image_fails(self):
+        """截圖載不到時燈箱只剩替代文字，兩種主題都要看得清楚"""
+        shots = {rel: r["brokenShot"] for rel, r in self.data["pages"].items() if r["brokenShot"]}
+        self.assertEqual(len(shots), 10)
+        for rel, r in shots.items():
+            for theme in ("dark", "light"):
+                with self.subTest(page=rel, theme=theme):
+                    self.assertTrue(r[theme]["shown"], r)
+                    self.assertGreaterEqual(r[theme]["contrast"], 4.5)
+
+    def test_gta6_shows_while_font_host_is_stuck(self):
+        f = self.data["gta6Fonts"]
+        self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
+
+    def test_screen_reader_stays_inside_open_lightbox(self):
+        """aria-modal 不是每個瀏覽器都會擋：燈箱開著時背景要退出無障礙樹，關掉後恢復"""
+        trees = {rel: r["lightboxTree"] for rel, r in self.data["pages"].items() if r["lightboxTree"]}
+        self.assertEqual(len(trees), 10)
+        for rel, t in trees.items():
+            with self.subTest(page=rel):
+                self.assertEqual(t["open"], ["button Close" if rel.startswith("en/") else "button 關閉"])
+                self.assertGreater(len(t["before"]), 5)
+                self.assertEqual(t["closed"], t["before"])
+                self.assertTrue(t["focusBack"])
+
+    def test_gta6_back_closes_enlarged_screenshot(self):
+        """放大截圖時按上一頁：燈箱跟著關掉，不蓋在換掉的頁面上"""
+        b = self.data["gta6Back"]
+        self.assertEqual((b["open"]["lb"], b["open"]["lock"]), (1, True), b)
+        self.assertNotEqual(b["back"]["hash"], b["open"]["hash"])
+        self.assertEqual((b["back"]["lb"], b["back"]["lock"]), (0, False), b)
+
+    def test_gta6_layers_keep_keyboard_focus_inside(self):
+        """鍵盤開啟彈出層：焦點進去、Tab 不跑到背後那頁、左右鍵不換背後的關卡，Esc 關掉後焦點回到開啟它的按鈕"""
+        layers = self.data["gta6Layers"]
+        self.assertEqual(len(layers), 5)
+        for name, r in layers.items():
+            with self.subTest(layer=name):
+                self.assertTrue(r["focusable"], "鍵盤到不了")
+                self.assertEqual(r["start"], "in")
+                self.assertNotIn("out", r["stops"])  # body＝走出網頁到瀏覽器自己的按鈕，正常
+                self.assertIn("in", r["stops"])
+                self.assertTrue(r["still"])
+                self.assertEqual((r["end"], r["back"], r["inert"]), ("closed", True, 0))
+
+    def test_gta6_small_text_readable_in_every_theme(self):
+        """gta6 的標籤、按鈕等小字在深色、淺色、跟著系統的淺色下對比都要夠"""
+        themes = self.data["gta6Contrast"]
+        self.assertEqual(len(themes), 3)
+        for theme, routes in themes.items():
+            for route, r in routes.items():
+                with self.subTest(theme=theme, route=route):
+                    self.assertGreater(r["measured"], 10)
+                    self.assertEqual(r["low"], {})
+
+    def test_gta6_filter_buttons_announce_which_one_is_selected(self):
+        """分類鈕選了哪一個，讀屏要聽得出來（role=tab 沒有 aria-selected 就不會念）"""
+        for route, r in self.data["gta6Contrast"]["深色"].items():
+            with self.subTest(route=route):
+                self.assertEqual(r["mutePicks"], [])
+
+    def test_gta6_scroll_buttons_follow_reduced_motion(self):
+        """減少動態效果時按「頂端」直接到頂，不可一路捲過去；沒設定的人照常平滑捲動"""
+        g = self.data["gta6Glide"]
+        for motion, r in g.items():
+            with self.subTest(motion=motion):
+                self.assertGreater(r["from"], 1000)
+                self.assertEqual(r["end"], 0)
+        self.assertEqual(g["reduce"]["soon"], 0)
+        self.assertGreater(g["no-preference"]["soon"], 0)
+
+    def test_gta6_keyboard_position_survives_redraw(self):
+        """鍵盤按章節鈕、打勾後清單重畫：焦點留在原位，項目被收掉時移到下一項，不掉回頁首"""
+        rows = self.data["gta6KeepFocus"]
+        self.assertEqual(len(rows), 5)
+        for name, r in rows.items():
+            with self.subTest(action=name):
+                self.assertEqual(r["to"].removeprefix("取消完成：").removeprefix("標記完成："),
+                                 (r["third"] if r["gone"] else r["from"]).removeprefix("標記完成："))
+
+    def test_gta6_search_fields_cap_and_escape_pasted_text(self):
+        g = self.data["gta6"]
+        self.assertEqual(len(g), 4)
+        for route, r in g.items():
+            with self.subTest(route=route):
+                self.assertIsNotNone(r, "找不到搜尋欄位")
+                self.assertTrue(r["label"])
+                self.assertEqual((r["max"], r["valueLen"]), (100, 100))
+                self.assertIsNone(r["xss"])
+                self.assertEqual((r["injectedImg"], r["injectedB"]), (0, 0))
+                self.assertTrue(r["still"])
+                self.assertLessEqual(r["scrollW"], r["vw"], "版面被撐破")
+                self.assertEqual(r["errors"], [])
+
+
+class ProbeServerPortTest(unittest.TestCase):
+    """2026-12-26：ServiceWorkerHeadlessTest 偶爾整組 ERROR（caches is not defined）。系統配的隨機埠剛好是瀏覽器拒連的埠
+    （5060、6000…），測試頁開不成，停在瀏覽器的錯誤頁。"""
+
+    def test_probe_server_skips_ports_browsers_refuse(self):
+        script = """
+          const { listenOnUsablePort, BLOCKED_PORTS } = await import(process.argv[1]);
+          const wrong = []; // 名單要和 Node 內建 fetch（同一份規格）實際拒連的一致；拒連的埠不會真的連線
+          for (const p of [...BLOCKED_PORTS]) { const why = await fetch(`http://127.0.0.1:${p}/`).then(() => '', e => e.cause?.message); if (why !== 'bad port') wrong.push([p, why]); }
+          const free = [...BLOCKED_PORTS], tried = [];
+          const next = () => { const p = tried.length < 3 ? free[free.length - 1 - tried.length] : 0; tried.push(p); return p; };
+          const server = await listenOnUsablePort((req, res) => res.end('ok'), next);
+          const { port } = server.address();
+          console.log(JSON.stringify({ wrong, tried: tried.length, blocked: BLOCKED_PORTS.has(port), body: await (await fetch(`http://127.0.0.1:${port}/`)).text() }));
+          server.close(); server.closeAllConnections();
+        """
+        url = "file:///" + os.path.join(HERE, "cdp.mjs").replace(os.sep, "/").lstrip("/")
+        r = subprocess.run(["node", "--input-type=module", "-e", script, url], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), {"wrong": [], "tried": 4, "blocked": False, "body": "ok"})
+
+
+class ServiceWorkerHeadlessTest(unittest.TestCase):
+    """2026-12-22：gta6/、neko/ 與 xmas-play-2026/ 同一個 origin，caches 共用。真的在無頭瀏覽器安裝兩支 sw.js
+    （scripts/sw_probe.mjs），activate 只能清自己的舊快取，不能動別的 App；斷線後兩個 App 都要開得起來。"""
+
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", os.path.join(HERE, "sw_probe.mjs")], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise AssertionError(f"sw_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.data = json.loads(r.stdout)
+        cls.cache = {}
+        for app in ("gta6", "neko"):
+            with open(os.path.join(ROOT, app, "sw.js"), encoding="utf-8") as f:
+                cls.cache[app] = re.search(r'const CACHE = "([^"]+)"', f.read())[1]
+
+    def test_activate_removes_only_own_old_caches(self):
+        self.assertEqual(self.data["afterGta6"], sorted(
+            [self.cache["gta6"], "gta6-images-v2", "neko-app-v1", "neko-app-v4", "xmas-play-v20"]))
+        self.assertEqual(self.data["afterNeko"], sorted(
+            [self.cache["gta6"], "gta6-images-v2", self.cache["neko"], "xmas-play-v20"]))
+
+    def test_every_app_still_works_offline(self):
+        off = self.data["offline"]
+        for app, title in (("gta6", "GTA"), ("neko", "貓咪數獨")):
+            with self.subTest(app=app):
+                self.assertTrue(off[app]["controlled"])
+                self.assertIn(title, off[app]["title"])
+                self.assertGreater(off[app]["text"], 50)
+                self.assertEqual(off[app]["errors"], [])
+        self.assertEqual(off["xmas"], "xmas-play-v20")
+
+    def test_server_error_page_never_replaces_cached_app(self):
+        """GitHub Pages 暫時回 503 時，裝過的 App 要用快取開，不能整頁變成錯誤頁"""
+        self.assertIn("GTA", self.data["serverError"]["gta6"])
+        self.assertIn("貓咪數獨", self.data["serverError"]["neko"])
+
+    def test_gta6_screenshot_recovers_after_image_host_error(self):
+        """圖床出錯時存到的錯誤頁不能一直占著：圖床恢復後自己補回來，之後離線也看得到"""
+        img = self.data["images"]
+        self.assertEqual((img["down"], img["recovered"], img["fromCache"]), ("失敗", "看得到", "看得到"), img)
+        self.assertEqual([k for k in img["keys"] if "?" in k], [])
+
+
+class Gta6HeadlessTest(unittest.TestCase):
+    """2026-12-26：scripts/gta6_probe.mjs 在無頭瀏覽器裡實測 gta6 的進度儲存、焦點與列印。"""
+
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", os.path.join(HERE, "gta6_probe.mjs")], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise AssertionError(f"gta6_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.data = json.loads(r.stdout)
+
+    def test_keyboard_focus_stays_on_download_and_retry(self):
+        """按「離線截圖」時與下載完，焦點都留在鈕上；圖片重試後焦點留在那張圖（失敗是重試鈕，成功是圖）"""
+        f = self.data["focus"]
+        self.assertTrue(f["found"], "沒有出現重試鈕")
+        self.assertIn("下載中", f["busy"]["text"])
+        self.assertTrue(f["busy"]["here"])
+        self.assertTrue(f["download"]["here"])
+        self.assertEqual(f["retryFails"], {"inside": True, "label": "圖片載入失敗，點一下重試"})
+        self.assertEqual(f["retryWorks"], {"inside": True, "label": "放大任務流程截圖"})
+
+
+    def test_damaged_storage_still_opens(self):
+        """儲存的進度被改壞（null、數字、物件、清單裡混了別的、不是 JSON）：攻略照樣開得起來"""
+        rows = self.data["badData"]
+        self.assertEqual(len(rows), 5)
+        for name, r in rows.items():
+            with self.subTest(data=name):
+                self.assertEqual(r["errors"], [])
+                self.assertGreater(r["text"], 500)
+
+
+    def test_broken_backup_code_keeps_current_progress(self):
+        """備份碼壞掉（某一項型別不對）：說無效，原本的進度原封不動"""
+        r = self.data["restore"]
+        self.assertEqual((r["before"], len(r["tries"])), ("1", 3))
+        for name, t in r["tries"].items():
+            with self.subTest(code=name):
+                self.assertTrue(t["toast"].startswith("備份碼無效"), t)
+                self.assertEqual(t["after"], "1")
+
+
+    def test_failed_save_is_reported(self):
+        """瀏覽器空間滿了或擋住儲存：筆記與打勾都要說存不進去，不能照樣說「已儲存」"""
+        f = self.data["full"]
+        self.assertEqual(f["saved"], "{}")
+        self.assertIn("存不進去", f["memo"])
+        self.assertIn("存不進去", f["done"])
+
+
+    def test_two_tabs_do_not_overwrite_each_other(self):
+        """兩個分頁各改各的：任務與筆記都要留著，先開的那頁也看得到另一頁剛勾的"""
+        self.assertEqual(self.data["tabs"], {"done": 2, "memos": ["乙頁", "甲頁"], "shownInA": 2})
+
+
+    def test_print_is_readable_without_floating_bars(self):
+        """不管選哪個主題，列印時頂欄、導覽、時間軸不印，白底深字，還沒捲到的區塊也印得出來"""
+        rows = self.data["print"]
+        self.assertEqual(len(rows), 4)
+        for route, r in rows.items():
+            with self.subTest(route=route):
+                self.assertEqual((r["fixed"], r["invisible"], r["bg"], r["left"]), ([], 0, "rgb(255, 255, 255)", 0))
+                self.assertGreater(r["ink"], 10)
+
+
+    def test_search_summary_shows_and_marks_the_match(self):
+        """搜尋「1200」「$1,200」時，每一筆的摘要都看得到那個數字；標亮的字就是搜尋的字，不會偏掉"""
+        rows = self.data["search"]
+        self.assertEqual(len(rows), 5)
+        for q, r in rows.items():
+            with self.subTest(q=q):
+                self.assertGreater(r["hits"], 0)
+                self.assertEqual((r["unmarked"], r["wrong"]), (0, []))
+
+
+    def test_page_zoom_leaves_room_to_read(self):
+        """桌機放大到 200%、400%：頁首的列互不重疊、不蓋住標題、不用左右捲；400% 往下讀時固定的列不可蓋住內文"""
+        z = self.data["zoom"]
+        for level, r in z.items():
+            with self.subTest(zoom=level):
+                self.assertEqual((r["apart"], r["titleClear"], r["sideways"]), (True, True, False))
+        self.assertLess(z["200%"]["covered"], 0.5)
+        self.assertEqual(z["400%"]["covered"], 0)
 
 
 class Gta6DataTest(unittest.TestCase):
@@ -418,7 +1136,7 @@ class Gta6DataTest(unittest.TestCase):
         base = os.path.join(ROOT, "gta6")
         with open(os.path.join(base, "sw.js"), encoding="utf-8") as f:
             sw = f.read()
-        self.assertIn('"gta6-guide-v14"', sw)
+        self.assertGreaterEqual(int(re.search(r'const CACHE = "gta6-guide-v(\d+)"', sw)[1]), 31, "快取版號不能比已上線的 v14 與修正分支的 v30 舊")
         files = re.search(r"const FILES = \[(.*?)\];", sw, re.S).group(1)
         rels = re.findall(r'"\./([^"]*)"', files)
         self.assertIn("codex.js", rels)

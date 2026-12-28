@@ -21,11 +21,14 @@
 
 ## 檢查
 
-Windows 上 Python 用 `py -3`。
+Windows 上 Python 用 `py -3`。`motion_probe.mjs`、`interaction_probe.mjs`、`sw_probe.mjs`（共用 `cdp.mjs`）只用 Node 內建模組，Node 18 以上即可（已在 Node 22 實測），不用 `npm install`。
 
 ```bash
 py -3 scripts/check_i18n.py                              # 中英版數字、圖片、作品頁連結一致，英文頁不連回中文頁
 py -3 -m unittest discover -s scripts -p "test_*.py"     # 上面規則的單元測試＋本機連結、sitemap、noindex、.gitignore
+                                                         # MotionHeadlessTest 會用 node 跑 scripts/motion_probe.mjs 開本機無頭 Chrome／Edge（或 CHROME_PATH）實測 12 頁的「減少動態效果」、焦點框，以及 320／360px 觸控的導覽列、Tab 巡檢與燈箱
+                                                         # InteractionHeadlessTest 跑 scripts/interaction_probe.mjs 實測 Tab 順序與焦點框、頁面語系文字、JSON-LD，以及 gta6 搜尋欄貼入超長文字
+                                                         # ServiceWorkerHeadlessTest 跑 scripts/sw_probe.mjs 真的安裝 gta6、neko 的 sw.js：只清自己的舊快取、斷線後都開得起來
 ```
 
 改版面後要看手機 390px 與 1280×720 兩種寬度；優先用全域 `playwright-cli` 無頭驗證（預設無頭，**禁止 `--headed`**），日常以 `snapshot`＋`console` 為主、有視覺改動才截圖：

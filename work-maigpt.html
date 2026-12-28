@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MaiGPT · Silas Chen</title>
 <meta name="description" content="公司企業 AI 平台的前端產品功能與規格：知識庫建置流程整併、AI Store 改版，以及兩份功能 PRD。">
@@ -19,20 +20,23 @@
 <meta property="og:image" content="https://silas4336.github.io/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="文字卡片：Silas Chen 產品作品集 2026。2025–2026 於 MaiAgent 思邁智能擔任 AI 產品經理實習生，負責公司的官網、內容 CMS 與業務 CRM。">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MaiGPT · Silas Chen">
 <meta name="twitter:description" content="公司企業 AI 平台的前端產品功能與規格：知識庫建置流程整併、AI Store 改版，以及兩份功能 PRD。">
 <meta name="twitter:image" content="https://silas4336.github.io/og-v2.jpg">
+<meta name="twitter:image:alt" content="文字卡片：Silas Chen 產品作品集 2026。2025–2026 於 MaiAgent 思邁智能擔任 AI 產品經理實習生，負責公司的官網、內容 CMS 與業務 CRM。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
 </head>
 <body>
-<nav aria-label="主選單"><a href="index.html#work">公司專案</a><a href="index.html#side">個人專案</a><a href="index.html#experience">經歷</a><a href="en/work-maigpt.html" hreflang="en" lang="en">EN</a><button id="themeToggle" type="button" aria-label="切換深淺色">☾</button></nav>
-<div class="wrap">
+<a class="skip" href="#main">跳到主要內容</a>
+<nav aria-label="主選單"><a href="index.html#work">公司專案</a><a href="index.html#side">個人專案</a><a href="index.html#experience">經歷</a><a href="en/work-maigpt.html" hreflang="en" lang="en" aria-label="English version">EN</a><button id="themeToggle" type="button" aria-label="切換深淺色">☾</button></nav>
+<main class="wrap" id="main" tabindex="-1">
 <a class="back" href="index.html#work">← 回首頁</a>
 <header class="case-head">
   <div class="eyebrow">專案 · 2026.02 – 2026.05</div>
@@ -59,24 +63,50 @@
 
 <p class="prose" style="color:var(--muted)">開發以 AI 輔助（Claude Code）進行。</p>
 <div class="shots wide">
-  <figure><div class="frame"><img src="assets/maigpt_web-demo.webp" alt="官網上的 MaiGPT 體驗介面" loading="lazy"></div><figcaption>官網上的 MaiGPT 體驗介面</figcaption></figure><figure><div class="frame"><img src="assets/maigpt_agent-setup-kb.webp" alt="建立助理流程中的知識庫設定" loading="lazy"></div><figcaption>建立助理流程中的知識庫設定</figcaption></figure><figure><div class="frame"><img src="assets/maigpt_features-workflow.webp" alt="官網產品頁：對話分享與 Prompt 模板庫" loading="lazy"></div><figcaption>官網產品頁：對話分享與 Prompt 模板庫</figcaption></figure>
+  <figure><div class="frame"><img src="assets/maigpt_web-demo.webp" width="1400" height="875" alt="官網上的 MaiGPT 體驗介面" loading="lazy"></div><figcaption>官網上的 MaiGPT 體驗介面</figcaption></figure><figure><div class="frame"><img src="assets/maigpt_agent-setup-kb.webp" width="1600" height="1031" alt="建立助理流程中的知識庫設定" loading="lazy"></div><figcaption>建立助理流程中的知識庫設定</figcaption></figure><figure><div class="frame"><img src="assets/maigpt_features-workflow.webp" width="1600" height="864" alt="官網產品頁：對話分享與 Prompt 模板庫" loading="lazy"></div><figcaption>官網產品頁：對話分享與 Prompt 模板庫</figcaption></figure>
 </div>
 <a class="back" href="work-crm.html">下一個專案：業務 CRM →</a>
-</div>
+</main>
 <footer><div class="wrap">
 <div><a href="mailto:silas4336@gmail.com">silas4336@gmail.com</a> · <a href="https://www.linkedin.com/in/silas4336/">LinkedIn</a></div>
 <p class="disclaim">截圖皆為公司官網上的公開頁面。程式碼屬前雇主所有，未在此公開。</p>
 </div></footer>
 <script>
+/* 切換語言時停在同一段：中英兩頁的 id 相同，點下去才把目前看到的段落接在網址後面；沒有 JS 就是一般連結 */
+(function(){
+  var a=document.querySelector("nav a[hreflang]"); if(!a) return;
+  var base=a.getAttribute("href");
+  a.addEventListener("click",function(){
+    var line=innerHeight*.4, cur="", first=false, want=location.hash.slice(1), keep=false,
+        atEnd=scrollY+innerHeight>document.documentElement.scrollHeight-100;
+    Array.prototype.forEach.call(document.querySelectorAll("main [id]"),function(e){
+      var r=e.getBoundingClientRect();
+      if(scrollY>100 && r.top<line && !first){ cur=e.id; first=r.top>-20; } /* 還在頁首就不帶；平板上同時看得到兩段開頭時以上面那段為準，不然每切一次就往下跳一段 */
+      if(atEnd && e.id===want && r.top<innerHeight && r.bottom>line) keep=true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */
+    });
+    if(keep) cur=want;
+    a.setAttribute("href", base+(cur ? "#"+cur : ""));
+  });
+})();
+</script>
+<script>
 (function(){
   var b=document.getElementById("themeToggle"); if(!b) return;
-  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "☀" : "☾"; }
+  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "☀" : "☾";
+    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme==="light" ? "#FBFAF8" : "#0A0E11"; } /* 手機瀏覽器的網址列顏色，等於 style.css 的 --bg */
   paint();
   var mq=matchMedia("(prefers-color-scheme: light)");
   if(mq.addEventListener) mq.addEventListener("change",function(){
     var s; try{ s=localStorage.getItem("theme"); }catch(e){}
     if(!s){ document.documentElement.dataset.theme = mq.matches ? "light" : "dark"; paint(); }
   });
+  /* 按上一頁回來（瀏覽器直接還原整頁，不會重跑程式）或在別的分頁換了主題，都要跟上已存的選擇 */
+  function follow(){
+    var s; try{ s=localStorage.getItem("theme"); }catch(e){}
+    if(s && s!==document.documentElement.dataset.theme){ document.documentElement.dataset.theme = s; paint(); }
+  }
+  addEventListener("pageshow",function(e){ if(e.persisted) follow(); });
+  addEventListener("storage",function(e){ if(e.key==="theme") follow(); });
   b.addEventListener("click",function(){
     var next = document.documentElement.dataset.theme==="light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
@@ -85,25 +115,33 @@
   });
 })();
 </script>
-<div id="lb" class="lb" hidden><button class="lb-x" type="button" aria-label="關閉">&times;</button><img alt=""></div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="放大檢視圖片" hidden><button class="lb-x" type="button" aria-label="關閉">&times;</button><img alt=""></div>
 <script>
 (function(){
   var lb=document.getElementById("lb"); if(!lb) return;
   var big=lb.querySelector("img"), last=null;
+  /* 燈箱開著時背景不給讀屏讀到（aria-modal 不是每個瀏覽器都會擋） */
+  function shade(on){ Array.prototype.forEach.call(document.querySelectorAll(".skip,nav,main,footer"),function(e){ e.inert=on; }); }
   function open(el){ last=el; big.src=el.currentSrc||el.src; big.alt=el.alt||"";
     lb.hidden=false; document.documentElement.classList.add("lb-open");
-    document.body.style.overflow="hidden"; lb.querySelector(".lb-x").focus(); }
-  function close(){ lb.hidden=true; big.removeAttribute("src"); document.documentElement.classList.remove("lb-open");
-    document.body.style.overflow=""; if(last) last.focus(); }
+    document.body.style.paddingRight=Math.max(0,innerWidth-document.documentElement.clientWidth)+"px"; /* 捲軸藏起來會讓頁面變寬，補回那段寬度，背景才不會往右移 */
+    document.body.style.overflow="hidden"; lb.querySelector(".lb-x").focus(); shade(true); }
+  function close(){ shade(false); lb.hidden=true; big.removeAttribute("src"); document.documentElement.classList.remove("lb-open");
+    document.body.style.overflow=document.body.style.paddingRight=""; if(last) last.focus({preventScroll:true}); } /* 點只露出一半的截圖，關掉時不要把頁面捲走 */
   Array.prototype.forEach.call(document.querySelectorAll(".frame img"),function(el){
     el.tabIndex=0; el.setAttribute("role","button");
     el.addEventListener("click",function(){ open(el); });
     el.addEventListener("keydown",function(e){
-      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(el); } });
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(!e.repeat) open(el); } });
   });
   lb.addEventListener("click",close);
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!lb.hidden) close(); });
+  /* 按住 Enter 不放會一直重複觸發：焦點剛移到關閉鈕就又被關掉，畫面一直閃 */
+  lb.addEventListener("keydown",function(e){ if(e.repeat && (e.key==="Enter"||e.key===" ")) e.preventDefault(); });
+  document.addEventListener("keydown",function(e){ if(lb.hidden) return;
+    if(e.key==="Escape") close();
+    else if(e.key==="Tab"){ e.preventDefault(); lb.querySelector(".lb-x").focus(); } });
 })();
 </script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"></noscript>
 </body>
 </html>

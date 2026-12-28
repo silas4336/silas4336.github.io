@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>GTA 6 章節與任務攻略</title>
@@ -14,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet"></noscript>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GTA6 攻略">
@@ -34,10 +35,10 @@ try {
   /* GTA VI 官方 Vice Night 視覺色票（取樣自官方主視覺與 Logo 漸層） */
   --bg:#0a0b12; --surface:#131522; --surface2:#1c1f31; --line:rgba(255,255,255,.095);
   --text:#f7f4fa; --muted:#9a9db4;
-  --accent:#f143a2; --accent2:#ff9347; --aqua:#38d9c8; --gold:#ffcb60; --cobalt:#3d6ff6; --ok:#2ee09a;
+  --accent:#f143a2; --accent2:#ff9347; --aqua:#38d9c8; --gold:#ffcb60; --cobalt:#3d6ff6; --ok:#2ee09a; --bad:#ff6b6b; --on-fill:#042419;
   --on-accent:#fff; --shadow:0 14px 38px rgba(4,5,12,.58);
   --badge-bg:#fff8fb; --badge-fg:#14101c;
-  --rail-bg:#0d0f19; --rail-line:rgba(255,255,255,.085); --rail-text:#ebe7f3; --rail-muted:#8589a3;
+  --rail-bg:#0d0f19; --rail-line:rgba(255,255,255,.085); --rail-text:#ebe7f3; --rail-muted:#9a9db4;
   --grad-vi:linear-gradient(115deg,#ff9347 0%,#ff726a 32%,#f143a2 68%,#3d6ff6 100%);
   --grad-hot:linear-gradient(135deg,#ff9347 0%,#f143a2 100%);
   --aura1:rgba(241,67,162,.16); --aura2:rgba(56,217,200,.12);
@@ -56,25 +57,27 @@ body[data-ch="5"]{--aura1:rgba(241,67,162,.19);--aura2:rgba(61,111,246,.19)}
 
 @media (prefers-color-scheme: light){
   :root:not([data-theme]){
-    /* Ocean Beach Art Deco 日間粉彩泥牆色票 */
+    /* Ocean Beach Art Deco 日間粉彩泥牆色票。強調色都當小字用，疊在自己的淡色底上也要有 4.5 的對比，不要調淺；兩份（自動／手動淺色）要一起改 */
     --bg:#faf5ee; --surface:#ffffff; --surface2:#f2eae0; --line:rgba(28,22,38,.11);
-    --text:#191523; --muted:#665f73; --accent:#d6257a; --accent2:#d96116; --aqua:#008790; --gold:#b87600; --cobalt:#2a55d6; --ok:#0c8f5e;
+    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
     --shadow:0 10px 28px rgba(32,20,38,.1);
     --badge-bg:#191523; --badge-fg:#fffaf4;
     --aura1:rgba(241,67,162,.1); --aura2:rgba(56,217,200,.11);
-    --b-main:#d6257a; --b-side:#008790; --b-heist:#d96116; --b-stranger:#2a55d6; --b-opt:#b87600; --b-extra:#665f73;
+    --b-main:#ad1860; --b-side:#006a72; --b-heist:#964006; --b-stranger:#2a55d6; --b-opt:#825200; --b-extra:#665f73;
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
   --bg:#faf5ee; --surface:#ffffff; --surface2:#f2eae0; --line:rgba(28,22,38,.11);
-  --text:#191523; --muted:#665f73; --accent:#d6257a; --accent2:#d96116; --aqua:#008790; --gold:#b87600; --cobalt:#2a55d6; --ok:#0c8f5e;
+  --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
   --shadow:0 10px 28px rgba(32,20,38,.1);
   --badge-bg:#191523; --badge-fg:#fffaf4;
   --aura1:rgba(241,67,162,.1); --aura2:rgba(56,217,200,.11);
-  --b-main:#d6257a; --b-side:#008790; --b-heist:#d96116; --b-stranger:#2a55d6; --b-opt:#b87600; --b-extra:#665f73;
+  --b-main:#ad1860; --b-side:#006a72; --b-heist:#964006; --b-stranger:#2a55d6; --b-opt:#825200; --b-extra:#665f73;
   color-scheme:light;
 }
+/* 時間軸、關卡列、過關提示在淺色主題也是深色底：強調色用回深色那組 */
+.rb-bar,.rb-drawer,.rb-desktop-rail,.toast.vi-pass{--accent:#f143a2; --accent2:#ff9347; --gold:#ffcb60; --ok:#2ee09a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.6;overflow-wrap:anywhere;position:relative;min-height:100dvh}
@@ -139,13 +142,13 @@ main.v-enter{animation:viewIn .28s cubic-bezier(.22,1,.36,1)}
 .ib.spbtn{position:relative;color:var(--muted)}
 .ib.spbtn.on{color:var(--ok)}
 .ib.spbtn .spnum{position:absolute;right:5px;bottom:5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;
-  background:var(--ok);color:#042419;font-size:.64rem;font-weight:900;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
+  background:var(--ok);color:var(--on-fill);font-size:.64rem;font-weight:900;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
   box-shadow:0 0 10px color-mix(in srgb,var(--ok) 55%,transparent)}
 #prog{position:fixed;z-index:36;left:0;top:var(--hh);height:3px;width:0;background:var(--grad-vi);transition:width .08s linear;pointer-events:none}
 #prog::after{content:"";position:absolute;right:-3px;top:-2px;width:7px;height:7px;border-radius:50%;background:#fff;
   box-shadow:0 0 10px var(--accent),0 0 18px var(--accent2);opacity:0;transition:opacity .2s}
 #prog.on::after{opacity:1}
-#offline{position:fixed;z-index:34;left:0;right:0;top:var(--hh);padding:6px 14px;font-size:.8rem;text-align:center;background:var(--accent2);color:#14101c;font-weight:750}
+#offline{position:fixed;z-index:34;left:0;right:0;top:var(--hh);padding:6px 14px;font-size:.8rem;text-align:center;background:var(--accent2);color:var(--on-fill);font-weight:750}
 #offline[hidden]{display:none}
 
 main{padding:calc(var(--hh) + 14px) max(14px,env(safe-area-inset-right)) calc(var(--nh) + 34px) max(14px,env(safe-area-inset-left));max-width:780px;margin:0 auto;min-height:100dvh}
@@ -230,13 +233,13 @@ main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 .rb-tl-code{flex:none;font-family:var(--font-disp);font-size:.86rem;letter-spacing:.05em;padding:1px 6px;border-radius:5px;
   background:#22263a;color:#b2b7d0;min-width:2.35em;text-align:center}
 .rb-tl-item.is-cur .rb-tl-code{background:var(--grad-hot);color:#fff}
-.rb-tl-item.is-done .rb-tl-code{opacity:.68}
+.rb-tl-item.is-done .rb-tl-code{opacity:.85}
 .rb-tl-name{flex:1;min-width:0;font-size:.84rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-tl-item.is-cur .rb-tl-name{color:#fff;font-weight:750}
 .rb-tl-item.is-done .rb-tl-name{color:var(--rail-muted);text-decoration:line-through}
 .rb-tl-prog{flex:none;font-size:.64rem;font-weight:800;padding:1px 5px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ok) 55%,transparent);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .rb-tl-ico{font-size:.68rem;color:var(--accent2);flex:none}
-.rb-tl-ico.m{color:var(--rail-muted);opacity:.55}
+.rb-tl-ico.m{color:var(--rail-muted);opacity:.85}
 .rb-desktop-rail{display:none}
 
 /* 任務關卡卡 */
@@ -255,7 +258,7 @@ main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 .rcard.is-collapsed .rcard-h{padding:12px 10px;align-items:center}
 .rcard-h .ncode{margin-top:2px;font-size:1.08rem;padding:3px 10px}
 .rcard.is-collapsed .rcard-h .ncode{margin-top:0}
-.rcard.is-done .rcard-h .ncode{background:var(--ok);color:#042419}
+.rcard.is-done .rcard-h .ncode{background:var(--ok);color:var(--on-fill)}
 .rcard-t{flex:1;min-width:0;cursor:pointer}
 .rcard-t h2{margin:0;font-size:1.2rem;line-height:1.3;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rcard.is-collapsed .rcard-t h2{font-size:1.06rem}
@@ -272,7 +275,7 @@ main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 .rcard-acts .chkbtn{width:38px;height:38px;border:0;background:none;display:grid;place-items:center}
 .rcard-acts .chkbtn span{width:23px;height:23px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;transition:all .2s cubic-bezier(.22,1,.36,1)}
 .rcard-acts .chkbtn svg{width:15px;height:15px;stroke-width:3;opacity:0;transition:opacity .15s}
-.rcard.is-done .rcard-acts .chkbtn span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .32s cubic-bezier(.22,1,.36,1)}
+.rcard.is-done .rcard-acts .chkbtn span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .32s cubic-bezier(.22,1,.36,1)}
 .rcard.is-done .rcard-acts .chkbtn svg{opacity:1}
 .rcard-acts .foldbtn{width:34px;height:38px;border:0;background:none;border-radius:10px;color:var(--muted);display:grid;place-items:center;transition:background .15s,color .15s}
 .rcard-acts .foldbtn:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
@@ -284,7 +287,7 @@ main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 .rtag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;
   border:1px solid var(--line);background:var(--surface2);font-size:.75rem;font-weight:700;line-height:1.4;color:var(--text)}
 .rtag i.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.rtag em{font-style:normal;padding-left:5px;margin-left:2px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums;opacity:.85}
+.rtag em{font-style:normal;padding-left:5px;margin-left:2px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}
 .rtag.t-main{color:var(--b-main);border-color:color-mix(in srgb,var(--b-main) 35%,var(--line))}
 .rtag.t-side{color:var(--b-side);border-color:color-mix(in srgb,var(--b-side) 35%,var(--line))}
 .rtag.t-heist{color:var(--b-heist);border-color:color-mix(in srgb,var(--b-heist) 35%,var(--line))}
@@ -292,7 +295,7 @@ main[data-v="book"]{padding-top:calc(var(--hh) + var(--bh) + 12px)}
 .rtag.t-opt{color:var(--b-opt);border-color:color-mix(in srgb,var(--b-opt) 35%,var(--line))}
 .rtag.t-extra{color:var(--b-extra)}
 .rtag.t-trophy{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--surface2))}
-.rtag.t-hard{color:#ff6b6b;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
+.rtag.t-hard{color:var(--bad);border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
 .rtag.t-who-j{color:var(--aqua)}.rtag.t-who-l{color:var(--accent)}
 
 .rcard-b{padding:0 15px 15px;font-size:var(--fs);line-height:1.82;letter-spacing:.01em}
@@ -322,14 +325,14 @@ details.rb-steps .rb-st-in{padding:6px 12px 12px}
 details.rb-steps .chev,.ch-ov-miss .chev,.rb-stuck .chev{transition:transform .22s cubic-bezier(.22,1,.36,1);color:var(--muted)}
 details.rb-steps[open] .chev,.ch-ov-miss[open] .chev,.rb-stuck[open] .chev{transform:rotate(90deg)}
 .rb-stuck{margin-top:12px;border:1px solid color-mix(in srgb,#ff6b6b 35%,var(--line));border-radius:13px;overflow:clip;background:color-mix(in srgb,#ff6b6b 5%,var(--surface))}
-.rb-stuck>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:.84rem;font-weight:750;color:#ff7b7b;cursor:pointer}
+.rb-stuck>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:.84rem;font-weight:750;color:var(--bad);cursor:pointer}
 .rb-stuck>summary::-webkit-details-marker{display:none}
 .rb-stuck .hit{font-size:.88rem;padding:10px 13px}
 .rcard-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 15px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 45%,var(--surface))}
 .rbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);
   background:var(--surface);font-size:.8rem;font-weight:700;text-decoration:none;min-height:36px;transition:transform .16s,border-color .16s,background .16s}
 .rbtn:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
-.rbtn.ok{background:var(--ok);border-color:var(--ok);color:#042419}
+.rbtn.ok{background:var(--ok);border-color:var(--ok);color:var(--on-fill)}
 .rbtn:active{transform:scale(.95)}
 .rbtn svg.i{width:15px;height:15px}
 
@@ -378,7 +381,7 @@ details.rb-steps[open] .chev,.ch-ov-miss[open] .chev,.rb-stuck[open] .chev{trans
 .chkrow .chk{flex:none;width:46px;align-self:stretch;border:0;background:none;display:grid;place-items:start center;padding-top:12px}
 .chkrow .chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:all .18s}
 .chkrow .chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.chkrow.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
+.chkrow.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
 .chkrow.done .chk svg{opacity:1}
 .chkrow .cb2{flex:1;min-width:0;padding:10px 12px 10px 0}
 .chkrow .ct2{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;line-height:1.4}
@@ -387,7 +390,7 @@ details.rb-steps[open] .chev,.ch-ov-miss[open] .chev,.rb-stuck[open] .chev{trans
 .chkrow .cn2{margin-top:3px;font-size:.82rem;line-height:1.55;color:var(--muted)}
 .chkrow .cgo{display:inline-flex;align-items:center;margin-top:5px;font-size:.76rem;font-weight:750;color:var(--accent);text-decoration:none}
 .ctag{font-size:.68rem;font-weight:800;padding:1px 6px;border-radius:5px;border:1px solid currentColor;line-height:1.4;white-space:nowrap}
-.ct-miss{color:#ff6b6b;background:rgba(255,107,107,.12)}
+.ct-miss{color:var(--bad);background:rgba(255,107,107,.12)}
 .ct-prep{color:var(--aqua);background:color-mix(in srgb,var(--aqua) 12%,transparent)}
 .ct-do{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .ct-end{color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,transparent)}
@@ -408,7 +411,7 @@ details.rb-steps[open] .chev,.ch-ov-miss[open] .chev,.rb-stuck[open] .chev{trans
 .sp-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 15px 4px}
 .sp-pills button{min-height:42px;padding:7px 8px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:.84rem;font-weight:700;transition:transform .15s,background .15s}
 .sp-pills button:active{transform:scale(.96)}
-.sp-pills button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#042419;font-weight:850}
+.sp-pills button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-fill);font-weight:850}
 .sp-pills button.wide{grid-column:1/-1}
 .ch-pill.is-lock,.rb-flag.is-lock{opacity:.48;filter:saturate(.35)}
 details.chap.is-lock>summary .ct small{color:var(--ok)}
@@ -418,9 +421,9 @@ details.chap.is-lock>summary .ct small{color:var(--ok)}
 .spfold-bar button{border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:5px 12px;font-size:.78rem;font-weight:750;color:var(--text)}
 .ponr-box{margin:6px 0 12px;padding:11px 13px;border-radius:13px;border:1px solid color-mix(in srgb,#ff5e6c 55%,var(--line));
   background:linear-gradient(135deg,color-mix(in srgb,#ff5e6c 14%,var(--surface)),color-mix(in srgb,#ff9347 6%,var(--surface)))}
-.ponr-box b{display:block;font-size:.83rem;color:#ff6b78;margin-bottom:3px;letter-spacing:.03em}
+.ponr-box b{display:block;font-size:.83rem;color:var(--bad);margin-bottom:3px;letter-spacing:.03em}
 .ponr-box p{margin:0;font-size:.84rem;line-height:1.58}
-.ponr-box a{display:inline-flex;align-items:center;margin-top:6px;font-size:.78rem;font-weight:800;color:#ff6b78;text-decoration:none}
+.ponr-box a{display:inline-flex;align-items:center;margin-top:6px;font-size:.78rem;font-weight:800;color:var(--bad);text-decoration:none}
 .m-memo{margin:10px 0 2px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);border-left:3px solid var(--aqua);
   background:color-mix(in srgb,var(--aqua) 8%,var(--surface));font-size:.86rem}
 .m-memo-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:.74rem;font-weight:800;color:var(--aqua)}
@@ -528,11 +531,11 @@ details.chap .cb i{display:block;height:100%;background:var(--ok);width:0;transi
 .row .chk{flex:none;width:50px;border:0;background:none;display:grid;place-items:center;color:var(--line)}
 .row .chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:all .18s}
 .row .chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.row.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
+.row.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
 .row.done .chk svg{opacity:1}
 .badge{flex:none;font-size:.68rem;font-weight:750;padding:2px 7px;border-radius:99px;border:1px solid currentColor;line-height:1.4;white-space:nowrap}
 .b-main{color:var(--b-main)}.b-side{color:var(--b-side)}.b-heist{color:var(--b-heist)}
-.b-stranger{color:var(--b-stranger)}.b-opt{color:var(--b-opt)}.b-extra{color:var(--b-extra)}.b-hard{color:#ff6b6b}
+.b-stranger{color:var(--b-stranger)}.b-opt{color:var(--b-opt)}.b-extra{color:var(--b-extra)}.b-hard{color:var(--bad)}
 
 details.chap>summary a.chap-x{font-size:.76rem;color:var(--accent);text-decoration:none;font-weight:800;padding:3px 7px;border-radius:7px;background:color-mix(in srgb,var(--accent) 10%,transparent);white-space:nowrap}
 details.chap .chap-body{border-top:1px solid var(--line)}
@@ -601,9 +604,9 @@ mark{background:color-mix(in srgb,var(--accent2) 52%,transparent);color:inherit;
   text-decoration:none;font-weight:750;font-size:.92rem;transition:transform .16s,border-color .16s,filter .16s}
 .btn:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
 .btn.pri{background:var(--grad-hot);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 36%,transparent)}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#042419}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--on-fill)}
 .btn:active{transform:scale(.97);filter:brightness(.94)}
-.btn:disabled{opacity:.65}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.65}
 .notice{margin-top:12px;padding:10px 13px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-size:.86rem;line-height:1.55;display:flex;gap:9px}
 .notice b{color:var(--accent2);white-space:nowrap}
 .star{color:var(--gold);font-size:.85em;flex:none}
@@ -616,7 +619,7 @@ ol.stp,ul.bl{margin:.75em 0;padding:0;list-style:none}
 .stp>li{counter-increment:stp;position:relative;padding:10px 12px 10px 42px;margin:8px 0;border:1px solid var(--line);border-radius:13px;background:var(--surface);line-height:1.75;transition:opacity .18s,border-color .18s}
 .stp>li::before{content:counter(stp);position:absolute;left:11px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--grad-hot);color:#fff;font-size:.72em;font-weight:800;display:grid;place-items:center;line-height:1}
 .stp>li.sd{opacity:.48;border-color:var(--ok)}
-.stp>li.sd::before{content:"✓";background:var(--ok);color:#042419}
+.stp>li.sd::before{content:"✓";background:var(--ok);color:var(--on-fill)}
 .bl>li{position:relative;margin:.45em 0;padding-left:1.05em}
 .bl>li::before{content:"•";position:absolute;left:.1em;color:var(--accent2);font-weight:800}
 .keys{margin:10px 0 12px;padding:12px 14px;border-radius:13px;background:color-mix(in srgb,var(--accent2) 11%,var(--surface));border:1px solid color-mix(in srgb,var(--accent2) 42%,var(--line));font-size:.9em}
@@ -653,7 +656,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .inf .chk{flex:none;width:48px;align-self:stretch;border:0;background:none;display:grid;place-items:start center;padding-top:12px;color:var(--line)}
 .inf .chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
 .inf .chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.inf.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419}
+.inf.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill)}
 .inf.done .chk svg{opacity:1}
 
 /* ───── 圖鑑／彩蛋／圖示／更新／進度儀表板 ───── */
@@ -689,7 +692,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .ditem .chk{flex:none;width:48px;align-self:stretch;border:0;background:none;display:grid;place-items:start center;padding-top:13px}
 .ditem .chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:all .18s}
 .ditem .chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.ditem.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
+.ditem.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
 .ditem.done .chk svg{opacity:1}
 
 /* 載具／武器數值條 */
@@ -732,7 +735,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .prow .chk{flex:none;width:40px;height:40px;border:0;background:none;display:grid;place-items:center}
 .prow .chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
 .prow .chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.prow.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419}
+.prow.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill)}
 .prow.done .chk svg{opacity:1}
 .pctl{display:flex;align-items:center;gap:5px;flex:none}
 .pctl button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);font-weight:800;display:grid;place-items:center}
@@ -782,7 +785,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .pillar .ptarget{display:inline-block;padding:2px 8px;border-radius:7px;font-size:.74rem;font-weight:800;margin-bottom:6px;
   background:color-mix(in srgb,var(--accent2) 15%,var(--surface2));color:var(--accent2);border:1px solid color-mix(in srgb,var(--accent2) 34%,transparent)}
 .pillar p{margin:0 0 4px;font-size:.8rem;line-height:1.58;color:var(--text);opacity:.9}
-.pillar .pchk{font-size:.76rem;color:var(--muted);margin-bottom:0}
+.pillar .pchk{font-size:.76rem;color:var(--muted);margin-bottom:0;opacity:1}
 
 .end-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:13px 14px;margin-bottom:10px;
   transition:border-color .18s,background .18s}
@@ -792,7 +795,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
   font-family:var(--font-disp);font-size:1.1rem;letter-spacing:.06em;font-weight:800;background:var(--surface2);color:var(--text)}
 .end-card.et-best .end-code{background:var(--grad-hot);color:#fff;box-shadow:0 4px 14px rgba(241,67,162,.38)}
 .end-card.et-good .end-code{background:color-mix(in srgb,var(--ok) 22%,var(--surface2));color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
-.end-card.et-bad .end-code{background:color-mix(in srgb,#ff595e 18%,var(--surface2));color:#ff7b80;border:1px solid color-mix(in srgb,#ff595e 40%,transparent)}
+.end-card.et-bad .end-code{background:color-mix(in srgb,#ff595e 18%,var(--surface2));color:var(--bad);border:1px solid color-mix(in srgb,#ff595e 40%,transparent)}
 .end-card.et-worst .end-code{background:#5c1220;color:#ffb4b8;border:1px solid rgba(255,89,94,.5)}
 .end-t{flex:1;min-width:0}
 .end-t b{display:block;font-size:.96rem;line-height:1.35}
@@ -802,7 +805,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .end-chk{flex:none;width:36px;height:36px;border:0;background:none;display:grid;place-items:center;margin:-4px -4px 0 0}
 .end-chk span{width:23px;height:23px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:all .18s}
 .end-chk svg{width:15px;height:15px;stroke-width:3;opacity:0}
-.end-card.done .end-chk span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
+.end-card.done .end-chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .3s cubic-bezier(.22,1,.36,1)}
 .end-card.done .end-chk svg{opacity:1}
 
 .sec-card{border:1px solid var(--line);border-radius:17px;background:var(--surface);margin-bottom:12px;overflow:clip;
@@ -816,7 +819,6 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .sec-sub{display:block;font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:3px}
 .sec-rew{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 9px;border-radius:8px;font-size:.76rem;font-weight:750;
   color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--surface2));border:1px solid color-mix(in srgb,var(--gold) 32%,transparent)}
-:root[data-theme="light"] .sec-rew{color:#9a5400}
 .sec-card .chev{flex:none;color:var(--muted);margin-top:4px;transition:transform .22s cubic-bezier(.22,1,.36,1)}
 .sec-card[open] .chev{transform:rotate(90deg);color:var(--accent)}
 .sec-body{padding:0 14px 14px;border-top:1px solid var(--line)}
@@ -827,7 +829,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .sec-step .chk{flex:none;width:44px;align-self:stretch;border:0;background:none;display:grid;place-items:start center;padding-top:11px}
 .sec-step .chk span{width:21px;height:21px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;transition:all .18s}
 .sec-step .chk svg{width:14px;height:14px;stroke-width:3;opacity:0}
-.sec-step.done .chk span{background:var(--ok);border-color:var(--ok);color:#042419;animation:chkPop .28s cubic-bezier(.22,1,.36,1)}
+.sec-step.done .chk span{background:var(--ok);border-color:var(--ok);color:var(--on-fill);animation:chkPop .28s cubic-bezier(.22,1,.36,1)}
 .sec-step.done .chk svg{opacity:1}
 .sec-step .sb{flex:1;min-width:0;padding:10px 12px 10px 0}
 .sec-step .st{display:block;font-size:.88rem;font-weight:750;line-height:1.42}
@@ -857,7 +859,7 @@ h2.sh{font-size:1.15em}h3.sh{font-size:1.02em;color:var(--accent2)}h4.sh{font-si
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.22,1,.36,1);box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .sw[aria-checked="true"]{background:var(--ok)}
 .sw[aria-checked="true"]::after{transform:translateX(22px)}
-.danger{color:#ff6b6b;border-color:currentColor}
+.danger{color:var(--bad);border-color:currentColor}
 
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--nh) + 14px);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;
   padding:11px 16px;border-radius:14px;background:color-mix(in srgb,var(--surface2) 94%,transparent);color:var(--text);
@@ -937,6 +939,35 @@ noscript{display:block;padding:40px 20px;text-align:center}
   .rb-bar{left:304px}
   .rb-bar .rb-hint{display:none}
 }
+
+/* 桌機放大到 400%（1280×720 只剩 320×180）：三條固定的列會蓋掉九成畫面，改成排在頁首、跟著頁面捲走 */
+@media (max-height:260px){
+  .top,.nav,.rb-bar{position:absolute}
+  .nav{inset:var(--hh) 0 auto 0;border-top:0;border-bottom:1px solid var(--line)}
+  .rb-bar{top:calc(var(--hh) + var(--nh))}
+  #prog{top:0}
+  #offline{position:absolute;top:calc(var(--hh) + var(--nh) + var(--bh))}
+  main{padding-top:calc(var(--hh) + var(--nh) + 14px);padding-bottom:34px}
+  main[data-v="book"]{padding-top:calc(var(--hh) + var(--nh) + var(--bh) + 12px)}
+  .rcard,.rcard-b [data-b],.chkrow,.ditem,.hud-item{scroll-margin-top:8px}
+}
+
+/* 列印：白紙黑字（色票同淺色主題）。固定在畫面上的東西會在每一張紙重複蓋住內文，一律不印；還沒捲到的區塊也要印得出來 */
+@media print{
+  :root[data-theme],:root:not([data-theme]){
+    --bg:#fff; --surface:#fff; --surface2:#f2eae0; --line:rgba(28,22,38,.2);
+    --text:#191523; --muted:#665f73; --accent:#ad1860; --accent2:#964006; --aqua:#006a72; --gold:#825200; --cobalt:#2a55d6; --ok:#066040; --bad:#a81c26; --on-fill:#fff;
+    --shadow:none; --badge-bg:#191523; --badge-fg:#fffaf4;
+    --b-main:#ad1860; --b-side:#006a72; --b-heist:#964006; --b-stranger:#2a55d6; --b-opt:#825200; --b-extra:#665f73;
+    color-scheme:light;
+  }
+  *,*::before,*::after{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 章節標題與代號是漸層底白字，瀏覽器預設不印底色，字會淡到看不見 */
+  .vi-bg,.vi-splash,.top,#prog,#offline,.nav,.rb-bar,.rb-desktop-rail,.rb-back,.rb-drawer,.sheet-back,.sheet,.lb,.toast,.burst-p,.rcard-f,.cta{display:none!important}
+  main,main[data-v="book"]{margin:0!important;padding:0!important;max-width:none!important;min-height:0!important;animation:none!important}
+  .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .rcard{content-visibility:visible!important;box-shadow:none}
+  .shot,.rcard-h{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -964,8 +995,24 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
   get(k, d) { try { const v = localStorage.getItem("gta6." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); } catch (e) {} },
+  set(k, v) { try { localStorage.setItem("gta6." + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
 };
+/* 進度與筆記存不進去（空間滿、瀏覽器擋住）要說出來；排在這次操作之後，才不會被「已儲存」蓋掉 */
+function persist(k, v) {
+  if (!store.set(k, v)) queueMicrotask(() => toast("瀏覽器存不進去，關掉這頁變更就會不見。請先到「設定」複製備份碼"));
+}
+/* 儲存的內容可能被改壞（型別不對）：清單只留字串，物件不是物件就當空的，不能讓整頁打不開 */
+const strList = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
+const plainObj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+const okSpoil = v => v === "auto" || v === "off" || (Number.isInteger(v) && v >= 1 && v <= 5);
+const okFlamingo = v => Math.max(0, Math.min(125, v | 0));
+const okStatAlloc = v => Object.fromEntries(Object.entries(plainObj(v)).filter(([, who]) => who === "j" || who === "l" || who === "both"));
+const okRomTimer = v => {
+  const t = plainObj(v), ms = x => Number.isFinite(x) && x > 0 ? x : 0;
+  return { endAt: ms(t.endAt), remMs: "remMs" in t ? Math.min(ROM_MS, ms(t.remMs)) : ROM_MS, alert: t.alert !== false };
+};
+/* 搜尋／篩選欄位的字數上限：避免貼上長文把整段塞進網址與歷史紀錄（#/search?q=…） */
+const SEARCH_MAX = 100;
 /* 所有來自資料的文字都用 textContent / createTextNode 放進頁面，不經過 innerHTML */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -1092,52 +1139,61 @@ const hkey = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 
 const ROM_MS = 18 * 60 * 1000;
 let romInterval = 0, endingSpoilOpen = false;
 const state = {
-  done: new Set(store.get("done", []).map(alias).filter(id => byId[id])),
-  pos: store.get("pos", null),
-  fs: store.get("fs", 17),
-  theme: store.get("theme", "auto"),
+  pos: plainObj(store.get("pos", null)),
+  fs: Math.min(26, Math.max(14, +store.get("fs", 17) || 17)),
+  theme: ["light", "dark"].find(x => x === store.get("theme", "auto")) || "auto",
   imgs: store.get("imgs", true),
-  open: store.get("open", null),
-  steps: {},
-  fav: new Set(store.get("fav", []).map(alias).filter(id => byId[id])),
+  open: Array.isArray(store.get("open", null)) ? store.get("open", null) : null,
   stepsOn: store.get("stepsOn", true),
   swipe: store.get("swipe", true),
   awake: store.get("awake", false),
-  ticks: new Set(store.get("ticks", [])),
-  col: new Set(store.get("col", [])),
-  exCol: new Set(store.get("exCol", [])),
-  flamingo: Math.max(0, Math.min(125, store.get("flamingo", 0) | 0)),
-  statAlloc: store.get("statAlloc", {}) || {},
-  romTimer: store.get("romTimer", { endAt: 0, remMs: ROM_MS, alert: true }) || { endAt: 0, remMs: ROM_MS, alert: true },
-  pcounts: store.get("pcounts", {}) || {},
-  spoil: store.get("spoil", "auto"),
+  spoil: okSpoil(store.get("spoil", "auto")) ? store.get("spoil", "auto") : "auto",
   spoilInner: store.get("spoilInner", false),
   fx: store.get("fx", true),
-  memos: {},
 };
-Object.entries(store.get("steps", {}) || {}).forEach(([id, arr]) => {
-  id = alias(id);
-  const keys = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
-  if (byId[id] && keys.length) state.steps[id] = [...new Set([...(state.steps[id] || []), ...keys])];
-});
-Object.entries(store.get("memos", {}) || {}).forEach(([id, txt]) => {
-  id = alias(id);
-  if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
-});
-if (state.pos) state.pos.id = alias(state.pos.id);
-if (state.pos && !byId[state.pos.id]) state.pos = null;
-const saveDone = () => store.set("done", [...state.done]);
-const saveFav = () => store.set("fav", [...state.fav]);
-const saveSteps = () => store.set("steps", state.steps);
-const saveTicks = () => store.set("ticks", [...state.ticks]);
-const saveCol = () => store.set("col", [...state.col]);
-const saveExCol = () => store.set("exCol", [...state.exCol]);
-const saveFlamingo = () => store.set("flamingo", state.flamingo);
-const saveStatAlloc = () => store.set("statAlloc", state.statAlloc);
-const saveRomTimer = () => store.set("romTimer", state.romTimer);
-const savePcounts = () => store.set("pcounts", state.pcounts);
+/* 從儲存讀出進度與筆記。啟動時讀一次；別的分頁改了也重讀，否則這頁下次存檔會拿舊的一份蓋掉別頁剛存的 */
+const missionIds = k => new Set(strList(store.get(k, [])).map(alias).filter(id => byId[id]));
+const LOADERS = {
+  done: () => { state.done = missionIds("done"); },
+  fav: () => { state.fav = missionIds("fav"); },
+  ticks: () => { state.ticks = new Set(strList(store.get("ticks", []))); },
+  col: () => { state.col = new Set(strList(store.get("col", []))); },
+  exCol: () => { state.exCol = new Set(strList(store.get("exCol", []))); },
+  flamingo: () => { state.flamingo = okFlamingo(store.get("flamingo", 0)); },
+  statAlloc: () => { state.statAlloc = okStatAlloc(store.get("statAlloc", {})); },
+  romTimer: () => { state.romTimer = okRomTimer(store.get("romTimer", null)); },
+  pcounts: () => { state.pcounts = plainObj(store.get("pcounts", {})); },
+  steps: () => {
+    state.steps = {};
+    Object.entries(plainObj(store.get("steps", {}))).forEach(([id, arr]) => {
+      id = alias(id);
+      const keys = strList(arr);
+      if (byId[id] && keys.length) state.steps[id] = [...new Set([...(state.steps[id] || []), ...keys])];
+    });
+  },
+  memos: () => {
+    state.memos = {};
+    Object.entries(plainObj(store.get("memos", {}))).forEach(([id, txt]) => {
+      id = alias(id);
+      if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
+    });
+  },
+};
+Object.values(LOADERS).forEach(load => load());
+state.pos.id = alias(state.pos.id);
+if (!byId[state.pos.id]) state.pos = null;
+const saveDone = () => persist("done", [...state.done]);
+const saveFav = () => persist("fav", [...state.fav]);
+const saveSteps = () => persist("steps", state.steps);
+const saveTicks = () => persist("ticks", [...state.ticks]);
+const saveCol = () => persist("col", [...state.col]);
+const saveExCol = () => persist("exCol", [...state.exCol]);
+const saveFlamingo = () => persist("flamingo", state.flamingo);
+const saveStatAlloc = () => persist("statAlloc", state.statAlloc);
+const saveRomTimer = () => persist("romTimer", state.romTimer);
+const savePcounts = () => persist("pcounts", state.pcounts);
 const saveSpoil = () => { store.set("spoil", state.spoil); store.set("spoilInner", state.spoilInner); };
-const saveMemos = () => store.set("memos", state.memos);
+const saveMemos = () => persist("memos", state.memos);
 saveDone(); saveFav(); saveSteps(); saveMemos(); store.set("pos", state.pos && byId[state.pos.id] ? state.pos : null);
 
 function applyPrefs() {
@@ -1160,6 +1216,7 @@ const REGION_STAMPS = {
   5: "VICE CITY · MIDNIGHT FINALE",
 };
 const fxOn = () => state.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glide = () => fxOn() ? "smooth" : "auto"; // 程式指定的平滑捲動不受 CSS 的減少動態效果管，要自己看設定
 function svgBox(vb, body, cls) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", vb);
@@ -1417,6 +1474,18 @@ function toast(msg, label, fn, opts) {
   setTimeout(() => t.remove(), 5200);
 }
 
+/* 彈出層開著時，鍵盤與讀屏都不能跑到背後那頁；關掉後焦點回到原本按的地方。提示訊息（.toast）不鎖，上面的按鈕照樣能按 */
+function trapFocus(first, ...layer) {
+  const from = document.activeElement;
+  const off = [...document.body.children].filter(el => !layer.includes(el) && !el.inert && !el.matches("script,.toast"));
+  off.forEach(el => { el.inert = true; });
+  first.focus({ preventScroll: true });
+  return () => {
+    off.forEach(el => { el.inert = false; });
+    if (from && from !== document.body && from.isConnected) from.focus({ preventScroll: true });
+  };
+}
+
 let closeSheet = null;
 function sheet(title, body, onClose) {
   if (closeSheet) closeSheet();
@@ -1426,14 +1495,16 @@ function sheet(title, body, onClose) {
       h("button", { class: "ib", type: "button", "aria-label": "關閉", onclick: close, text: "✕" })),
     h("div", { class: "sh-b" }, body));
   const onKey = e => { if (e.key === "Escape") close(); };
+  let release = null;
   function close() {
-    back.remove(); panel.remove(); document.documentElement.classList.remove("lock");
+    back.remove(); panel.remove(); document.documentElement.classList.remove("lock"); release();
     document.removeEventListener("keydown", onKey); closeSheet = null; onClose && onClose();
   }
   back.addEventListener("click", close);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock");
   document.body.append(back, panel);
+  release = trapFocus($(".sh-h .ib", panel), back, panel);
   closeSheet = close;
   return close;
 }
@@ -1593,17 +1664,22 @@ function textBlocks(blocks) {
 function mkShot(blk, i) {
   const path = blk.i;
   const fig = h("figure", { class: "shot", "data-b": i, style: blk.w && blk.h ? `--ar:${blk.w}/${blk.h}` : null });
+  // 換掉按鈕或圖之前焦點就在裡面的話，換完要接回來，鍵盤與讀屏才不會掉回頁首
+  const swap = el => { const had = fig.contains(document.activeElement); fig.replaceChildren(el); if (had) el.focus({ preventScroll: true }); };
   const load = retry => {
-    fig.replaceChildren(); fig.classList.remove("ok"); fig.classList.add("loading");
+    fig.classList.remove("ok"); fig.classList.add("loading");
     const img = new Image();
     img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.loading = "lazy"; img.alt = "任務流程截圖";
+    img.tabIndex = 0; img.setAttribute("role", "button"); img.setAttribute("aria-label", "放大任務流程截圖");
+    img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) img.click(); } });
     img.addEventListener("load", () => { fig.classList.remove("loading"); fig.classList.add("ok"); });
     img.addEventListener("error", () => {
-      fig.classList.remove("loading"); fig.replaceChildren(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
+      if (!retry && navigator.onLine) { load(true); return; } // 離線快取裡可能存到圖床的錯誤頁，先自己跳過快取重抓一次
+      fig.classList.remove("loading"); swap(h("button", { class: "imgbtn", type: "button", onclick: () => load(true),
         text: navigator.onLine ? "圖片載入失敗，點一下重試" : "離線中，這張圖還沒存過" }));
     });
     img.src = IMG + path + (retry ? "?r=" + Date.now() : "");
-    fig.append(img);
+    swap(img);
   };
   if (state.imgs) load(); else fig.append(h("button", { class: "imgbtn", type: "button", text: "顯示圖片", onclick: () => load() }));
   return fig;
@@ -1628,6 +1704,16 @@ function missionRow(m, o = {}) {
       h("span", {}, ico("check"))));
 }
 
+/* 重畫會把剛按的按鈕換掉，鍵盤與讀屏的位置會掉回頁首：重畫後把焦點放回同一個位置的按鈕（項目勾完被收掉時就是下一項） */
+function keepFocus(redraw) {
+  const a = document.activeElement, sel = a && view.contains(a) && a.classList[0] ? "button." + a.classList[0] : "";
+  const i = sel ? $$(sel, view).indexOf(a) : -1;
+  redraw();
+  if (i < 0 || a.isConnected) return;
+  const next = $$(sel, view), to = next[Math.min(i, next.length - 1)] || $(".chip[aria-pressed=true]", view);
+  if (to) to.focus({ preventScroll: true });
+}
+
 function toggleDone(id, srcEl) {
   const prevMax = maxAllowedChap();
   const adding = !state.done.has(id);
@@ -1641,7 +1727,7 @@ function toggleDone(id, srcEl) {
     toast(nextMax >= 6 ? "🎉 主線破關！防雷已自動解鎖全部內容" : `🎉 進度推進！防雷已自動解鎖第 ${nextMax} 章`, null, null, { pass: true });
   }
   if (view.dataset.v === "book") { syncBookDone(id); return; }
-  const y = scrollY; route(true); scrollTo(0, y);
+  const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
 }
 
 /* ───── 預先下載圖片與螢幕常亮 ───── */
@@ -1671,6 +1757,7 @@ async function prefetch(paths, onProgress) {
 }
 function downloadBtn(paths, label, compact) {
   const b = h("button", { class: compact ? "rbtn" : "btn", type: "button" });
+  let busy = false;
   const idle = async () => {
     const have = await cachedCount(paths);
     b.replaceChildren(ico(have >= paths.length ? "check" : "img"),
@@ -1678,10 +1765,11 @@ function downloadBtn(paths, label, compact) {
         : (compact ? `${label} (${have}/${paths.length})` : `${label}（${have} / ${paths.length} 張已存）`));
   };
   b.addEventListener("click", async () => {
-    b.disabled = true;
+    if (busy) return;
+    busy = true; b.setAttribute("aria-disabled", "true"); // 不用 disabled：按鈕一停用，鍵盤與讀屏的焦點就掉回頁首
     const r = await prefetch(paths, (d, t) => { b.textContent = t ? `下載中 ${d} / ${t}` : "已經都存好了"; });
     if (r) for (let i = 0; i < 20 && await cachedCount(paths) < paths.length - r.fail; i++) await new Promise(ok => setTimeout(ok, 250));
-    b.disabled = false;
+    busy = false; b.removeAttribute("aria-disabled");
     const have = await cachedCount(paths);
     if (r && r.fail) toast(`有 ${r.fail} 張下載失敗，可再按一次重試`);
     else if (r && have < paths.length) toast(`瀏覽器的儲存空間只夠存 ${have} 張，其餘離線時看不到`);
@@ -1773,7 +1861,7 @@ function buildTimelineContent(ch, isDrawer) {
         "aria-label": `${c.letter} ${c.title}${locked ? "（防雷鎖定）" : ""}`, onclick: () => {
           if (closeTimeline) closeTimeline();
           if (c.no !== ch.no) location.hash = "#/book/" + c.no;
-          else scrollTo({ top: 0, behavior: "smooth" });
+          else scrollTo({ top: 0, behavior: glide() });
         } }, c.letter),
       h("span", { class: "rb-flag-sub", text: locked ? "防雷" : `${done}/${c.missions.length}` }));
   });
@@ -1813,7 +1901,7 @@ function buildTimelineContent(ch, isDrawer) {
   const progBtn = nextM ? h("button", { class: "rb-tl-qbtn is-prog", type: "button", "data-tl-progbtn": "",
     onclick: () => { if (closeTimeline) closeTimeline(); jumpToProgressNode(); } }, ico("loc"), `進度 ${nextM.code}`) : null;
   const topBtn = h("button", { class: "rb-tl-qbtn", type: "button",
-    onclick: () => { if (closeTimeline) closeTimeline(); scrollTo({ top: 0, behavior: "smooth" }); } }, ico("up"), "本章頂端");
+    onclick: () => { if (closeTimeline) closeTimeline(); scrollTo({ top: 0, behavior: glide() }); } }, ico("up"), "本章頂端");
 
   const doneCnt = ch.missions.filter(m => state.done.has(m.id)).length;
   const wrap = h("div", { class: "rb-tl-wrap" },
@@ -1835,14 +1923,16 @@ function openTimelineDrawer() {
   const drawer = h("aside", { class: "rb-drawer", role: "dialog", "aria-modal": "true", "aria-label": "章節時間軸" },
     ...buildTimelineContent(bookChap, true));
   const onKey = e => { if (e.key === "Escape") close(); };
+  let release = null;
   function close() {
-    back.remove(); drawer.remove(); document.documentElement.classList.remove("lock");
+    back.remove(); drawer.remove(); document.documentElement.classList.remove("lock"); release();
     document.removeEventListener("keydown", onKey); closeTimeline = null;
   }
   back.addEventListener("click", close);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock");
   document.body.append(back, drawer);
+  release = trapFocus($(".rb-tl-head .ib", drawer), back, drawer);
   closeTimeline = close;
   scrollTimelineItemVisible($(".rb-tl-item.is-cur", drawer), true);
 }
@@ -1921,7 +2011,7 @@ function jumpToNode(id, opts = {}) {
       target = byB;
     }
   }
-  target.scrollIntoView({ block: "start", behavior: opts.smooth ? "smooth" : "auto" });
+  target.scrollIntoView({ block: "start", behavior: opts.smooth ? glide() : "auto" });
   const topOffset = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 52)
     + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bh")) || 46) + 10;
   /* content-visibility:auto 與折疊高度變化後校準定位，確保精準對齊頂端 */
@@ -2140,6 +2230,7 @@ function renderNodeCard(m, opts = {}) {
   const memoBtn = h("button", { class: "rbtn", type: "button", onclick: () => openMemoSheet(m, syncMemo) });
   const syncMemo = () => {
     const txt = state.memos[m.id] || "";
+    if (memoSlot.contains(document.activeElement)) memoBtn.focus({ preventScroll: true }); // 「編輯」鈕會重畫，焦點先移到工具列的筆記鈕
     memoSlot.replaceChildren();
     if (txt) {
       memoSlot.append(h("div", { class: "m-memo" },
@@ -2151,6 +2242,7 @@ function renderNodeCard(m, opts = {}) {
     memoBtn.replaceChildren(ico("memo"), txt ? "筆記 ✓" : "筆記");
   };
   syncMemo();
+  card.syncMemo = syncMemo;
   body.append(memoSlot);
 
   const clrBtn = h("button", { class: "rbtn", type: "button", hidden: sd.size ? null : true, text: "清標記", onclick: () => {
@@ -2333,7 +2425,7 @@ function bookView(no, focusId, q) {
   const nextCh = G.chapters.find(c => c.no === ch.no + 1);
   view.append(h("div", { class: "cta" },
     prevCh ? h("a", { class: "btn", href: "#/book/" + prevCh.no }, ico("back"), `${prevCh.letter} ${prevCh.title}`) : null,
-    h("button", { class: "btn", type: "button", style: "flex:0 1 auto", onclick: () => scrollTo({ top: 0, behavior: "smooth" }) }, ico("up"), "頂端"),
+    h("button", { class: "btn", type: "button", style: "flex:0 1 auto", onclick: () => scrollTo({ top: 0, behavior: glide() }) }, ico("up"), "頂端"),
     nextCh ? h("a", { class: "btn pri", href: "#/book/" + nextCh.no },
       `${nextCh.letter} ${nextCh.title}${chapLocked(nextCh.no) ? "（防雷鎖定）" : ""}`, ico("next")) : null));
 
@@ -2565,7 +2657,7 @@ function chapterView(no, q) {
     secAnchors.append(h("button", { class: "chip", type: "button", text: label, onclick: () => {
       targetDet.open = true;
       secFoldBtn.sync();
-      targetDet.scrollIntoView({ behavior: "smooth", block: "start" });
+      targetDet.scrollIntoView({ behavior: glide(), block: "start" });
     } }));
   };
 
@@ -3132,9 +3224,9 @@ function wikiView(q, defaultTab) {
   if (tab !== "guides" && tab !== "codex") tab = "guides";
 
   const safeNotesCnt = (G.notes || []).filter(n => !noteLocked(n)).length;
-  const topChips = h("div", { class: "chips", role: "tablist", "aria-label": "百科分類" },
+  const topChips = h("div", { class: "chips", role: "group", "aria-label": "百科分類" },
     [["guides", "實用攻略", safeNotesCnt], ["codex", "收集圖鑑", null]].map(([k, label, cnt]) =>
-      h("button", { class: "chip", type: "button", role: "tab", "data-wt": k, "aria-pressed": String(tab === k),
+      h("button", { class: "chip", type: "button", "data-wt": k, "aria-pressed": String(tab === k),
         onclick: () => {
           tab = k;
           history.replaceState(null, "", k === "guides" ? "#/wiki" : "#/wiki?t=" + k);
@@ -3291,7 +3383,7 @@ async function codexCatView(slug, q) {
     }
   };
 
-  const searchInput = h("input", { type: "search", placeholder: `篩選${meta.name}…`, autocomplete: "off", "aria-label": "篩選" + meta.name });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: `篩選${meta.name}…`, autocomplete: "off", "aria-label": "篩選" + meta.name });
   view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), searchInput));
   if (meta.common) view.append(h("div", { class: "com-note", text: meta.common }));
 
@@ -3440,7 +3532,7 @@ async function eggsView(q) {
     const found = allItems.filter(x => x.id && state.col.has(x.id)).length;
     statLine.textContent = `已發現 ${found} / ${allItems.length}` + (shown < allItems.length ? `・顯示 ${shown}` : "");
   };
-  const searchInput = h("input", { type: "search", placeholder: "篩選彩蛋…", autocomplete: "off" });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "篩選彩蛋…", autocomplete: "off", "aria-label": "篩選彩蛋" });
   view.append(
     h("a", { class: "promo-bar", href: "#/secrets" },
       ico("spark"),
@@ -3627,10 +3719,10 @@ function codesView(q) {
   let curCh = ["1", "2", "3", "4", "all"].includes(qCh) ? qCh : (isSpoilOn() ? String(Math.min(4, maxAllowedChap())) : "all");
   let curCat = "all", onlyLeft = false, kw = "";
 
-  const searchInput = h("input", { type: "search", placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
+  const searchInput = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "篩選地點、任務或密碼…", autocomplete: "off", "aria-label": "篩選密碼" });
   view.append(h("div", { class: "sbox", style: "margin-bottom:8px" }, ico("search"), searchInput));
 
-  const chChips = h("div", { class: "chips", role: "tablist", "aria-label": "章節篩選" });
+  const chChips = h("div", { class: "chips", role: "group", "aria-label": "章節篩選" });
   const catChips = h("div", { class: "chips", style: "padding-top:0" },
     [["all", "全部"], ["fixed", "主線固定"], ["據點", "據點"], ["探索", "探索"]].map(([k, l]) =>
       h("button", { class: "chip", type: "button", "data-cc": k, "aria-pressed": String(curCat === k), text: l,
@@ -3646,15 +3738,15 @@ function codesView(q) {
     [1, 2, 3, 4].forEach(c => {
       const locked = chapLocked(c);
       const cnt = allCodes.filter(x => x.ch === c).length;
-      chChips.append(h("button", { class: "chip", type: "button", role: "tab", "data-cch": String(c),
+      chChips.append(h("button", { class: "chip", type: "button", "data-cch": String(c),
         "aria-pressed": String(curCh === String(c)),
-        onclick: () => { curCh = String(c); history.replaceState(null, "", "#/codes?ch=" + c); draw(); } },
+        onclick: () => { curCh = String(c); history.replaceState(null, "", "#/codes?ch=" + c); keepFocus(draw); } },
         locked ? `🔒 第${c}章` : `第${c}章`, locked ? null : h("small", { text: String(cnt) })));
     });
     const visCnt = allCodes.filter(x => !chapLocked(x.ch)).length;
-    chChips.append(h("button", { class: "chip", type: "button", role: "tab", "data-cch": "all",
+    chChips.append(h("button", { class: "chip", type: "button", "data-cch": "all",
       "aria-pressed": String(curCh === "all"),
-      onclick: () => { curCh = "all"; history.replaceState(null, "", "#/codes?ch=all"); draw(); } },
+      onclick: () => { curCh = "all"; history.replaceState(null, "", "#/codes?ch=all"); keepFocus(draw); } },
       "全部", h("small", { text: String(visCnt) })));
   };
 
@@ -3710,7 +3802,7 @@ function codesView(q) {
             row.classList.toggle("done", on); btn.setAttribute("aria-pressed", String(on));
             const op = pool.filter(x => state.col.has(x.id)).length;
             statEl.textContent = `已開過 ${op} / ${pool.length}` + (arr.length < pool.length ? `・顯示 ${arr.length}` : "");
-            if (onlyLeft && on) draw();
+            if (onlyLeft && on) keepFocus(draw);
           } }, h("span", {}, ico("check")));
         const pin = h("button", { class: "code-pin", type: "button", title: "點一下複製密碼", text: it.code,
           onclick: async e => {
@@ -3896,9 +3988,9 @@ function endingsView(q) {
   };
   view.append(h("div", { class: "sect", style: "display:flex;justify-content:space-between;align-items:center" },
     h("span", { text: "8 種結局無劇透觸發對照" }), seenStat));
-  const bChips = h("div", { class: "chips", role: "tablist", "aria-label": "路線篩選" },
+  const bChips = h("div", { class: "chips", role: "group", "aria-label": "路線篩選" },
     [["all", "全部 8 種"], ["A", "路線 A・高感情（5）"], ["B", "路線 B・低感情（3）"]].map(([k, l]) =>
-      h("button", { class: "chip", type: "button", role: "tab", "data-eb": k, "aria-pressed": String(branch === k), text: l,
+      h("button", { class: "chip", type: "button", "data-eb": k, "aria-pressed": String(branch === k), text: l,
         onclick: () => { branch = k; drawRoutes(); } })));
   const rOut = h("div", {});
   view.append(bChips, rOut);
@@ -4033,10 +4125,10 @@ function secretsView(q) {
         h("b", { text: `可遊玩・可穿越・可打勾追蹤的 ${secs.length} 大特別彩蛋` }),
         h("p", { text: "整理 GTA 6 最特別的互動隱藏玩法（含 2002 罪惡都市 12 站逐站打勾清單、總統洗腦地堡、四馬 7304、後室迷宮、外星人與地獄撒旦），進度自動存入手機與備份碼。" }))));
 
-  const chips = h("div", { class: "chips", role: "tablist", "aria-label": "彩蛋玩法分類" },
-    h("button", { class: "chip", type: "button", role: "tab", "data-sc": "all", "aria-pressed": String(curCat === "all"),
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "彩蛋玩法分類" },
+    h("button", { class: "chip", type: "button", "data-sc": "all", "aria-pressed": String(curCat === "all"),
       onclick: () => { curCat = "all"; draw(); } }, "全部", h("small", { text: String(secs.length) })),
-    ...cats.map(c => h("button", { class: "chip", type: "button", role: "tab", "data-sc": c, "aria-pressed": String(curCat === c),
+    ...cats.map(c => h("button", { class: "chip", type: "button", "data-sc": c, "aria-pressed": String(curCat === c),
       onclick: () => { curCat = c; draw(); } }, c, h("small", { text: String(secs.filter(s => s.cat === c).length) }))));
   const out = h("div", {});
   const secStat = h("span", { class: "small muted tnum" });
@@ -4196,16 +4288,16 @@ function checklistsView(q, defaultTab) {
 
   const chapBadge = h("small", { text: String(visibleChks().length) });
   const missBadge = h("small", { text: String(chkMissLeft()) });
-  const topChips = h("div", { class: "chips", role: "tablist", "aria-label": "清單分類" },
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "chap", "aria-pressed": String(tab === "chap"),
+  const topChips = h("div", { class: "chips", role: "group", "aria-label": "清單分類" },
+    h("button", { class: "chip", type: "button", "data-ct": "chap", "aria-pressed": String(tab === "chap"),
       onclick: () => { tab = "chap"; syncUrl(); renderTab(); } }, "各章必做", chapBadge),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "miss", "aria-pressed": String(tab === "miss"),
+    h("button", { class: "chip", type: "button", "data-ct": "miss", "aria-pressed": String(tab === "miss"),
       onclick: () => { tab = "miss"; syncUrl(); renderTab(); } }, "會錯過", missBadge),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "trophy", "aria-pressed": String(tab === "trophy"),
+    h("button", { class: "chip", type: "button", "data-ct": "trophy", "aria-pressed": String(tab === "trophy"),
       onclick: () => { tab = "trophy"; syncUrl(); renderTab(); } }, "55 白金獎盃"),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "chal", "aria-pressed": String(tab === "chal"),
+    h("button", { class: "chip", type: "button", "data-ct": "chal", "aria-pressed": String(tab === "chal"),
       onclick: () => { tab = "chal"; syncUrl(); renderTab(); } }, "80 項挑戰"),
-    h("button", { class: "chip", type: "button", role: "tab", "data-ct": "progress", "aria-pressed": String(tab === "progress"),
+    h("button", { class: "chip", type: "button", "data-ct": "progress", "aria-pressed": String(tab === "progress"),
       onclick: () => { tab = "progress"; syncUrl(); renderTab(); } }, "100% 總表"));
   const endBar = h("a", { class: "promo-bar", href: "#/endings", style: "margin:2px 0 8px;padding:10px 13px" },
     ico("route"),
@@ -4217,13 +4309,13 @@ function checklistsView(q, defaultTab) {
   view.append(topChips, endBar, out);
 
   function buildChapFilterStrip(onPick) {
-    const strip = h("div", { class: "chips", style: "padding-top:0;padding-bottom:6px", role: "tablist", "aria-label": "選擇章節" });
+    const strip = h("div", { class: "chips", style: "padding-top:0;padding-bottom:6px", role: "group", "aria-label": "選擇章節" });
     const defs = [["1", "第1章"], ["2", "第2章"], ["3", "第3章"], ["4", "第4章"], ["5", "第5章"], ["0", "破關後"], ["all", "全部"]];
     defs.forEach(([k, label]) => {
       const locked = isSelChLocked(k);
-      strip.append(h("button", { class: "chip", type: "button", role: "tab", "data-fch": k, "aria-pressed": String(selCh === k),
+      strip.append(h("button", { class: "chip", type: "button", "data-fch": k, "aria-pressed": String(selCh === k),
         text: locked ? `🔒 ${label}` : label,
-        onclick: () => { selCh = k; syncUrl(); onPick(); } }));
+        onclick: () => { selCh = k; syncUrl(); keepFocus(onPick); } }));
     });
     return strip;
   }
@@ -4308,7 +4400,7 @@ function checklistsView(q, defaultTab) {
             h("div", { class: "chap-body" }, items.map(it => renderChkRow(it, { onChange: () => {
               cntEl.textContent = `${chkDoneCount(base)}/${base.length}`;
               syncStat();
-              if (onlyLeft) drawList();
+              if (onlyLeft) keepFocus(drawList);
             } }))));
           body.append(det);
         });
@@ -4825,19 +4917,30 @@ function buildIndex() {
       push({ k: "gl", g: "o", ch: 0, it }, [it.title, it.cat, it.status, it.detail].filter(Boolean).map(plain).join(" "), 3));
   }
 }
+/* 把原文換成搜尋比對用的寫法（同 norm＋compactQ），並記住每個字對回原文的哪裡：1,200 找得到 1200、「…」變三個點，位置都不會跑掉 */
+function foldText(text) {
+  let q = "", i = 0; const from = [], to = [];
+  for (const ch of text) {
+    for (const c of norm(ch).split("")) { q += c; from.push(i); to.push(i + ch.length); }
+    i += ch.length;
+  }
+  let out = "", last = 0; const start = [], end = [];
+  const keep = (a, b) => { out += q.slice(a, b); start.push(...from.slice(a, b)); end.push(...to.slice(a, b)); };
+  for (const m of q.matchAll(/(?<=\d),(?=\d)|(?<=\d)\s+(?=[萬千百億])/g)) { keep(last, m.index); last = m.index + m[0].length; }
+  keep(last, q.length);
+  return { q: out, start, end };
+}
 function snippet(text, terms) {
-  const n = norm(text);
-  let at = -1;
-  for (const t of terms) { const i = n.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
-  const from = Math.max(0, at - 18), to = Math.min(text.length, from + 92);
-  const part = text.slice(from, to), pn = norm(part);
-  const out = h("p", {}); if (from > 0) out.append("…");
-  const marks = [];
-  terms.forEach(t => { let i = pn.indexOf(t); while (i >= 0) { marks.push([i, i + t.length]); i = pn.indexOf(t, i + t.length); } });
+  const f = foldText(text), marks = [];
+  terms.map(compactQ).filter(Boolean).forEach(t => {
+    for (let i = f.q.indexOf(t); i >= 0; i = f.q.indexOf(t, i + t.length)) marks.push([f.start[i], f.end[i + t.length - 1]]);
+  });
   marks.sort((a, b) => a[0] - b[0]);
-  let p = 0;
-  for (const [a, b] of marks) { if (a < p) continue; out.append(part.slice(p, a), h("mark", { text: part.slice(a, b) })); p = b; }
-  out.append(part.slice(p)); if (to < text.length) out.append("…");
+  const from = Math.max(0, (marks.length ? marks[0][0] : 0) - 18), to = Math.min(text.length, from + 92);
+  const out = h("p", {}); if (from > 0) out.append("…");
+  let p = from;
+  for (const [a, b] of marks) { if (a < p || b > to) continue; out.append(text.slice(p, a), h("mark", { text: text.slice(a, b) })); p = b; }
+  out.append(text.slice(p, to)); if (to < text.length) out.append("…");
   return out;
 }
 function hitLink(e, terms) {
@@ -4909,7 +5012,7 @@ function hitLink(e, terms) {
 function searchView(q) {
   setTop("搜尋", false); tabs("search");
   let scope = "all";
-  const input = h("input", { type: "search", placeholder: "搜尋任務、清單、金武、電台歌曲、攻略…", value: q.get("q") || "",
+  const input = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "搜尋任務、清單、金武、電台歌曲、攻略…", value: (q.get("q") || "").slice(0, SEARCH_MAX),
     enterkeyhint: "search", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "搜尋攻略" });
   const chips = h("div", { class: "chips", style: "margin-top:10px;padding-bottom:4px" },
     [["all", "全部"], ["m", "任務"], ["chk", "清單"], ["c", "圖鑑"], ["n", "攻略"], ["o", "其他"]].map(([k, l]) =>
@@ -4997,33 +5100,27 @@ function restoreCode(text) {
   const t = String(text || "").trim();
   if (!t.startsWith("GTA6:")) throw new Error("格式不對");
   const o = JSON.parse(fromB64(t.slice(5)));
-  if (o.v !== 1 && o.v !== 2 && o.v !== 3) throw new Error("版本不符");
-  state.done = new Set((o.done || []).map(alias).filter(id => byId[id]));
-  state.fav = new Set((o.fav || []).map(alias).filter(id => byId[id]));
+  if (!o || (o.v !== 1 && o.v !== 2 && o.v !== 3)) throw new Error("版本不符");
+  // 全部讀懂了才換掉現在的進度：讀到一半才發現壞掉的話，原本的進度要原封不動
+  const list = (k, label) => { if (o[k] != null && !Array.isArray(o[k])) throw new Error(label + "資料壞了"); return strList(o[k]); };
+  const done = list("done", "任務").map(alias).filter(id => byId[id]), fav = list("fav", "收藏").map(alias).filter(id => byId[id]);
+  const ticks = list("ticks", "清單"), col = list("col", "收集"), exCol = list("exCol", "進階收集");
+  state.done = new Set(done); state.fav = new Set(fav); state.ticks = new Set(ticks); state.col = new Set(col); state.exCol = new Set(exCol);
   state.steps = {};
-  Object.entries(o.steps || {}).forEach(([id, arr]) => {
+  Object.entries(plainObj(o.steps)).forEach(([id, arr]) => {
     id = alias(id);
     const keys = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
     if (byId[id] && keys.length) state.steps[id] = keys;
   });
-  state.ticks = new Set((o.ticks || []).filter(x => typeof x === "string"));
-  state.col = new Set((o.col || []).filter(x => typeof x === "string"));
-  state.exCol = new Set((Array.isArray(o.exCol) ? o.exCol : []).filter(x => typeof x === "string"));
-  state.flamingo = Math.max(0, Math.min(125, (o.flamingo | 0) || 0));
-  const sa = {};
-  if (o.statAlloc && typeof o.statAlloc === "object" && !Array.isArray(o.statAlloc)) {
-    Object.entries(o.statAlloc).forEach(([k, v]) => {
-      if (typeof k === "string" && (v === "j" || v === "l" || v === "both")) sa[k] = v;
-    });
-  }
-  state.statAlloc = sa;
-  state.pcounts = (o.pcounts && typeof o.pcounts === "object") ? o.pcounts : {};
+  state.flamingo = okFlamingo(o.flamingo);
+  state.statAlloc = okStatAlloc(o.statAlloc);
+  state.pcounts = plainObj(o.pcounts);
   state.memos = {};
-  Object.entries(o.memos || {}).forEach(([id, txt]) => {
+  Object.entries(plainObj(o.memos)).forEach(([id, txt]) => {
     id = alias(id);
     if (byId[id] && typeof txt === "string" && txt.trim()) state.memos[id] = txt.trim();
   });
-  if (o.spoil === "auto" || o.spoil === "off" || (Number.isInteger(o.spoil) && o.spoil >= 1 && o.spoil <= 5)) state.spoil = o.spoil;
+  if (okSpoil(o.spoil)) state.spoil = o.spoil;
   if (typeof o.spoilInner === "boolean") state.spoilInner = o.spoilInner;
   const pid = o.pos && alias(o.pos.id);
   state.pos = pid && byId[pid] ? { id: pid, b: Math.max(0, o.pos.b | 0), k: typeof o.pos.k === "string" ? o.pos.k : null, md: o.pos.md === "p" ? "p" : "s", n: o.pos.n | 0 } : null;
@@ -5110,11 +5207,15 @@ document.addEventListener("click", e => {
   if (full !== img.src) { const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.onload = () => { big.src = full; }; pre.src = full; }
   const lb = h("div", { class: "lb", role: "dialog", "aria-modal": "true", "aria-label": "放大檢視" }, big,
     h("button", { class: "x", type: "button", "aria-label": "關閉", text: "✕" }));
-  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); document.removeEventListener("keydown", onKey); };
+  let release = null;
+  const close = () => { lb.remove(); document.documentElement.classList.remove("lock"); release(); document.removeEventListener("keydown", onKey); removeEventListener("hashchange", close); };
   const onKey = ev => { if (ev.key === "Escape") close(); };
+  addEventListener("hashchange", close); // 開著時按上一頁：畫面已經換頁，燈箱不能還蓋在上面
   lb.addEventListener("click", ev => { if (ev.target === big) big.classList.toggle("zoom"); else close(); });
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("lock"); document.body.append(lb);
+  lb.addEventListener("keydown", ev => { if (ev.repeat && (ev.key === "Enter" || ev.key === " ")) ev.preventDefault(); }); // 按住 Enter 不放：不要剛打開就又關掉
+  release = trapFocus($(".x", lb), lb);
 });
 
 /* ───── 路由 ───── */
@@ -5195,6 +5296,21 @@ function route(keepScroll) {
   wakeSync();
 }
 
+/* 別的分頁改了進度：這頁馬上換成新的。正在看攻略時只更新打勾與筆記，不整頁重畫；開著彈出層或正在打字時先不動畫面 */
+addEventListener("storage", e => {
+  const key = e.key === null ? null : e.key.replace(/^gta6\./, "");
+  if (key !== null && (e.key === key || !LOADERS[key])) return;
+  const before = state.done;
+  if (key === null) Object.values(LOADERS).forEach(load => load()); else LOADERS[key]();
+  syncSpoilBtn();
+  if (view.dataset.v === "book") {
+    missions.forEach(m => { if (before.has(m.id) !== state.done.has(m.id)) syncBookDone(m.id); });
+    bookCards.forEach(x => x.el.syncMemo());
+  } else if (!closeSheet && !$(".lb") && !document.activeElement.matches("input,textarea")) {
+    const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
+  }
+});
+
 let spyRaf = 0;
 function updateParallax() {
   if (!fxOn() || scrollY > 420) return;
@@ -5221,7 +5337,7 @@ $("#aa").addEventListener("click", () => sheet("閱讀設定", controls(false)))
 
 /* 鍵盤左右鍵與手機左右滑：在路書頁切換上下節點 */
 addEventListener("keydown", e => {
-  if (view.dataset.v !== "book" || e.target.closest("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (view.dataset.v !== "book" || closeSheet || closeTimeline || $(".lb") || e.target.closest("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowLeft") stepNode(-1);
   else if (e.key === "ArrowRight") stepNode(1);
 });

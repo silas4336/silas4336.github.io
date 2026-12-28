@@ -25,11 +25,12 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | `index.html` | `.hero` 自我介紹 → `.sec-title` 分段 → 每個專案一列 `.row`（`.thumb` 縮圖、`.rt` 標題、`.rd` 說明、`.rm` 標籤），連到對應的作品頁 |
 | `work-*.html` | 單一作品的介紹與截圖；截圖放在 `.frame` 裡，點擊開大圖 |
 
-每頁共同的三段內嵌 JS：
+每頁共同的內嵌 JS：
 
 1. `<head>` 裡的一行：在畫面出現前決定主題。順序是 `localStorage.theme` → 系統 `prefers-color-scheme` → 預設深色，結果寫到 `<html data-theme>`，避免閃一下。
 2. 主題切換鈕 `#themeToggle`：點擊在 light／dark 間切換並存進 `localStorage.theme`。沒手動選過時會跟著系統深淺色變。
-3. 作品頁才有的燈箱 `#lb`：`.frame img` 可以點擊或用 Enter／空白鍵開大圖，Esc 或點背景關閉，關閉後焦點回到原圖。
+3. 作品頁才有的燈箱 `#lb`：`.frame img` 可以點擊或用 Enter／空白鍵開大圖，Esc 或點背景關閉，關閉後焦點回到原圖。開著時會藏起捲軸，並用 `body` 的 `padding-right` 補回捲軸寬度，背景不位移。
+4. 語言鈕：點下去才把目前看到的段落 `id` 接在網址後面，換語言後停在同一段；所以每個段落都要有 `id`，中英頁相同。已捲到頁尾附近時以網址上的段落為準。
 
 瀏覽器儲存只有 `localStorage.theme`（`light`／`dark`）。
 
@@ -73,7 +74,7 @@ en/index.html、en/work-*.html ─┴▶ check_i18n.parse()：數字、圖片、
 | `data.js` | `window.GUIDE`，**由腳本產生，不要手改**（約 883 KB）。`chapters` → `missions`（5 章 199 個任務，含 130 個逐步攻略與 119 個圖文截圖共 716 張圖，`steps`／`keys`／`stuck`／`todo`／`ponr`、`blocks`／`ytags`、`see`／`seeLabel`／`covers` 用於一對多對應）、每章 `info` 與 `ponr`；`checklists`（6 組共 65 項）、`codes`（73 組密碼）、`endingGuide`（無劇透 8 結局條件與 7 項準備檢核）、`secrets`（20 大特別彩蛋）、`notes`（40 篇，含 `minCh` 防雷分級）、`noteCats`、`progress`（100%／白金總表）、`aliases`、`trophies`、`optionals` |
 | `codex.js` | `window.CODEX`，**由腳本產生，不要手改**（約 300 KB），動態載入（`ensureCodex()`）。含 `groups`、`cards`（23 分類 1,263 則，含完整 **55 座白金獎盃**〔白金 1／金 2／銀 6／銅 46〕、**80 項挑戰**〔8 類各 10〕與 61 組秘技，不複製原站圖鑑圖片）、`eggs`（194 則全地圖彩蛋與奇遇）、`hud`（27 個畫面圖示）、`updates`（6 日 12 則官方更新日誌，含 `01.003.001` 與 `ver` 版號） |
 | `extras.js` | `window.EXTRAS`，**由腳本產生，不要手改**（約 188 KB），按需延遲載入（`ensureExtras()`）。含 `goldWeapons`（220）、`specialVehicles`（282，含少女系 16 台與極速 Top 5）、`outfits`（16）、`collectGuides`（1010 壁畫 5 處＋125 古柯鹼紅鶴分區＋18 套 480 張卡組＋10 類總表）、`radio`（24 台 818 首歌曲）、`glitches`（26 條秘技與漏洞現況）、`challengeCheats`（17 項挑戰里程碑解鎖載具）、`statAlloc`（9 項永久能力上限）、`timeWindows`（10 個遊戲 24H 時間視窗）、`endingVariants`（12+1 種已破關完整結局，只在二段防雷解除後載入）、`maps`（8 組雙繁中互動地圖捷徑） |
-| `sw.js` | 離線（`gta6-guide-v14`）：預快取 `index.html`、`data.js`、`codex.js`、`extras.js` 與圖示，有網路先抓新版（3 秒逾時退回快取）；截圖看過即暫存（上限 850 張，no-cors opaque 回應） |
+| `sw.js` | 離線（快取名稱一律 `gta6-` 開頭，目前 `gta6-guide-v31`；這是快取版號，和內容版本 v14 分開算。activate 只清自己前綴的舊快取，因為同網域的 `neko/`、`xmas-play-2026/` 共用 `caches`）：預快取 `index.html`、`data.js`、`codex.js`、`extras.js` 與圖示，有網路先抓新版（3 秒逾時退回快取）；伺服器回錯誤時也用快取；截圖看過即暫存（上限 850 張，no-cors opaque 回應；存到圖床錯誤頁時，頁面會帶 `?r=` 重抓一次蓋掉） |
 | `manifest.webmanifest`、`icons/` | 安裝到主畫面用 |
 
 `scripts/` 裡跟它有關的六份檔案：`fetch_oplay.py`、`oplay_parse.py`、`build_gta6.py`、`clean_tw.py`、`extra_eggs.json`、`extra_db.json`。

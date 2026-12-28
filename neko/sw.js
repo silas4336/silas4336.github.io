@@ -12,9 +12,11 @@ self.addEventListener("install", event => {
     .then(() => self.skipWaiting()));
 });
 
+// 同一個網域（silas4336.github.io）還有別的 App（gta6/、xmas-play-2026/），caches 是共用的：
+// 只清自己前綴的舊版，不能把別人的離線快取一起刪掉。
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith("neko-app-") && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

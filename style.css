@@ -13,12 +13,12 @@
 html{color-scheme:dark}
 html[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth; scroll-padding-bottom:5.75rem} /* 底部浮動導覽列的高度（跟著字級變大）：Tab 到的連結不會被它蓋住 */
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:"Plus Jakarta Sans","Noto Sans TC",system-ui,-apple-system,sans-serif;
-  font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  font-size:1rem; line-height:1.7; -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:720px; margin:0 auto; padding:0 24px}
 h1,h2,h3{margin:0; text-wrap:balance; font-weight:600; letter-spacing:-.015em}
@@ -30,10 +30,16 @@ a{color:inherit}
 .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.68rem;
   letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
 
+/* 跳到主要內容：平常藏起來，按 Tab 第一下才出現（藏的距離跟著字級走，字級設很大時才不會露出一截） */
+.skip{position:absolute; left:16px; top:-6rem; z-index:100; padding:10px 16px; border-radius:8px;
+  background:var(--accent); color:var(--bg); text-decoration:none; font-size:.9rem}
+.skip:focus{top:16px}
+main:focus{outline:none}
 /* floating pill nav */
 nav{position:fixed; left:50%; transform:translateX(-50%); bottom:22px; z-index:50;
   display:flex; gap:2px; padding:5px; border-radius:999px;
-  background:color-mix(in srgb, var(--surface) 82%, transparent);
+  width:max-content; max-width:calc(100vw - 16px); flex-wrap:wrap; justify-content:center; /* 瀏覽器字級設很大時換成兩排，不要超出畫面按不到 */
+  background:color-mix(in srgb, var(--surface) 98%, transparent); /* 再透一點，捲到白底截圖上時字會看不清楚（82% 時對比只有 2.9） */
   border:1px solid var(--rule); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   box-shadow:0 8px 30px rgba(0,0,0,.45)}
 nav a{font-size:.82rem; text-decoration:none; color:var(--muted); padding:7px 15px; border-radius:999px;
@@ -43,6 +49,23 @@ nav a[aria-current="page"]{color:var(--bg); background:var(--accent)}
 nav button{font:inherit; font-size:.82rem; color:var(--muted); background:none; border:0;
   padding:7px 12px; border-radius:999px; cursor:pointer; line-height:1}
 nav button:hover,nav button:focus-visible{color:var(--ink); background:var(--surface-2)}
+nav button:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px} /* 主題鈕原本只有瀏覽器預設 1px 焦點框，跟連結一致 */
+
+/* 觸控裝置：導覽列與按鈕至少 44px；內文連結用看不見的 ::after 擴大點擊範圍，不改版面 */
+@media (pointer:coarse){
+  nav a,nav button{min-height:44px; display:inline-flex; align-items:center}
+  nav a{padding-left:11px; padding-right:11px; min-width:44px; justify-content:center}
+  nav button{min-width:44px; justify-content:center}
+  .links a,footer a,.back,.note a{position:relative}
+  .links a::after,footer a::after,.back::after,.note a::after{content:""; position:absolute; inset:-12px -6px}}
+/* 英文導覽列較長：窄手機（或桌機放大到很窄）時縮小內距與字級，320px 也放得下 */
+@media (max-width:399.98px){nav a{padding-left:7px; padding-right:7px}}
+@media (max-width:359.98px){nav{gap:0} nav a{font-size:.76rem; padding-left:6px; padding-right:6px}}
+
+/* 桌機放大到 400%（1280×720 只剩 320×180）：浮著會蓋掉內文快三成高度，改成留在頁首、跟著頁面捲走 */
+@media (max-height:260px){
+  html{scroll-padding-bottom:0}
+  nav{position:relative; left:auto; bottom:auto; transform:none; margin:12px auto 0}}
 
 /* hero */
 .hero{padding:clamp(86px,16vh,150px) 0 clamp(40px,7vw,64px)}
@@ -72,7 +95,7 @@ a.row:hover .arrow{color:var(--accent)}
 .ro{grid-column:1/-1; font-size:.85rem; color:var(--ink); opacity:.72}
 .rd{grid-column:1/-1; color:var(--muted); font-size:.92rem; max-width:var(--measure)}
 .rm{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.76rem; color:var(--muted);
-  white-space:nowrap; font-variant-numeric:tabular-nums}
+  font-variant-numeric:tabular-nums} /* 平常放得下一行；瀏覽器字級設很大時要能換行，否則英文首頁的日期把整頁撐寬 */
 /* 首頁專案列縮圖：左欄縮圖，文字照原本排在右側 */
 .row.media{grid-template-columns:136px 1fr auto; grid-template-rows:auto auto 1fr; column-gap:20px}
 .row.media .thumb{grid-row:1/span 3; align-self:start; margin-top:5px; aspect-ratio:16/10; overflow:hidden;
@@ -142,19 +165,43 @@ figcaption{margin-top:8px; font-family:"IBM Plex Mono",ui-monospace,monospace; f
 .stance .last{font-weight:600; color:var(--ink)}
 .stance p:not(.last){color:var(--muted)}
 
-footer{padding:40px 0 110px; border-top:1px solid var(--rule); color:var(--muted); font-size:.85rem; margin-top:40px}
+footer{padding:40px 0 6.875rem; border-top:1px solid var(--rule); color:var(--muted); font-size:.85rem; margin-top:40px}
 footer a{color:var(--accent); text-decoration:none}
 .disclaim{margin-top:12px; font-size:.76rem; line-height:1.65; max-width:var(--measure)}
 a:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
 
 /* lightbox：點截圖看原圖 */
 .frame img{cursor:zoom-in}
+.frame img:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .lb{position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.92);
   display:flex; align-items:center; justify-content:center; padding:28px; cursor:zoom-out}
+/* 手機與展開的摺疊機：留白 28px 會讓「放大」後比頁面上的截圖還小（頁面寬 727px 以下都是）。直放左右貼滿、上下讓出關閉鈕的高度；橫放高度最缺，整個用滿 */
+@media (max-width:760px){.lb{padding:60px 0}}
+@media (max-height:480px){.lb{padding:0}}
 .lb[hidden]{display:none}
 .lb img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
-  border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default}
-.lb-x{position:fixed; top:12px; right:16px; z-index:1; background:none; border:0;
-  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; cursor:pointer; opacity:.7}
-.lb-x:hover,.lb-x:focus-visible{opacity:1}
+  border-radius:4px; box-shadow:0 18px 60px rgba(0,0,0,.55); cursor:default;
+  color:#fff} /* 圖片載不到時會顯示替代文字；遮罩固定是深色，淺色主題的深色字會看不見 */
+/* 寬截圖會延伸到按鈕底下，白底截圖上的白色叉叉看不見，所以墊一塊深色圓底 */
+.lb-x{position:fixed; top:12px; right:16px; z-index:1; background:rgba(0,0,0,.72); border:0; border-radius:50%;
+  color:#fff; font-size:1.9rem; line-height:1; padding:4px 10px; min-width:44px; min-height:44px; cursor:pointer}
+.lb-x:hover,.lb-x:focus-visible{background:#000}
+.lb-x:focus-visible{outline:2px solid #fff; outline-offset:-2px} /* 遮罩固定是深色，瀏覽器預設焦點框在淺色主題會變近黑色 */
 html.lb-open nav{visibility:hidden}
+
+/* 關掉 JavaScript 時主題鈕按了沒反應、截圖也點不開：不要露出按鈕和放大游標 */
+@media (scripting:none){#themeToggle{display:none} .frame img{cursor:auto}}
+
+/* 列印／存成 PDF：浮動導覽列會印在每一頁上蓋住內文；紙上一律用淺色那組值，選了深色主題也不印成整頁黑底 */
+@media print{
+  :root,:root[data-theme]{color-scheme:light;
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F0EC; --rule:#E2DFD8; --rule-soft:#EDEAE4;
+    --ink:#15191C; --muted:#5A636B; --accent:#2E7D6D; --accent-dim:#9BC2BA; --signal:#A9552A; --frame-bg:#F2F0EC}
+  nav,.skip,.lb{display:none}
+  .hero{padding-top:0}
+  .back{margin-top:0}
+  footer{padding-bottom:0}
+  .row,figure{break-inside:avoid}
+  .sec-title{break-after:avoid}
+  .row.media .thumb img{opacity:1!important}
+}

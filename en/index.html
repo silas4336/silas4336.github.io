@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Silas Chen 陳頌然 · Product Portfolio</title>
 <meta name="description" content="AI product manager intern. Built a company's website, its content CMS, and parts of its sales CRM — from requirements through launch to handover.">
@@ -19,20 +20,24 @@
 <meta property="og:image" content="https://silas4336.github.io/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="en">
+<meta property="og:image:alt" content="Text card: Silas Chen, Product Portfolio 2026. AI product manager intern at MaiAgent, 2025–2026, responsible for the company website, content CMS and sales CRM.">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Silas Chen 陳頌然 · Product Portfolio">
 <meta name="twitter:description" content="AI product manager intern. Built a company's website, its content CMS, and parts of its sales CRM — from requirements through launch to handover.">
 <meta name="twitter:image" content="https://silas4336.github.io/og-v2.jpg">
+<meta name="twitter:image:alt" content="Text card: Silas Chen, Product Portfolio 2026. AI product manager intern at MaiAgent, 2025–2026, responsible for the company website, content CMS and sales CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../style.css">
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Silas Chen","alternateName":"陳頌然","url":"https://silas4336.github.io/en/","sameAs":["https://github.com/silas4336","https://www.linkedin.com/in/silas4336/"],"jobTitle":"AI product manager intern"}</script>
 </head>
 <body>
-<nav aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#side">Side projects</a><a href="index.html#experience">Experience</a><a href="../" hreflang="zh-Hant" lang="zh-Hant">中</a><button id="themeToggle" type="button" aria-label="Toggle theme">☾</button></nav>
-<div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#side">Side projects</a><a href="#experience">Experience</a><a href="../" hreflang="zh-Hant" lang="zh-Hant" aria-label="中文版">中</a><button id="themeToggle" type="button" aria-label="Toggle theme">☾</button></nav>
+<main class="wrap" id="main" tabindex="-1">
 <header class="hero">
   <div class="eyebrow">Portfolio · 2026</div>
   <h1 style="margin-top:16px">Silas Chen 陳頌然</h1>
@@ -71,21 +76,47 @@
   <div class="row"><div class="rt">Exchange Student</div><div class="rm">Apr 2026 – Aug 2026</div><div class="ro">Meiji University, Tokyo</div><div class="rd">One semester in Tokyo, while continuing to deliver all three MaiAgent product lines remotely.</div></div>
 </section>
 
-</div>
+</main>
 <footer><div class="wrap">
 <div><a href="mailto:silas4336@gmail.com">silas4336@gmail.com</a> · <a href="https://www.linkedin.com/in/silas4336/">LinkedIn</a></div>
 <p class="disclaim">CRM and CMS screenshots come from demo environments — accounts, company names and figures are all sample data; website screenshots are public pages. The source code belongs to my former employer and is not published here.</p>
 </div></footer>
 <script>
+/* 切換語言時停在同一段：中英兩頁的 id 相同，點下去才把目前看到的段落接在網址後面；沒有 JS 就是一般連結 */
+(function(){
+  var a=document.querySelector("nav a[hreflang]"); if(!a) return;
+  var base=a.getAttribute("href");
+  a.addEventListener("click",function(){
+    var line=innerHeight*.4, cur="", first=false, want=location.hash.slice(1), keep=false,
+        atEnd=scrollY+innerHeight>document.documentElement.scrollHeight-100;
+    Array.prototype.forEach.call(document.querySelectorAll("main [id]"),function(e){
+      var r=e.getBoundingClientRect();
+      if(scrollY>100 && r.top<line && !first){ cur=e.id; first=r.top>-20; } /* 還在頁首就不帶；平板上同時看得到兩段開頭時以上面那段為準，不然每切一次就往下跳一段 */
+      if(atEnd && e.id===want && r.top<innerHeight && r.bottom>line) keep=true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */
+    });
+    if(keep) cur=want;
+    a.setAttribute("href", base+(cur ? "#"+cur : ""));
+  });
+})();
+</script>
+<script>
 (function(){
   var b=document.getElementById("themeToggle"); if(!b) return;
-  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "\u2600" : "\u263e"; }
+  function paint(){ b.textContent = document.documentElement.dataset.theme==="light" ? "\u2600" : "\u263e";
+    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme==="light" ? "#FBFAF8" : "#0A0E11"; } /* 手機瀏覽器的網址列顏色，等於 style.css 的 --bg */
   paint();
   var mq=matchMedia("(prefers-color-scheme: light)");
   if(mq.addEventListener) mq.addEventListener("change",function(){
     var s; try{ s=localStorage.getItem("theme"); }catch(e){}
     if(!s){ document.documentElement.dataset.theme = mq.matches ? "light" : "dark"; paint(); }
   });
+  /* 按上一頁回來（瀏覽器直接還原整頁，不會重跑程式）或在別的分頁換了主題，都要跟上已存的選擇 */
+  function follow(){
+    var s; try{ s=localStorage.getItem("theme"); }catch(e){}
+    if(s && s!==document.documentElement.dataset.theme){ document.documentElement.dataset.theme = s; paint(); }
+  }
+  addEventListener("pageshow",function(e){ if(e.persisted) follow(); });
+  addEventListener("storage",function(e){ if(e.key==="theme") follow(); });
   b.addEventListener("click",function(){
     var next = document.documentElement.dataset.theme==="light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
@@ -94,5 +125,6 @@
   });
 })();
 </script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"></noscript>
 </body>
 </html>
