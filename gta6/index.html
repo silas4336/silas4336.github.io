@@ -2928,8 +2928,8 @@ async function radioView(q) {
   if (view.dataset.v !== "tools") return;
   if (!E || !E.radio) { view.append(h("div", { class: "empty", text: "電台資料載入失敗，請重新整理。" })); return; }
 
-  let kw = q ? (q.get("q") || "") : "", kind = "all";
-  const input = h("input", { type: "search", value: kw, placeholder: "輸入歌名、歌手或電台（例：Tom Petty、In The End）…", autocomplete: "off", "aria-label": "搜尋電台或曲目" });
+  let kw = q ? (q.get("q") || "").slice(0, SEARCH_MAX) : "", kind = "all";
+  const input = h("input", { type: "search", maxlength: SEARCH_MAX, value: kw, placeholder: "輸入歌名、歌手或電台（例：Tom Petty、In The End）…", autocomplete: "off", "aria-label": "搜尋電台或曲目" });
   const chips = h("div", { class: "chips" },
     [["all", "全部 24 台"], ["hidden", "隱藏解鎖 2 台"], ["talk", "談話節目 2 台"]].map(([k, l]) =>
       h("button", { class: "chip", type: "button", "data-rk": k, "aria-pressed": String(kind === k), text: l,
@@ -2986,7 +2986,7 @@ async function goldWeaponsView(q) {
   let grp = "all", cat = "all", onlyLeft = false, kw = "";
   const hl = q.get("hl") || "";
   const cats = [...new Set(all.map(x => x.cat).filter(Boolean))];
-  const input = h("input", { type: "search", placeholder: "搜尋武器名、地點或郡別…", autocomplete: "off", "aria-label": "搜尋武器" });
+  const input = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "搜尋武器名、地點或郡別…", autocomplete: "off", "aria-label": "搜尋武器" });
   const grpChips = h("div", { class: "chips" },
     [["all", "全部"], ["金色獨特", "金色獨特"], ["免費拾取", "免費拾取"], ["miss", "會錯過"]].map(([k, l]) =>
       h("button", { class: "chip", type: "button", "data-gwg": k, "aria-pressed": String(grp === k), text: l,
@@ -3046,7 +3046,7 @@ async function specialVehiclesView(q) {
   const all = E.specialVehicles;
   let filtK = "all", onlyLeft = false, kw = "";
   const hl = q.get("hl") || "";
-  const input = h("input", { type: "search", placeholder: "搜尋車名、套組、地區或做法…", autocomplete: "off", "aria-label": "搜尋特殊載具" });
+  const input = h("input", { type: "search", maxlength: SEARCH_MAX, placeholder: "搜尋車名、套組、地區或做法…", autocomplete: "off", "aria-label": "搜尋特殊載具" });
   const chips = h("div", { class: "chips" },
     [["all", "全部"], ["fast", "極速 Top 5"], ["girly", "少女系 16 台"], ["noclone", "免鑰匙複製器"], ["spec", "特殊塗裝／裝甲"]].map(([k, l]) =>
       h("button", { class: "chip", type: "button", "data-svf": k, "aria-pressed": String(filtK === k), text: l,
@@ -4917,11 +4917,11 @@ function buildIndex() {
     const cg = E.collectGuides;
     if (cg) {
       ((cg.murals1010 && cg.murals1010.murals) || []).forEach(m =>
-        push({ k: "colh", g: "c", ch: 0, t: "1010", title: m.n, sub: "1010 壁畫" }, [m.n, m.where, m.how].filter(Boolean).map(plain).join(" "), 3));
+        push({ k: "colh", g: "c", ch: 0, tab: "1010", title: m.n, sub: "1010 壁畫" }, [m.n, m.where, m.how].filter(Boolean).map(plain).join(" "), 3));
       (cg.cardSets || []).forEach(s =>
-        push({ k: "colh", g: "c", ch: 0, t: "cards", title: `${s.n}（${s.cnt} 張）`, sub: "18 套收藏卡" }, [s.n, s.note].filter(Boolean).map(plain).join(" "), 2));
+        push({ k: "colh", g: "c", ch: 0, tab: "cards", title: `${s.n}（${s.cnt} 張）`, sub: "18 套收藏卡" }, [s.n, s.note].filter(Boolean).map(plain).join(" "), 2));
       ((cg.flamingos && cg.flamingos.zones) || []).forEach(z =>
-        push({ k: "colh", g: "c", ch: 0, t: "flm", title: `紅鶴 · ${z.n}`, sub: `古柯鹼紅鶴 (${z.est})` }, [z.n, z.est, z.tip].filter(Boolean).map(plain).join(" "), 2));
+        push({ k: "colh", g: "c", ch: 0, tab: "flm", title: `紅鶴 · ${z.n}`, sub: `古柯鹼紅鶴 (${z.est})` }, [z.n, z.est, z.tip].filter(Boolean).map(plain).join(" "), 2));
     }
     (E.radio || []).forEach(st => {
       push({ k: "rad", g: "o", ch: 0, st }, [st.n, st.en, st.genre, st.host, st.unlock || ""].filter(Boolean).map(plain).join(" "), 3);
@@ -5000,7 +5000,7 @@ function hitLink(e, terms) {
     title = e.it.n + (e.it.en ? ` (${e.it.en})` : "");
     small = `服裝與名錶 · ${e.it.cat}` + (e.it.where ? " · " + e.it.where : "");
   } else if (e.k === "colh") {
-    href = "#/collect-hub?t=" + enc(e.t);
+    href = "#/collect-hub?t=" + e.tab;
     title = e.title;
     small = `收集總匯 · ${e.sub}`;
   } else if (e.k === "rad") {

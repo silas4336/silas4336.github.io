@@ -1056,6 +1056,32 @@ class Gta6FusionTest(unittest.TestCase):
         """正在看很長的載具清單時，另一個分頁打了勾：這頁更新內容，但捲動位置與焦點不動"""
         self.assertEqual(self.data["tabs"]["stay"], {"y": 1200, "focus": True, "redrawn": True})
 
+    def test_v14_search_fields_cap_and_escape_pasted_text(self):
+        """電台、金武、特殊載具的欄位也一樣：貼長文只留 100 字、當純文字，網址帶進來的長字串也截斷"""
+        fields = self.data["search"]["fields"]
+        self.assertEqual(len(fields), 8)
+        for route, r in fields.items():
+            with self.subTest(route=route):
+                self.assertEqual(r, {"max": 100, "len": 100, "label": True, "html": 0, "still": True})
+
+    def test_search_marks_v14_entries_and_never_leaks_endings(self):
+        """金武、紅鶴、電台、漏洞的搜尋結果都看得到標亮的字，沒有標偏；13 種結局的內容一律搜不到"""
+        s = self.data["search"]
+        self.assertEqual((len(s["marks"]), s["errors"]), (8, []))
+        for q, r in s["marks"].items():
+            with self.subTest(q=q):
+                self.assertGreater(r["hits"], 0)
+                self.assertEqual((r["unmarked"], r["wrong"]), (0, []))
+        self.assertEqual(len(s["spoil"]), 13)
+        self.assertEqual({k: n for k, n in s["spoil"].items() if n}, {})
+
+    def test_collection_search_results_open_the_right_tab(self):
+        """搜到紅鶴、收藏卡、壁畫，點進去要停在對的分頁（以前一律停在壁畫）"""
+        for tab, links in self.data["search"]["tabs"].items():
+            with self.subTest(tab=tab):
+                self.assertIn("#/collect-hub?t=" + tab, links)
+                self.assertLessEqual(set(links), {"#/collect-hub?t=" + t for t in ("1010", "cards", "flm")})
+
     def test_service_worker_serves_extras_offline_and_spares_other_apps(self):
         """跑真的 sw.js：只清 gta6 自己的舊快取；伺服器回 503 或斷線時，extras.js 拿得到快取的那份，不是錯誤頁"""
         sw = self.data["sw"]
