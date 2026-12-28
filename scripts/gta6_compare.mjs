@@ -1,4 +1,5 @@
 // 比對兩份 gta6/index.html 畫出來的內容：node scripts/gta6_compare.mjs <舊的 index.html> <新的 index.html>
+// 加上 --click：再把每一頁的按鈕在兩邊同步按一輪（長清單取樣），每按一下就比一次畫面與存下來的進度。
 // 逐頁打開兩邊（防雷關閉與預設防雷各一次），列出「舊的有、新的沒有」的文字、按鈕、連結與欄位；都沒少就結束碼 0。零依賴、不用瀏覽器，見 mini_dom.mjs。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,10 +46,41 @@ export async function compare(oldIndex, newIndex) {
   }
   return rows;
 }
-if (process.argv[1] && import.meta.url.endsWith('/' + path.basename(process.argv[1])) && process.argv.length === 4) {
+// 兩邊同一顆按鈕按下去，畫面與儲存內容要一樣。長清單平均取 PER_PAGE 顆；分類鈕與工具按鈕全按
+const PER_PAGE = 24;
+export async function compareClicks(oldIndex, newIndex) {
+  const rows = [], routes = allRoutes(oldIndex).filter(r => !/^#\/(n|search|book\/[2-5]|ch\/[2-5]|codex\/(?!weapon|vehicle))/.test(r));
+  await Promise.all(routes.map(async route => {
+    const [a, b] = [oldIndex, newIndex].map(f => openApp(f, { storage: new Map([['gta6.spoil', '"off"']]) })), both = fn => Promise.all([a, b].map(fn));
+    await both(x => x.settle()); await both(x => x.go(route)); await both(x => x.settle());
+    const buttons = x => x.$$('button,input[type=checkbox]', x.view), n = buttons(a).length, small = x => x.classList.contains('chk') || x.classList.contains('chkbtn') || x.classList.contains('code-pin');
+    const ticks = [...Array(n).keys()].filter(i => small(buttons(a)[i])), step = Math.max(1, Math.floor(ticks.length / PER_PAGE));
+    const picks = [...Array(n).keys()].filter(i => !small(buttons(a)[i]) || ticks.indexOf(i) % step === 0);
+    let clicks = 0; const bad = [];
+    for (const i of picks) {
+      const [p, q] = [a, b].map(x => buttons(x)[i]); if (!p || !q) { if (!!p !== !!q) bad.push(`第 ${i} 顆按鈕只有一邊有`); continue; }
+      const name = (p.getAttribute('aria-label') || p.textContent).trim().slice(0, 24); clicks++;
+      p.click(); q.click(); await both(x => x.settle());
+      const clock = t => t.filter(x => !/\d\d:\d\d/.test(x)), saved = x => JSON.stringify([...x.storage].filter(([k]) => k !== 'gta6.romTimer').sort());
+      const [was, now] = [a, b].map(x => clock(snapshot(x.doc.body))), lost = missing(was, now), more = missing(now, was);
+      if (lost.length || more.length || saved(a) !== saved(b)) bad.push(`按「${name}」：${lost[0] || more[0] || '存下來的進度不同'}`);
+      if (a.win.location.hash !== route) await both(x => x.go(route));
+    }
+    if (a.errors.length || b.errors.length) bad.push(`執行錯誤 ${a.errors[0] || ''}｜${b.errors[0] || ''}`);
+    rows.push({ route, clicks, bad }); a.close(); b.close();
+  }));
+  return rows;
+}
+if (process.argv[1] && import.meta.url.endsWith('/' + path.basename(process.argv[1])) && process.argv.length >= 4) {
   const rows = await compare(path.resolve(process.argv[2]), path.resolve(process.argv[3]));
   const total = rows.reduce((n, r) => n + r.was, 0), lost = rows.reduce((n, r) => n + r.missing.length, 0), more = rows.reduce((n, r) => n + r.added.length, 0);
   for (const r of rows) for (const [mark, list] of [['－', r.missing], ['＋', r.added]]) for (const x of list.slice(0, 6)) console.log(`${mark} ${r.mode} ${r.route}：${x.slice(0, 110)}`);
   console.log(`比了 ${rows.length} 頁、${total} 項內容：少了 ${lost} 項、多了 ${more} 項`);
   process.exitCode = lost ? 1 : 0;
+  if (process.argv.includes('--click')) {
+    const clicks = await compareClicks(path.resolve(process.argv[2]), path.resolve(process.argv[3])), bad = clicks.filter(r => r.bad.length);
+    for (const r of bad) for (const x of r.bad.slice(0, 4)) console.log(`≠ ${r.route}：${x.slice(0, 160)}`);
+    console.log(`按了 ${clicks.length} 頁、${clicks.reduce((n, r) => n + r.clicks, 0)} 下：${bad.reduce((n, r) => n + r.bad.length, 0)} 下結果不同`);
+    if (bad.length) process.exitCode = 1;
+  }
 }

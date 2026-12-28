@@ -321,7 +321,7 @@ const probeGta6 = async () => {
   await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (document.querySelector('a[href^="#/codex/"]') || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
   const codex = await evaluate(`(document.querySelector('a[href^="#/codex/"]') || {}).getAttribute?.('href') || null`);
   const out = {};
-  for (const route of ['#/search', '#/eggs', '#/codes', codex].filter(Boolean)) {
+  for (const route of ['#/search', '#/eggs', '#/codes', codex, '#/tools/radio', '#/gold-weapons', '#/special-vehicles'].filter(Boolean)) {
     errors.length = 0;
     await evaluate(`location.hash = ${JSON.stringify(route)}`); await evaluate(frames); await evaluate(`new Promise(r => setTimeout(r, 300))`);
     const field = await evaluate(FIELD);
@@ -408,7 +408,8 @@ const probeGta6Contrast = async () => {
     await goto(`${origin}/gta6/?n=${++n}#/`);
     await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (window.CODEX || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
     out[name] = {};
-    for (const route of ['#/', '#/book/1', '#/ch/1', '#/checklists', '#/checklists?t=trophy', '#/endings', '#/secrets', '#/codes', '#/wiki', '#/eggs', '#/settings']) {
+    for (const route of ['#/', '#/book/1', '#/ch/1', '#/checklists', '#/checklists?t=trophy', '#/endings', '#/secrets', '#/codes', '#/wiki', '#/eggs', '#/settings',
+      '#/checklists?t=chal', '#/checklists?t=progress', '#/tools', '#/tools/clock', '#/tools/stats', '#/tools/radio', '#/gold-weapons', '#/special-vehicles', '#/outfits', '#/collect-hub?t=flm', '#/updates']) {
       await evaluate(`location.hash = ${JSON.stringify(route)}`); await sleep(150);
       // 第一關標成完成、第一個清單項目打勾：完成狀態的顏色也要量到
       if (route === '#/book/1') await evaluate(`document.querySelector('.chkbtn[aria-pressed=false]')?.click(); document.querySelector('.toast')?.remove()`);
@@ -450,7 +451,8 @@ const probeGta6KeepFocus = async () => {
     ['清單換章節', '#/checklists', '', `document.querySelector('[data-fch="2"]')`],
     ['只看未勾時打勾', '#/checklists', '只看未勾', `document.querySelectorAll('#view button.chk')[1]`],
     ['只看未開過時打勾', '#/codes', '未開過', `document.querySelectorAll('#view button.chk')[1]`],
-    ['任務標成完成', '#/checklists?t=trophy', '', `document.querySelectorAll('#view button.chk')[1]`],
+    ['獎盃打勾', '#/checklists?t=trophy', '', `document.querySelectorAll('#view button.chk')[1]`],
+    ['挑戰打勾', '#/checklists?t=chal', '', `document.querySelectorAll('#view button.chk')[1]`],
   ]) {
     await goto(`${origin}/gta6/?n=${++n}${route}`); await sleep(300);
     if (before) await evaluate(`[...document.querySelectorAll('#view .chip')].find(b => b.textContent === '${before}').click()`);

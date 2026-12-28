@@ -96,7 +96,7 @@ const probeFocus = async () => {
 // 列印：不管選哪個主題，浮動的頂欄與導覽不印、字在白紙上看得清楚、還沒捲到的區塊也印得出來
 const probePrint = async () => {
   const out = {};
-  for (const [route, theme, scheme] of [['#/', 'dark', 'dark'], ['#/book/1', 'light', 'dark'], ['#/codes', 'auto', 'light'], ['#/checklists', 'auto', 'dark']]) {
+  for (const [route, theme, scheme] of [['#/', 'dark', 'dark'], ['#/book/1', 'light', 'dark'], ['#/codes', 'auto', 'light'], ['#/checklists', 'auto', 'dark'], ['#/checklists?t=trophy', 'dark', 'dark'], ['#/tools/clock', 'light', 'light']]) {
     const features = [{ name: 'prefers-reduced-motion', value: 'no-preference' }, { name: 'prefers-color-scheme', value: scheme }];
     await send('Emulation.setEmulatedMedia', { media: '', features });
     await openWith({ theme: JSON.stringify(theme), spoil: '"off"' }, route); await sleep(400);

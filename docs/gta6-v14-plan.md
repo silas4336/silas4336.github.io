@@ -83,7 +83,7 @@
 2. **圖床防盜連結**：`img1.gamersky.com` 帶 `Referer` 會回 403。任何新增的 `<img>` 或 `fetch` 都必須保留 `referrerPolicy = "no-referrer"`（`<head>` 已有 meta）。
 3. **防雷底線**：`GUIDE.endingGuide` 與無雷模擬器不得出現劇情劇透關鍵字；`EXTRAS.endingVariants` **絕對不可加入** `buildIndex()` 搜尋索引，也不可寫入 `localStorage`（展開狀態僅存記憶體）。
 4. **ID 與存檔相容性**：oplay 任務為 `p-<slug>`、獨有節點為 `y-<id>`。若修改 `YOUMIN_TO_SLUG` 導致 ID 變更，必須在 `LEGACY_Y_IDS` / `LEGACY_P_IDS` 補 `aliases`。新增任何存檔鍵須同步納入 `backupCode()` / `restoreCode()`（保持相容 v1–v3）與設定頁「重設進度」。
-5. **PWA 快取版號**：每次修改 `gta6/index.html`、`gta6/data.js`、`gta6/codex.js`、`gta6/extras.js` 後，必須將 `gta6/sw.js` 的 `CACHE` 版號加 1（目前 `gta6-guide-v14`）。
+5. **PWA 快取版號**：每次修改 `gta6/index.html`、`gta6/data.js`、`gta6/codex.js`、`gta6/extras.js` 後，必須將 `gta6/sw.js` 的 `CACHE` 版號加 1（目前 `gta6-guide-v31`；併入 12/26 修正分支後跳號，內容仍是 v14）。
 6. **文案規範**：所有介面、commit message 與文件一律使用**台灣繁體中文**，不得出現第三方網站名稱或常見陸詞（`scripts/test_site.py` 與 `check_i18n.py` 會自動掃描）。
 7. **不要提交暫存或快取**：`.oplay-cache/` 與 `.playwright-cli/` 已在 `.gitignore`，不要強制加入版控。
 

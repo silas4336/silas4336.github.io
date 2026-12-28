@@ -781,7 +781,7 @@ class InteractionHeadlessTest(unittest.TestCase):
     def test_gta6_keyboard_position_survives_redraw(self):
         """鍵盤按章節鈕、打勾後清單重畫：焦點留在原位，項目被收掉時移到下一項，不掉回頁首"""
         rows = self.data["gta6KeepFocus"]
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 6)
         for name, r in rows.items():
             with self.subTest(action=name):
                 self.assertEqual(r["to"].removeprefix("取消完成：").removeprefix("標記完成："),
@@ -789,7 +789,7 @@ class InteractionHeadlessTest(unittest.TestCase):
 
     def test_gta6_search_fields_cap_and_escape_pasted_text(self):
         g = self.data["gta6"]
-        self.assertEqual(len(g), 4)
+        self.assertEqual(len(g), 7)
         for route, r in g.items():
             with self.subTest(route=route):
                 self.assertIsNotNone(r, "找不到搜尋欄位")
@@ -927,7 +927,7 @@ class Gta6HeadlessTest(unittest.TestCase):
     def test_print_is_readable_without_floating_bars(self):
         """不管選哪個主題，列印時頂欄、導覽、時間軸不印，白底深字，還沒捲到的區塊也印得出來"""
         rows = self.data["print"]
-        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(rows), 6)
         for route, r in rows.items():
             with self.subTest(route=route):
                 self.assertEqual((r["fixed"], r["invisible"], r["bg"], r["left"]), ([], 0, "rgb(255, 255, 255)", 0))
