@@ -33,10 +33,11 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 
 `site.js`（`defer` 載入）：
 
-1. 深淺色：`<head>` 那一行先依 `localStorage.theme` → 系統設定決定 `<html data-theme>`，避免閃一下；`#themeToggle` 切換時存進 `localStorage.theme`，按鈕名稱會說「切換成淺色／深色」，並同步 `theme-color`。支援時用 View Transition 淡入淡出。
-2. 燈箱：截圖是 `<a class="zoom" href="原圖" data-zoom>`，沒有 JS 時直接開原圖；有 JS 時開原生 `<dialog>`（焦點留在裡面、Esc 關閉、關閉後焦點回到原圖）。按住 ⌘／Ctrl／Shift 點擊照樣開新分頁。
-3. 捲動進場：`.reveal` 元素進入畫面時淡入，只有支援 IntersectionObserver 且沒有開「減少動態效果」時才啟用（才會加 `js-reveal`），否則內容一開始就看得到。
-4. 目前段落：`[data-spy]` 裡的錨點連結（首頁頂部選單、作品頁目錄），捲到哪段就加 `aria-current`。
+1. 深淺色：`<head>` 那一行先依 `localStorage.theme` → 系統設定決定 `<html data-theme>`，避免閃一下；`#themeToggle` 切換時存進 `localStorage.theme`，按鈕名稱會說「切換成淺色／深色」，並同步 `theme-color`。按上一頁回來或在別的分頁換了主題也會跟上。支援時用 View Transition 淡入淡出。
+2. 語言鈕 `a.lang`：點下去才把目前看到的段落 `id` 接在網址後面，換語言後停在同一段；所以每個段落（`main section[id]`）都要有 `id`，中英頁相同。已捲到頁尾附近時以網址上的段落為準。
+3. 燈箱：截圖是 `<a class="zoom" href="原圖" data-zoom>`，沒有 JS 時直接開原圖；有 JS 時開原生 `<dialog>`（焦點留在裡面、Esc 關閉、關閉後焦點回到原圖）。按住 ⌘／Ctrl／Shift 點擊照樣開新分頁；按住 Enter 不放只算一下，關掉時不捲動頁面。
+4. 捲動進場：`.reveal` 元素進入畫面時淡入，只有支援 IntersectionObserver 且沒有開「減少動態效果」時才啟用（才會加 `js-reveal`），否則內容一開始就看得到。
+5. 目前段落：`[data-spy]` 裡的錨點連結（首頁頂部選單、作品頁目錄），捲到哪段就加 `aria-current`。
 
 換頁轉場用 CSS `@view-transition`（同站換頁淡入淡出；首頁的官網、MaiGPT 卡片截圖會移到作品頁開頭大圖，靠 `.vt-website`、`.vt-maigpt`）。系統開了減少動態效果時全部關掉。
 
@@ -60,9 +61,10 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | `clean_tw.py`＋`extra_eggs.json`＋`extra_db.json` | 查證後重點修訂（含第 1～4 章實測補強）、65 項各章必做清單（`CHAPTER_CHECKLISTS`）與關鍵任務提醒（`MISSION_TODOS`）、73 組第 1～4 章保險箱與門鎖密碼（`SAFE_DOOR_CODES`）、5 章無回頭點提醒（`CHAPTER_PONR`）、40 篇實用攻略與防雷分級、20 大特別互動彩蛋（`SPECIAL_SECRETS`，含 2002 VC 穿越、總統洗腦計畫、1010、颶風、紙鈔屋、不沖水等）、`extra_eggs.json`（補齊至 194 則世界彩蛋）、`extra_db.json`（55 白金獎盃、80 挑戰＋17 項解鎖載具秘技、6 日官方版本日誌與 26 條漏洞現況、220 金武與免費軍火、282 特殊／少女系／極速載具、16 服裝名錶、1010/125紅鶴/18套卡組、24 台電台 818 首曲目、9 永久能力上限、10 時間視窗、12+1 破關結局變體、雙繁中互動地圖）、移除第三方站名與系統編目雜訊並統一為台灣繁體用語，由 `build_gta6.py` 呼叫 |
 | `test_site.py` | 共 119 項測試，其中 50 項（`MotionHeadlessTest`、`InteractionHeadlessTest`、`ServiceWorkerHeadlessTest`、`Gta6HeadlessTest`）要有 Chrome／Edge：`check_i18n.py` 各規則單元測試；`gta6/data.js`、`gta6/codex.js` 與 `gta6/extras.js` 結構與內容完整性（每個任務有步驟與連結、行內標記成對、`see`/`covers`/`todo`/`checklists`/`codes`/`ponr`/`minCh` 指向有效項目、40 篇筆記、55 獎盃 1/2/6/46 分級、80 挑戰 8 類各 10、20+ 特別彩蛋、190+ 世界彩蛋、115+ 圖文關卡、24 電台、13 結局變體、26 漏洞現況、不含第三方站名／常見陸詞／殘缺空白句、搜尋嚴禁索引 `endingVariants`、`innerHTML` 僅限靜態 SVG）；離線檔案清單（快取版號不低於 31 ＋ `./extras.js`）、不在 sitemap；`oplay_parse.py`、`build_gta6.py`、`clean_tw.py` 的解析、合併與清洗規則；12 頁本機連結與圖片存在性；sitemap 與 `.gitignore` 檢查 |
 | `cdp.mjs`＋`motion_probe.mjs`、`interaction_probe.mjs`、`sw_probe.mjs`、`gta6_probe.mjs` | 開無頭 Chrome／Edge 實測，印出 JSON 給 `test_site.py` 判斷 |
-| `mini_dom.mjs`＋`mini_css.mjs`＋`gta6_dom_probe.mjs` | 不用瀏覽器的實測：把 `gta6/index.html` 整個跑在自寫的迷你 DOM 上（選擇器、事件、焦點、`localStorage`、hash 路由），再算每段字的顏色與定位。只支援這個頁面用到的寫法，遇到不認得的選擇器會直接報錯；不算版面。給 `Gta6FusionTest` 用 |
+| `mini_dom.mjs`＋`mini_css.mjs`＋`gta6_dom_probe.mjs` | 不用瀏覽器的實測：把 `gta6/index.html` 整個跑在自寫的迷你 DOM 上（選擇器、事件、焦點、`localStorage`、hash 路由），再算每段字的顏色與定位。只支援這兩邊用到的寫法，遇到不認得的選擇器會直接報錯；不算版面。給 `Gta6FusionTest` 用 |
+| `site_dom_probe.mjs` | 同一套迷你 DOM，跑主站 12 頁與 `404.html`（真的執行 `site.js`、套 `style.css`）。給 `test_redesign.py` 的 `RedesignFusionTest` 用；後面加一個資料夾路徑可以改跑別的版本來對照 |
 | `gta6_compare.mjs` | 比對兩份 `gta6/index.html`：每一頁的文字、按鈕、連結、欄位少了什麼；`--click` 再把按鈕同步按一輪，比畫面與存下來的進度。改版或合併後拿來確認內容沒掉 |
-| `test_redesign.py` | 改版後的靜態檢查：每頁一個 `h1`、跳到主要內容、`lang`、說明、canonical／hreflang、分享圖存在且 1200×630、圖片都有 alt 與寬高、srcset 檔案存在、不載外部字型、JSON-LD 解析得了、id 不重複、錨點對得到、有燈箱就有 `dialog#lb`；`style.css` 深淺兩組文字對比都 ≥ 4.5:1；`404.html` noindex 且資源存在 |
+| `test_redesign.py` | 改版後的靜態檢查：每頁一個 `h1`、跳到主要內容、`lang`、說明、canonical／hreflang、分享圖存在且 1200×630、圖片都有 alt 與寬高、srcset 檔案存在、不載外部字型、JSON-LD 解析得了、id 不重複、錨點對得到、有燈箱就有 `dialog#lb`；`RedesignFusionTest`：burn 的主站修正在新版型上仍有效（語言切換停在同一段、主題跟上、燈箱鍵盤操作、對比、列印、觸控 44px、放大時頂部列不蓋住內文）；`style.css` 深淺兩組文字對比都 ≥ 4.5:1；`404.html` noindex 且資源存在 |
 
 資料流：
 

@@ -8,12 +8,12 @@
 // 6. 主題：到別頁切換後按上一頁（bfcache 還原）、在別的分頁切換，原本那頁都要跟著換
 // 7. 燈箱：按住 Enter 不放（鍵盤自動重複）只開一次、只關一次；用滑鼠點只露出一部分的截圖再關掉，背景頁面不可移動
 // 8. 列印：選了深色主題時切到 print 媒體，浮動元件不可留在紙上、底色要是白的
-// 9. 導覽列浮在全黑或全白的截圖上時，兩種主題的文字對比
-// 10. 瀏覽器字級放大到 200%：導覽列不可超出畫面、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
+// 9. 半透明的頂部列底下捲過全黑或全白的截圖時，兩種主題的文字對比
+// 10. 瀏覽器字級放大到 200%：頂部列不可超出畫面也不可佔掉太多高度、內文跟著變大、還沒按 Tab 時跳過連結不可露出來
 // 11. 裁切顯示的截圖：露出來的那一塊要有內容，不可幾乎整塊空白
-// 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大，直放時不被關閉鈕蓋住
-// 13. 字型主機一直不回應：內容照樣要畫出來、主題鈕能按；字型樣式晚到時要套用；關掉 JavaScript 時也一樣
-// 14. 桌機 1280×720 放大到 400%（等於 320×180）：往下讀時導覽列不可浮著蓋住內文，回到頁首仍完整看得到；200% 時照常浮著
+// 12. 手機直放、橫放與摺疊機展開：點開的截圖要比頁面上的大（頁面上本來就裁切、或比整個畫面還高的除外，那是為了看全圖），直放時不被關閉鈕蓋住
+// 13. 外部主機一直不回應：內容照樣要畫出來、主題鈕能按（主站已不載外部字型；gta6 的字型樣式晚到時要套用）；關掉 JavaScript 時也一樣
+// 14. 桌機 1280×720 放大到 200%、400%（等於 640×360、320×180）：往下讀時頂部列不可黏著蓋住內文，回到頁首仍完整看得到
 // 15. 截圖載不到時點開燈箱：替代文字在深色遮罩上要看得清楚（兩種主題）
 // 16. gta6：開著放大的截圖按上一頁，燈箱要跟著關掉，不可蓋在換掉的頁面上，頁面也要能捲動
 // 17. 燈箱開著時，讀屏讀得到的只有燈箱：背景的標題、連結、截圖鈕都不在無障礙樹裡；關掉後要全部回來
@@ -67,9 +67,9 @@ const probePage = async rel => {
     await key('Tab', 9, 8); r.back = (await evaluate(STOP))?.i ?? null;
   }
   // 開過燈箱再收集文字，確保 JS 補上的 alt／aria-label 也算進去
-  if (await evaluate(`!!document.querySelector('.frame img')`)) {
-    await evaluate(`document.querySelector('.frame img').focus()`); await key('Enter', 13);
-    r.lightboxOpen = await evaluate(`!document.getElementById('lb').hidden`);
+  if (await evaluate(`!!document.querySelector('[data-zoom]')`)) {
+    await evaluate(`document.querySelector('[data-zoom]').focus()`); await key('Enter', 13);
+    r.lightboxOpen = await evaluate(`document.getElementById('lb').open`);
     r.texts = await evaluate(TEXTS);
     await key('Escape', 27);
   } else r.texts = await evaluate(TEXTS);
@@ -78,7 +78,7 @@ const probePage = async rel => {
 
 // 語言鈕：在每個有 id 的段落按下去，要到另一語言的同一段；頁首則不帶 hash；停用 JS 時是一般連結
 const press = async () => {
-  await evaluate(`document.querySelector('nav a[hreflang]').focus()`);
+  await evaluate(`document.querySelector('a.lang').focus()`);
   await key('Enter', 13); await sleep(250);
   return evaluate(`(async () => { for (let i = 0; i < 40 && document.readyState !== 'complete'; i++) await new Promise(r => setTimeout(r, 50));
     const e = location.hash && document.getElementById(location.hash.slice(1)), r = e && e.getBoundingClientRect();
@@ -88,7 +88,7 @@ const probeLang = async rel => {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const open = async hash => goto(`${origin}/${rel}?n=${++n}${hash}`);
   await open('');
-  const r = { ids: await evaluate(`[...document.querySelectorAll('main [id]')].map(e => e.id)`), byHash: {}, scrolled: null };
+  const r = { ids: await evaluate(`[...document.querySelectorAll('main section[id]')].map(e => e.id)`), byHash: {}, scrolled: null };
   r.top = await press();
   for (const id of r.ids) { await open('#' + id); r.byHash[id] = await press(); }
   // 網址停在第一段，但已經捲到最後一段（點章節之後自己往下捲）
@@ -108,8 +108,8 @@ const probeLang = async rel => {
   r.tablet = {};
   for (const id of r.ids) { await open('#' + id); r.tablet[id] = await press(); }
   await send('Emulation.setScriptExecutionDisabled', { value: true });
-  await open(''); r.noJsHref = await evaluate(`document.querySelector('nav a[hreflang]').href`);
-  r.noJsDead = await evaluate(`({ toggle: getComputedStyle(document.getElementById('themeToggle')).display, zoom: [...document.querySelectorAll('.frame img')].filter(e => getComputedStyle(e).cursor === 'zoom-in').length })`);
+  await open(''); r.noJsHref = await evaluate(`document.querySelector('a.lang').href`);
+  r.noJsDead = await evaluate(`({ toggle: getComputedStyle(document.getElementById('themeToggle')).display, zoom: [...document.querySelectorAll('[data-zoom]')].filter(e => !/\\.(webp|jpg|png)$/.test(e.href)).length })`);
   await send('Emulation.setScriptExecutionDisabled', { value: false });
   return r;
 };
@@ -117,14 +117,14 @@ const probeLang = async rel => {
 // 按住 Enter：第一下之後都是 autoRepeat，回報每一下之後燈箱開著沒
 const holdEnter = async () => {
   const seen = [], ev = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
-  for (let i = 0; i < 5; i++) { await send('Input.dispatchKeyEvent', { type: 'keyDown', ...ev, text: '\r', autoRepeat: i > 0 }); seen.push(await evaluate(`!document.getElementById('lb').hidden`)); }
+  for (let i = 0; i < 5; i++) { await send('Input.dispatchKeyEvent', { type: 'keyDown', ...ev, text: '\r', autoRepeat: i > 0 }); seen.push(await evaluate(`document.getElementById('lb').open`)); }
   await send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev });
   return seen;
 };
 const probeHold = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
-  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
-  await evaluate(`document.querySelector('.frame img').focus()`);
+  if (!await evaluate(`!!document.querySelector('[data-zoom]')`)) return null;
+  await evaluate(`document.querySelector('[data-zoom]').focus()`);
   const r = { open: await holdEnter() };
   await evaluate(`document.querySelector('.lb-x').focus()`);
   r.close = await holdEnter();
@@ -135,11 +135,11 @@ const probeHold = async rel => {
 const probeLightboxShift = async rel => {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await goto(`${origin}/${rel}?n=${++n}`);
-  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
-  await evaluate(`(() => { const r = document.querySelector('.frame img').getBoundingClientRect(); scrollBy(0, r.top + r.height * .6); })()`); await evaluate(frames);
-  const at = () => evaluate(`({ open: !document.getElementById('lb').hidden, y: scrollY, x: document.querySelector('h1').getBoundingClientRect().left, bar: innerWidth - document.documentElement.clientWidth })`);
+  if (!await evaluate(`!!document.querySelector('[data-zoom]')`)) return null;
+  await evaluate(`(() => { const r = document.querySelector('[data-zoom]').getBoundingClientRect(); scrollBy(0, r.top + r.height * .6 - document.querySelector('.top').offsetHeight); })()`); await evaluate(frames);
+  const at = () => evaluate(`({ open: document.getElementById('lb').open, y: scrollY, x: document.querySelector('h1').getBoundingClientRect().left, bar: innerWidth - document.documentElement.clientWidth })`);
   const r = { before: await at() };
-  const p = await evaluate(`(() => { const r = document.querySelector('.frame img').getBoundingClientRect(); return { x: r.left + 30, y: r.bottom / 2 }; })()`);
+  const p = await evaluate(`(() => { const r = document.querySelector('[data-zoom]').getBoundingClientRect(); return { x: r.left + 30, y: (document.querySelector('.top').getBoundingClientRect().bottom + r.bottom) / 2 }; })()`);
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
   await evaluate(frames); r.open = await at();
   await key('Escape', 27); r.closed = await at();
@@ -147,7 +147,7 @@ const probeLightboxShift = async rel => {
 };
 
 // 主題：alive 代表真的是 bfcache 還原的同一份頁面，不是重新載入（重新載入本來就會讀到新主題，測不出問題）
-const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').textContent, color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
+const THEME = `({ theme: document.documentElement.dataset.theme, icon: document.getElementById('themeToggle').getAttribute('aria-label'), color: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor, alive: window.__alive === 1 })`;
 const probeTheme = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`localStorage.removeItem('theme')`);
   await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`window.__alive = 1`);
@@ -168,12 +168,12 @@ const probePrint = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`); await evaluate(`document.documentElement.dataset.theme = 'dark'`);
   await send('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await evaluate(frames);
   const r = await evaluate(`({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, ink: getComputedStyle(document.body).color,
-    floating: [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).position === 'fixed' && e.getClientRects().length).map(e => e.tagName.toLowerCase()) })`);
+    floating: [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).position === 'fixed' || getComputedStyle(e).position === 'sticky').filter(e => e.getClientRects().length).map(e => e.tagName.toLowerCase()) })`);
   await send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   return r;
 };
 
-// 導覽列浮在截圖上：兩種主題、底下是全黑或全白時，文字與實際疊出來的底色的對比（WCAG 算法）
+// 頂部列蓋在截圖上：兩種主題、底下是全黑或全白時，文字與實際疊出來的底色的對比（WCAG 算法）
 const probeNavContrast = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
   return evaluate(`(() => {
@@ -183,13 +183,13 @@ const probeNavContrast = async rel => {
     const out = {}, off = document.head.appendChild(document.createElement('style')); off.textContent = '*{transition:none!important}';
     for (const theme of ['dark', 'light']) for (const under of ['#000', '#fff']) {
       document.documentElement.dataset.theme = theme;
-      const bg = lum(mix(under, getComputedStyle(document.querySelector('nav')).backgroundColor));
-      out[theme + ' ' + under] = Math.min(...[...document.querySelectorAll('nav a,nav button')].map(e => { const fg = lum(mix(getComputedStyle(e).color)); return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05); }));
+      const bg = lum(mix(under, getComputedStyle(document.querySelector('.top')).backgroundColor));
+      out[theme + ' ' + under] = Math.min(...[...document.querySelectorAll('.top a,.top button')].map(e => { const fg = lum(mix(getComputedStyle(e).color)); return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05); }));
     }
     return out; })()`);
 };
 
-// 瀏覽器預設字級放大到 200%（32px）的手機：導覽列每一顆都要在畫面內，內文要跟著變大，捲到底時頁尾不被導覽列蓋住
+// 瀏覽器預設字級放大到 200%（32px）的手機：頂部列每一顆都要在畫面內，內文要跟著變大，捲到底時頁尾看得到、不被頂部列蓋住
 const probeBigText = async rel => {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await goto(`${origin}/${rel}?n=${++n}`);
@@ -198,8 +198,8 @@ const probeBigText = async rel => {
   const skip = await evaluate(`document.querySelector('.skip').getBoundingClientRect().bottom + scrollY`);
   await evaluate(`scrollTo(0, document.documentElement.scrollHeight)`); await evaluate(frames);
   return { body, skip, ...await evaluate(`({ big: parseFloat(getComputedStyle(document.body).fontSize), vw: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth,
-    off: [...document.querySelectorAll('nav a,nav button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.textContent),
-    gap: document.querySelector('nav').getBoundingClientRect().top - document.querySelector('.disclaim').getBoundingClientRect().bottom })`) };
+    off: [...document.querySelectorAll('.top a,.top button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.textContent),
+    bar: document.querySelector('.top').getBoundingClientRect().height / innerHeight, gap: document.querySelector('.disclaim').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom })`) };
 };
 
 // 裁切顯示（object-fit:cover）的截圖：把實際露出來的那一塊縮成 160×100，算有幾列看得到東西（同一列明暗差超過 40）
@@ -208,7 +208,7 @@ const probeCrops = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
   return evaluate(`(async () => {
     const out = {}, c = Object.assign(document.createElement('canvas'), { width: 160, height: 100 }), cx = c.getContext('2d', { willReadFrequently: true });
-    for (const i of document.querySelectorAll('.frame img,.thumb img')) {
+    for (const i of document.querySelectorAll('.gallery .zoom img,.card .shot img')) {
       const cs = getComputedStyle(i); if (cs.objectFit !== 'cover') continue;
       i.loading = 'eager'; await i.decode();
       const s = Math.max(i.clientWidth / i.naturalWidth, i.clientHeight / i.naturalHeight), w = i.clientWidth / s, h = i.clientHeight / s;
@@ -228,12 +228,12 @@ const probeZoom = async rel => {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     await goto(`${origin}/${rel}?n=${++n}`);
     out[name] = await evaluate(`(async () => { const list = [];
-      for (const i of document.querySelectorAll('.frame img')) {
+      for (const i of document.querySelectorAll('[data-zoom] img')) {
         i.loading = 'eager'; await i.decode();
         const page = getComputedStyle(i).objectFit === 'contain' ? Math.min(i.clientWidth, i.clientHeight * i.naturalWidth / i.naturalHeight) : i.clientWidth;
         i.click(); const big = document.querySelector('.lb img'); await big.decode();
         const b = big.getBoundingClientRect(), x = document.querySelector('.lb-x').getBoundingClientRect();
-        list.push({ src: i.getAttribute('src').split('/').pop(), page, big: b.width, cropped: getComputedStyle(i).objectFit === 'cover', covered: b.right > x.left && b.top < x.bottom });
+        list.push({ src: i.getAttribute('src').split('/').pop(), page, big: b.width, cropped: getComputedStyle(i).objectFit === 'cover' || i.clientHeight > innerHeight, covered: b.right > x.left && b.top < x.bottom });
         document.querySelector('.lb-x').click();
       } return list; })()`);
   }
@@ -258,7 +258,7 @@ const probeStuckFonts = async (rel, ready = `!!document.querySelector('h1')`) =>
   return { painted, toggled, sheets, applied };
 };
 
-// 關掉 JavaScript 時字型由 <noscript> 載入：主機不回應也要先看得到內容，晚到時照樣套用
+// 關掉 JavaScript 時也一樣：外部主機不回應，內容照樣先看得到
 const probeStuckFontsNoJs = async rel => {
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   try { return await probeStuckFonts(rel); } finally { await send('Emulation.setScriptExecutionDisabled', { value: false }); }
@@ -270,11 +270,11 @@ const probeBrowserZoom = async rel => {
   for (const [zoom, width, height] of [[200, 640, 360], [400, 320, 180]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: zoom / 100, mobile: false });
     await goto(`${origin}/${rel}?n=${++n}`);
-    out[zoom] = await evaluate(`(async () => { const nav = document.querySelector('nav'), share = () => { const r = nav.getBoundingClientRect();
+    out[zoom] = await evaluate(`(async () => { const nav = document.querySelector('.top'), share = () => { const r = nav.getBoundingClientRect();
         return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / innerHeight; };
       const r = nav.getBoundingClientRect(), vw = document.documentElement.clientWidth, top = share();
       const fits = r.left >= 0 && r.right <= vw && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= vw;
-      const covers = document.querySelector('main').firstElementChild.getBoundingClientRect().top < r.bottom && getComputedStyle(nav).position !== 'fixed';
+      const covers = document.querySelector('main').firstElementChild.getBoundingClientRect().top < r.bottom - .5;
       scrollTo({ top: 600, behavior: 'instant' }); await ${frames}; return { top, fits, covers, reading: share() }; })()`);
   }
   return out;
@@ -283,17 +283,17 @@ const probeBrowserZoom = async rel => {
 // 截圖載不到：燈箱只剩替代文字，量它跟遮罩（疊在頁面底色上）的對比
 const probeBrokenShot = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
-  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
+  if (!await evaluate(`!!document.querySelector('[data-zoom]')`)) return null;
   return evaluate(`(async () => {
     const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
     const mix = (...colors) => { for (const c of colors) { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); } return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
     const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-    const el = document.querySelector('.frame img'), lb = document.getElementById('lb'), big = lb.querySelector('img'), out = {};
-    el.loading = 'eager'; await new Promise(ok => { el.onerror = ok; el.src = 'assets/not-there.webp'; });
+    const link = document.querySelector('[data-zoom]'), el = link.querySelector('img'), lb = document.getElementById('lb'), big = lb.querySelector('img'), out = {};
+    link.href = 'assets/not-there.webp';
     for (const theme of ['dark', 'light']) {
       document.documentElement.dataset.theme = theme;
       await new Promise(ok => { big.onerror = ok; el.click(); });
-      const bg = lum(mix(getComputedStyle(document.body).backgroundColor, getComputedStyle(lb).backgroundColor)), fg = lum(mix(getComputedStyle(big).color));
+      const bg = lum(mix(getComputedStyle(document.body).backgroundColor, getComputedStyle(lb, '::backdrop').backgroundColor)), fg = lum(mix(getComputedStyle(big).color));
       out[theme] = { shown: big.naturalWidth === 0 && big.alt === el.alt && big.getBoundingClientRect().width > 40, contrast: (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) };
       document.querySelector('.lb-x').click();
     }
@@ -337,12 +337,12 @@ const probeGta6 = async () => {
 // 讀屏看到的內容：瀏覽器算出來的無障礙樹裡，標題、連結、按鈕各有哪些
 const probeLightboxTree = async rel => {
   await goto(`${origin}/${rel}?n=${++n}`);
-  if (!await evaluate(`!!document.querySelector('.frame img')`)) return null;
+  if (!await evaluate(`!!document.querySelector('[data-zoom]')`)) return null;
   const tree = async () => (await send('Accessibility.getFullAXTree')).nodes.filter(x => !x.ignored && ['heading', 'link', 'button'].includes(x.role?.value)).map(x => x.role.value + ' ' + (x.name?.value || ''));
   const before = await tree();
-  await evaluate(`document.querySelector('.frame img').focus()`); await key('Enter', 13); const open = await tree();
+  await evaluate(`document.querySelector('[data-zoom]').focus()`); await key('Enter', 13); const open = await tree();
   await key('Escape', 27);
-  return { before, open, closed: await tree(), focusBack: await evaluate(`document.activeElement === document.querySelector('.frame img')`) };
+  return { before, open, closed: await tree(), focusBack: await evaluate(`document.activeElement === document.querySelector('[data-zoom]')`) };
 };
 
 // gta6 放大的截圖開著時按上一頁：網址會換，記錄燈箱與捲動鎖有沒有留下來
@@ -365,7 +365,7 @@ const probeGta6Layers = async () => {
   await evaluate(`new Promise(r => { let i = 0; const t = setInterval(() => { if (document.querySelector('.shot img') || ++i > 50) { clearInterval(t); r(); } }, 100); })`);
   const out = {};
   for (const [name, opener, layer] of [['閱讀設定', '#aa', '.sheet'], ['防雷', '#spoilBtn', '.sheet'], ['時間軸', '.rb-cur', '.rb-drawer'], ['筆記', '.rcard-f .rbtn:not(.f-done)', '.sheet'], ['放大截圖', '.shot img', '.lb']]) {
-    await evaluate(`(() => { const e = window.__opener = document.querySelector(${JSON.stringify(opener)}); if (e.matches('img')) e.src = '../og-v2.jpg'; /* 外部圖片一律攔下，換成站內的圖才不會變成「載入失敗」鈕 */ e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); })()`);
+    await evaluate(`(() => { const e = window.__opener = document.querySelector(${JSON.stringify(opener)}); if (e.matches('img')) e.src = '../og/index.jpg'; /* 外部圖片一律攔下，換成站內的圖才不會變成「載入失敗」鈕 */ e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); })()`);
     const focusable = await evaluate('document.activeElement === window.__opener');
     await key('Enter', 13);
     const at = () => evaluate(`(() => { const l = document.querySelector(${JSON.stringify(layer)}), a = document.activeElement; return !l ? 'closed' : l.contains(a) ? 'in' : a === document.body ? 'body' : 'out'; })()`);

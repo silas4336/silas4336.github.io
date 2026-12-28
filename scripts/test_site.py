@@ -180,15 +180,16 @@ class SiteTest(unittest.TestCase):
             def read(name):
                 with open(os.path.join(ROOT, folder + name), encoding="utf-8") as f:
                     return f.read()
-            order = list(dict.fromkeys(re.findall(r'<a class="row[^"]*" href="(work-[a-z]+\.html)"', read("index.html"))))
+            order = list(dict.fromkeys(re.findall(r'<a class="card" href="(work-[a-z]+\.html)', read("index.html"))))
             found = 0
             for page in order:
-                for href, text in re.findall(r'<a class="back" href="(work-[a-z]+\.html)">([^<]*)</a>', read(page)):
+                pager = re.search(r'<nav class="pager".*?</nav>', read(page), re.S)[0]
+                for href, text in re.findall(r'<a (?:class="r" )?href="(work-[a-z]+\.html)"><small>([^<]*)</small>', pager):
                     found += 1
                     step = -1 if "←" in text else 1
                     with self.subTest(page=folder + page, link=text):
                         self.assertEqual(href, order[order.index(page) + step])
-            self.assertEqual(found, 3)
+            self.assertEqual(found, 8)
 
     def test_sitemap_matches_main_pages(self):
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
@@ -244,7 +245,7 @@ class SiteTest(unittest.TestCase):
                 self.assertNotIn("preview-", f.read(), os.path.relpath(p, ROOT))
 
     def test_seo_meta_anchors_and_lightbox_a11y(self):
-        """主站 12 頁 SEO/OG/canonical/hreflang 完整一致、站內錨點有效、作品頁燈箱具備 dialog ARIA 與 Tab 鎖定。"""
+        """主站 12 頁 SEO/OG/canonical/hreflang 完整一致、站內錨點有效、作品頁燈箱是有名字的原生 dialog（焦點鎖定由瀏覽器負責）。"""
         class PageCheck(HTMLParser):
             def __init__(self):
                 super().__init__()
@@ -256,7 +257,7 @@ class SiteTest(unittest.TestCase):
                 if a.get("id"):
                     self.ids.add(a["id"])
                 if a.get("id") == "lb":
-                    self.lb_attrs = a
+                    self.lb_attrs = {**a, "tag": tag}
                 if tag == "meta":
                     k = a.get("name") or a.get("property")
                     if k:
@@ -293,9 +294,9 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(os.path.exists(os.path.join(ROOT, og_img[len("https://silas4336.github.io/"):])), rel + " og:image 檔案不存在")
             if "work-" in rel:
                 self.assertIsNotNone(pc.lb_attrs, rel + " 缺少 #lb")
-                self.assertEqual(pc.lb_attrs.get("role"), "dialog", rel + " #lb 缺少 role=dialog")
-                self.assertEqual(pc.lb_attrs.get("aria-modal"), "true", rel + " #lb 缺少 aria-modal=true")
-                self.assertIn('e.key==="Tab"', raw, rel + " 燈箱缺少 Tab 焦點鎖定")
+                self.assertEqual(pc.lb_attrs["tag"], "dialog", rel + " #lb 要用原生 dialog")
+                self.assertTrue(pc.lb_attrs.get("aria-label"), rel + " #lb 沒有名字")
+                self.assertRegex(raw, r'<script src="(\.\./)?site\.js" defer>', rel + " 沒有載入 site.js")
             for href in pc.anchors:
                 if "#" not in href or re.match(r"^(https?:|mailto:|tel:|//)", href):
                     continue
@@ -407,18 +408,18 @@ class A11yTest(unittest.TestCase):
             css = f.read()
         self.assertRegex(css, r"\.skip\{[^}]*position:absolute")
         self.assertRegex(css, r"\.skip:focus\{[^}]*(top|left):")
-        coarse = re.search(r"@media \(pointer:coarse\)\{(.*?)\}\}", css, re.S)
+        coarse = re.search(r"@media screen and \(pointer:coarse\)\{(.*?)\n\}", css, re.S)
         self.assertIsNotNone(coarse, "缺少觸控裝置的點擊範圍規則")
         rules = coarse.group(1)
-        self.assertRegex(rules, r"nav a,nav button\{[^}]*min-height:44px")
-        self.assertRegex(rules, r"nav button\{[^}]*min-width:44px")
+        self.assertRegex(rules, r"\.top nav a,\.top \.icon-btn,\.brand\{[^}]*min-height:44px")
+        self.assertRegex(rules, r"\.top nav a,\.top \.icon-btn\{[^}]*min-width:44px")
         self.assertIn("::after", rules)
 
 
 class MotionHeadlessTest(unittest.TestCase):
     """2026-12-10：真的開無頭 Chrome／Edge（scripts/motion_probe.mjs，零依賴、不連網）量主站 12 頁：
     系統開「減少動態效果」時全頁（含 ::before／::after）沒有轉場與動畫、不平滑捲動；沒開時維持原本效果；
-    實按 Tab 第一個焦點是跳過連結且有焦點框；觸控 320／360px 的導覽列、Tab 巡檢、跳過連結與燈箱。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
+    實按 Tab 第一個焦點是跳過連結且有焦點框；觸控 320／360px 的頂部列、Tab 巡檢、跳過連結與燈箱。需要 node 與本機 Chrome／Edge（或 CHROME_PATH）。"""
 
     @classmethod
     def setUpClass(cls):
@@ -464,7 +465,7 @@ class MotionHeadlessTest(unittest.TestCase):
                     self.assertEqual(f["outline"], "solid")
                     self.assertGreaterEqual(float(f["width"].rstrip("px")), 2)
 
-    def test_bottom_nav_fits_narrow_phones_with_44px_buttons(self):
+    def test_top_bar_fits_narrow_phones_with_44px_buttons(self):
         """英文導覽列較長，320px 曾經左右各超出 15px、「中」「EN」鈕只有 35～40px 寬"""
         for rel in self.rels:
             for width, nav in self.data[rel]["touch"]["nav"].items():
@@ -481,13 +482,16 @@ class MotionHeadlessTest(unittest.TestCase):
                         self.assertGreaterEqual(it["l"], nav["left"], it)
                         self.assertLessEqual(it["r"], nav["right"], it)
 
-    def test_tab_stops_are_not_hidden_behind_bottom_nav(self):
+    def test_tab_stops_are_not_hidden_behind_top_bar(self):
+        """往回走（Shift+Tab）時元素停在畫面上緣，最容易被黏著的頂部列蓋住"""
         for rel in self.rels:
             t = self.data[rel]["touch"]
             with self.subTest(page=rel):
                 self.assertGreaterEqual(len(t["stops"]), 8)
                 self.assertLess(len(t["stops"]), 80, "Tab 走不完整頁")
                 self.assertEqual([s for s in t["stops"] if s["covered"]], [])
+                self.assertGreaterEqual(len(t["stopsBack"]), 8)
+                self.assertEqual([s for s in t["stopsBack"] if s["covered"]], [])
                 self.assertEqual(t["errors"], [])
 
     def test_skip_link_moves_focus_into_main(self):
@@ -643,7 +647,7 @@ class InteractionHeadlessTest(unittest.TestCase):
     def test_print_hides_floating_nav_and_uses_light_colors(self):
         for rel, r in self.data["pages"].items():
             with self.subTest(page=rel):
-                self.assertEqual(r["print"], {"theme": "dark", "bg": "rgb(255, 255, 255)", "ink": "rgb(21, 25, 28)", "floating": []})
+                self.assertEqual(r["print"], {"theme": "dark", "bg": "rgb(255, 255, 255)", "ink": "rgb(0, 0, 0)", "floating": []})
 
     def test_nav_text_readable_over_any_screenshot(self):
         for page, r in self.data["pages"].items():
@@ -656,9 +660,10 @@ class InteractionHeadlessTest(unittest.TestCase):
             with self.subTest(page=page):
                 b = r["bigText"]
                 self.assertEqual((b["body"], b["big"]), (16, 32), "內文要跟著瀏覽器字級變大")
-                self.assertEqual(b["off"], [], "導覽列有按鈕跑出畫面")
+                self.assertEqual(b["off"], [], "頂部列有按鈕跑出畫面")
+                self.assertLessEqual(b["bar"], .35, "頂部列佔掉太多畫面")
                 self.assertLessEqual(b["scrollW"], b["vw"])
-                self.assertGreaterEqual(b["gap"], 0, "頁尾被導覽列蓋住")
+                self.assertGreaterEqual(b["gap"], 0, "頁尾被頂部列蓋住")
                 self.assertLessEqual(b["skip"], 0, "還沒按 Tab，跳過連結就在頁首露出一截")
 
     def test_cropped_screenshots_show_content(self):
@@ -682,30 +687,29 @@ class InteractionHeadlessTest(unittest.TestCase):
                             self.assertFalse(s["covered"], "關閉鈕蓋住截圖")
         self.assertEqual(seen, 132)
 
-    def test_page_shows_while_font_host_is_stuck(self):
-        """Google Fonts 連不上或很慢時，內容照樣畫出來、主題鈕能按，不是整頁空白；字型樣式晚到時仍會套用"""
+    def test_page_shows_while_external_hosts_are_stuck(self):
+        """外部主機連不上或很慢時，內容照樣畫出來、主題鈕能按；主站改用系統字型後不該再等任何外部樣式"""
         for rel, r in self.data["pages"].items():
             with self.subTest(page=rel):
-                self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 1, "applied": True})
+                self.assertEqual(r["stuckFonts"], {"painted": True, "toggled": True, "sheets": 0, "applied": False})
 
-    def test_page_shows_while_font_host_is_stuck_without_js(self):
-        """關掉 JavaScript 又連不上字型主機：內容照樣先出現（主題鈕沒有作用是預期的）"""
+    def test_page_shows_while_external_hosts_are_stuck_without_js(self):
+        """關掉 JavaScript 又連不上外部主機：內容照樣先出現"""
         for rel, r in self.data["pages"].items():
             with self.subTest(page=rel):
                 f = r["stuckFontsNoJs"]
-                self.assertEqual((f["painted"], f["applied"]), (True, True), f)
-                self.assertGreaterEqual(f["sheets"], 1)
+                self.assertEqual((f["painted"], f["sheets"]), (True, 0), f)
 
-    def test_nav_does_not_cover_text_at_400_percent_zoom(self):
-        """1280×720 放大到 400% 只剩 320×180：導覽列留在頁首，不浮在內文上；200% 照常浮著"""
+    def test_top_bar_does_not_cover_text_when_zoomed(self):
+        """1280×720 放大到 400% 只剩 320×180、200% 剩 640×360：頂部列留在頁首，往下讀時不黏在內文上"""
         for rel, r in self.data["pages"].items():
             with self.subTest(page=rel):
                 z = r["browserZoom"]
                 self.assertTrue(z["200"]["fits"] and z["400"]["fits"], z)
-                self.assertFalse(z["400"]["covers"], "導覽列壓在頁首內容上")
-                self.assertGreater(z["400"]["top"], 0)
-                self.assertEqual(z["400"]["reading"], 0)
-                self.assertGreater(z["200"]["reading"], 0)
+                for zoom in ("200", "400"):
+                    self.assertFalse(z[zoom]["covers"], "頂部列壓在頁首內容上")
+                    self.assertGreater(z[zoom]["top"], 0)
+                    self.assertEqual(z[zoom]["reading"], 0)
 
     def test_lightbox_alt_text_readable_when_image_fails(self):
         """截圖載不到時燈箱只剩替代文字，兩種主題都要看得清楚"""
@@ -722,7 +726,7 @@ class InteractionHeadlessTest(unittest.TestCase):
         self.assertEqual((f["painted"], f["sheets"], f["applied"]), (True, 1, True))
 
     def test_screen_reader_stays_inside_open_lightbox(self):
-        """aria-modal 不是每個瀏覽器都會擋：燈箱開著時背景要退出無障礙樹，關掉後恢復"""
+        """燈箱開著時背景要退出無障礙樹，關掉後恢復"""
         trees = {rel: r["lightboxTree"] for rel, r in self.data["pages"].items() if r["lightboxTree"]}
         self.assertEqual(len(trees), 10)
         for rel, t in trees.items():

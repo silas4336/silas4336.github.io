@@ -18,36 +18,39 @@ const MEASURE = `(() => {
   return { mq: matchMedia('(prefers-reduced-motion: reduce)').matches, tr, trAt, an, anAt, scroll: getComputedStyle(document.documentElement).scrollBehavior };
 })()`;
 
-// 觸控手機（320／360px）：底部導覽列有沒有超出畫面、每顆鈕多大；從頭 Tab 到尾，有沒有焦點整個被導覽列蓋住；跳過連結與燈箱的鍵盤操作。
-const NAV = `(() => { const r = document.querySelector('nav').getBoundingClientRect();
+// 觸控手機（320／360px）：頂部列有沒有超出畫面、每顆鈕多大；從頭 Tab 到尾再 Shift+Tab 回來，有沒有焦點整個被黏在上面的頂部列蓋住；跳過連結與燈箱的鍵盤操作。
+const NAV = `(() => { const r = document.querySelector('.top').getBoundingClientRect();
   return { coarse: matchMedia('(pointer:coarse)').matches, vw: document.documentElement.clientWidth, left: r.left, right: r.right, overflow: document.documentElement.scrollWidth,
-    items: [...document.querySelectorAll('nav a,nav button')].map(e => { const b = e.getBoundingClientRect(); return { t: e.textContent.trim(), w: b.width, h: b.height, l: b.left, r: b.right }; }) }; })()`;
+    items: [...document.querySelectorAll('.top a,.top button')].map(e => { const b = e.getBoundingClientRect(); return { t: e.textContent.trim(), w: b.width, h: b.height, l: b.left, r: b.right }; }) }; })()`;
 const STOP = `(() => { const a = document.activeElement; if (!a || a === document.body) return null;
-  const r = a.getBoundingClientRect(), n = document.querySelector('nav').getBoundingClientRect();
+  const r = a.getBoundingClientRect(), n = document.querySelector('.top').getBoundingClientRect();
   return { at: a.tagName.toLowerCase() + ' ' + (a.textContent.trim() || a.alt || '').slice(0, 30), top: r.top, bottom: r.bottom,
-    covered: !a.closest('nav,.skip') && Math.min(r.bottom, n.top) - Math.max(r.top, 0) < Math.min(r.height, 24) }; })()`;
+    covered: !a.closest('.top,.skip') && Math.min(r.bottom, innerHeight) - Math.max(r.top, n.bottom, 0) < Math.min(r.height, 24) }; })()`;
 const LB = `(() => { const lb = document.getElementById('lb'), x = lb.querySelector('.lb-x'), r = x.getBoundingClientRect(), c = getComputedStyle(x);
-  return { open: !lb.hidden, onClose: document.activeElement === x, w: r.width, h: r.height, outline: c.outlineStyle, width: c.outlineWidth, color: c.outlineColor }; })()`;
+  return { open: lb.open, onClose: document.activeElement === x, w: r.width, h: r.height, outline: c.outlineStyle, width: c.outlineWidth, color: c.outlineColor }; })()`;
 const probeTouch = async rel => {
   const r = { nav: {} };
-  for (const [width, height] of [[360, 740], [320, 568]]) { // 320×568 要在後面：接著的 Tab 巡檢用這個尺寸，矮螢幕才抓得到焦點被導覽列蓋住
+  for (const [width, height] of [[360, 740], [320, 568]]) { // 320×568 要在後面：接著的 Tab 巡檢用這個尺寸，矮螢幕才抓得到焦點被頂部列蓋住
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     await goto(`${origin}/${rel}?n=${++n}`);
     r.nav[width] = await evaluate(NAV);
   }
   r.stops = [];
   for (let i = 0; i < 80; i++) { await key('Tab', 9); const s = await evaluate(STOP); if (!s) break; r.stops.push(s); }
+  r.stopsBack = []; // 往回走才會捲到上緣，最容易被頂部列蓋住
+  await evaluate(`(() => { const l = [...document.querySelectorAll('a[href],button')].filter(e => e.getClientRects().length); l.at(-1).focus(); })()`);
+  for (let i = 0; i < 80; i++) { await key('Tab', 9, 8); const s = await evaluate(STOP); if (!s) break; r.stopsBack.push(s); if (s.at.startsWith('a') && await evaluate(`document.activeElement.classList.contains('skip')`)) break; }
   await goto(`${origin}/${rel}?n=${++n}`);
   await key('Tab', 9); await key('Enter', 13);
   r.skipTo = await evaluate('document.activeElement.id'); await key('Tab', 9);
   r.nextInMain = await evaluate(`document.activeElement !== document.body && document.querySelector('main').contains(document.activeElement)`);
   r.lightbox = null;
-  if (await evaluate(`!!document.querySelector('.frame img')`)) {
-    await evaluate(`document.documentElement.dataset.theme = 'light'; document.querySelector('.frame img').focus()`);
+  if (await evaluate(`!!document.querySelector('[data-zoom]')`)) {
+    await evaluate(`document.documentElement.dataset.theme = 'light'; document.querySelector('[data-zoom]').focus()`);
     await key('Enter', 13); const opened = await evaluate(LB);
     await key('Tab', 9); await key('Tab', 9, 8); const trapped = (await evaluate(LB)).onClose;
     await key('Escape', 27);
-    r.lightbox = { ...opened, trapped, closed: await evaluate(`document.getElementById('lb').hidden`), restored: await evaluate(`document.activeElement === document.querySelector('.frame img')`) };
+    r.lightbox = { ...opened, trapped, closed: await evaluate(`!document.getElementById('lb').open`), restored: await evaluate(`document.activeElement === document.querySelector('[data-zoom]')`) };
   }
   return r;
 };

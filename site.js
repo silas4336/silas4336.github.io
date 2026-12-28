@@ -1,4 +1,4 @@
-/* 全站共用：深淺色切換、截圖燈箱、捲動進場、目前段落標示。沒有 JS 時頁面內容照樣完整可讀。 */
+/* 全站共用：深淺色切換、切換語言時停在同一段、截圖燈箱、捲動進場、目前段落標示。沒有 JS 時頁面內容照樣完整可讀。 */
 (function () {
   var doc = document.documentElement;
   var en = doc.lang === "en";
@@ -21,6 +21,13 @@
     var s; try { s = localStorage.getItem("theme"); } catch (e) {}
     if (!s) { doc.dataset.theme = mq.matches ? "light" : "dark"; paint(); }
   });
+  /* 按上一頁回來（瀏覽器直接還原整頁，不會重跑程式）或在別的分頁換了主題，都要跟上已存的選擇 */
+  function follow() {
+    var s; try { s = localStorage.getItem("theme"); } catch (e) {}
+    if (s && s !== doc.dataset.theme) { doc.dataset.theme = s; paint(); }
+  }
+  addEventListener("pageshow", function (e) { if (e.persisted) follow(); });
+  addEventListener("storage", function (e) { if (e.key === "theme") follow(); });
   if (btn) btn.addEventListener("click", function () {
     var next = doc.dataset.theme === "light" ? "dark" : "light";
     function apply() { doc.dataset.theme = next; paint(); }
@@ -28,10 +35,31 @@
     if (document.startViewTransition && !reduce.matches) document.startViewTransition(apply); else apply();
   });
 
+  /* 切換語言時停在同一段：中英兩頁的段落 id 相同，點下去才把目前看到的段落接在網址後面；沒有 JS 就是一般連結 */
+  var lang = document.querySelector("a.lang");
+  if (lang) {
+    var base = lang.getAttribute("href");
+    lang.addEventListener("click", function () {
+      var bar = document.querySelector(".top"), under = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0; /* 頂部列底下才看得到內容 */
+      var pad = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0;
+      var line = Math.max(innerHeight * .4, pad + 24), cur = "", first = false, want = location.hash.slice(1), keep = false;
+      var atEnd = scrollY + innerHeight > doc.scrollHeight - 100;
+      Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function (e) {
+        var r = e.getBoundingClientRect();
+        if (scrollY > 100 && r.top < line && !first) { cur = e.id; first = r.top > under - 20; } /* 還在頁首就不帶；平板上同時看得到兩段開頭時以上面那段為準，不然每切一次就往下跳一段 */
+        if (atEnd && e.id === want && r.top < innerHeight && r.bottom > line) keep = true; /* 頁尾的段落捲不到頂，還看得到就以網址上的為準 */
+      });
+      if (keep) cur = want;
+      lang.setAttribute("href", base + (cur ? "#" + cur : ""));
+    });
+  }
+
   /* 截圖燈箱：用原生 <dialog>，焦點會留在裡面、Esc 關閉、關閉後回到原本那張圖。沒有 JS 時連結直接開原圖 */
   var dlg = document.getElementById("lb");
   if (dlg && dlg.showModal) {
     var big = dlg.querySelector("img"), cap = dlg.querySelector(".lb-cap"), last = null;
+    /* 按住 Enter 不放會一直重複觸發：焦點剛移到關閉鈕就又被關掉，畫面一直閃 */
+    var noRepeat = function (e) { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); };
     Array.prototype.forEach.call(document.querySelectorAll("[data-zoom]"), function (b) {
       b.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -43,9 +71,11 @@
         if (cap) cap.textContent = img ? img.alt : "";
         dlg.showModal();
       });
+      b.addEventListener("keydown", noRepeat);
     });
+    dlg.addEventListener("keydown", noRepeat);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", function () { big.removeAttribute("src"); if (last) last.focus(); });
+    dlg.addEventListener("close", function () { if (dlg.open) return; big.removeAttribute("src"); if (last) last.focus({ preventScroll: true }); }); /* 點只露出一半的截圖，關掉時不要把頁面捲走 */
   }
 
   /* 捲動進場：只有支援 IntersectionObserver、使用者沒關掉動態效果時才加，避免內容被藏住 */

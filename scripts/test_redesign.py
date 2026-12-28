@@ -6,6 +6,7 @@
 4. 用了 data-zoom 的頁面要有 <dialog id="lb">；深淺色按鈕有名稱
 5. 配色：style.css 深淺兩組的文字與背景對比都達 WCAG AA（一般文字 4.5:1）
 6. 404.html：noindex、不在 sitemap、絕對路徑的資源都存在
+7. RedesignFusionTest：burn 分支的主站無障礙修正在新版型上仍然有效（用 node 跑 site_dom_probe.mjs，不用瀏覽器）
 
 執行：py -3 -m unittest discover -s scripts -p "test_*.py"
 """
@@ -13,6 +14,7 @@ import json
 import os
 import re
 import struct
+import subprocess
 import unittest
 from html.parser import HTMLParser
 
@@ -212,6 +214,125 @@ class NotFoundTest(unittest.TestCase):
                 self.assertTrue(os.path.exists(target), "404.html → " + ref)
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             self.assertNotIn("404", f.read())
+
+
+class RedesignFusionTest(unittest.TestCase):
+    """2026-12-28：全站改版與 burn 的無障礙修正融合後，不用瀏覽器也能重現的部分（scripts/site_dom_probe.mjs，需要 node）。
+    同一支探測對還沒補修正的改版分支跑，除了「版面本來就有的」以外每一項都會失敗。"""
+
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", os.path.join(ROOT, "scripts", "site_dom_probe.mjs")], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise AssertionError(f"site_dom_probe.mjs 失敗（{r.returncode}）：{r.stderr.strip()}")
+        cls.pages = json.loads(r.stdout)
+
+    def each(self, need=None):
+        """need 是那一頁要有的欄位（404 沒有語言鈕，首頁沒有燈箱）"""
+        return [(rel, r) for rel, r in self.pages.items() if need is None or r[need]]
+
+    def test_every_page_runs_without_errors(self):
+        self.assertEqual(len(self.pages), 13)
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual(r["errors"], [])
+
+    def test_skip_link_target_takes_focus_and_csp_is_set(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual(r["main"], [["main", "-1"]], "跳過連結要能把焦點移進 main")
+                self.assertEqual(r["csp"], "object-src 'none'; base-uri 'self'")
+
+    def test_language_switch_stays_on_the_section_being_read(self):
+        """手機、直放平板、桌機、小手機橫放、放大到 400%：切換語言都停在同一段，還在頁首就不帶段落"""
+        seen = 0
+        for rel, r in self.each("lang"):
+            with self.subTest(page=rel):
+                lang = r["lang"]
+                twin = rel[3:] if rel.startswith("en/") else "en/" + rel
+                self.assertEqual(lang["ids"], self.pages[twin]["lang"]["ids"], "中英頁段落 id 不同")
+                for screen, s in lang["screens"].items():
+                    with self.subTest(screen=screen):
+                        seen += 1
+                        self.assertEqual(s["top"], "")
+                        self.assertEqual(s["byHash"], {i: i for i in lang["ids"]})
+                        self.assertEqual(s["scrolled"], lang["ids"][-1], "捲到別段後還帶著舊的段落")
+                        self.assertIn(s["scrolledUp"], ("", lang["ids"][0]))
+        self.assertEqual(seen, 12 * 5)
+
+    def test_theme_follows_other_page_and_other_tab(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                t = r["theme"]
+                self.assertEqual([t[k]["theme"] for k in ("before", "click", "back", "otherTab")], ["dark", "light", "dark", "light"])
+                self.assertEqual(t["click"]["saved"], "light")
+                self.assertEqual(t["back"]["name"], t["before"]["name"], "主題換了，按鈕名稱也要跟著換")
+                self.assertTrue(all(t[k]["same"] for k in ("before", "click", "back", "otherTab")), "瀏覽器頂色要等於頁面底色")
+
+    def test_lightbox_keyboard(self):
+        boxes = [r["lightbox"] for r in self.pages.values() if r["lightbox"]]
+        self.assertEqual((len(boxes), sum(b["all"] for b in boxes)), (10, 44))
+        for rel, r in self.each("lightbox"):
+            with self.subTest(page=rel):
+                b = r["lightbox"]
+                self.assertEqual((b["tag"], b["opened"], b["errors"]), ("dialog", b["all"], []))
+                self.assertTrue(b["label"] and b["close"] and b["modal"] and b["focusInside"], b)
+                self.assertEqual(b["hold"], [True] * 5, "按住 Enter 不放，燈箱會一直開開關關")
+                self.assertEqual(b["release"], [False] * 5, "按住 Enter 關掉後又被打開")
+                self.assertTrue(b["back"], "關掉後焦點要回到原圖")
+                self.assertTrue(b["preventScroll"], "關掉時不要為了對焦把頁面捲走")
+
+    def test_lightbox_readable_on_any_screenshot(self):
+        for rel, r in self.each("lightbox"):
+            with self.subTest(page=rel):
+                for theme in ("dark", "light"):
+                    self.assertGreaterEqual(r["lightbox"][theme]["x"], 4.5, "白底截圖上看不見關閉鈕")
+                    self.assertGreaterEqual(r["lightbox"][theme]["alt"], 4.5, "圖片載不到時替代文字看不清楚")
+
+    def test_text_contrast_on_screen_and_paper(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                for part in (*r["contrast"].values(), r["print"]):
+                    self.assertGreater(part["measured"], 5)
+                    self.assertEqual(part["low"], {})
+                self.assertGreaterEqual(min(r["bar"].values()), 4.5, "捲到黑底或白底截圖上時，頂部列的字看不清楚")
+
+    def test_print_has_nothing_floating(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual((r["print"]["floating"], r["print"]["bg"]), ([], "#fff"))
+
+    def test_top_bar_scrolls_away_when_the_screen_is_short(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual(r["barAt"], {"phone": "sticky", "desktop": "sticky", "wideLandscape": "sticky", "zoom400": "relative", "landscapePhone": "relative"})
+
+    def test_touch_targets_are_44px(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual([t for t in r["touch"] if min(t[1:]) < 44], [])
+                self.assertEqual(r["smallLinks"], [], "內文小連結沒有擴大點擊範圍")
+
+    def test_theme_button_hidden_without_js(self):
+        for rel, r in self.each():
+            with self.subTest(page=rel):
+                self.assertEqual((r["jsToggle"], r["noJsToggle"]), (True, False))
+
+    def test_focus_ring_is_not_cut_off(self):
+        """外框有 overflow:hidden 時，畫在外面的焦點框會被切掉看不見"""
+        self.assertEqual({c for r in self.pages.values() for c in r["clipped"]}, {".case-hero .zoom"})
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"\.case-hero \.zoom:focus-visible\{outline-offset:-\d+px\}")
+
+    def test_layout_follows_browser_font_size(self):
+        """瀏覽器字級設大時內文要跟著變大；跳過連結藏的距離、錨點留白也要跟著字級走"""
+        with open(os.path.join(ROOT, "style.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"body\{[^}]*font:1rem/")
+        self.assertRegex(css, r"\.skip\{[^}]*top:-\d+rem")
+        self.assertEqual(re.findall(r"scroll-padding-top:[\d.]+px", css), [])
+        self.assertNotIn("overflow-x:auto", css, "頂部列放不下時要換行，不要藏在看不見的橫向捲動裡")
 
 
 if __name__ == "__main__":

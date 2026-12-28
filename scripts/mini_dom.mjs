@@ -1,4 +1,4 @@
-// 沒有瀏覽器時用的迷你 DOM：只做 gta6/index.html 用得到的部分（節點、選擇器、事件、焦點、localStorage、hash 路由）。
+// 沒有瀏覽器時用的迷你 DOM：只做 gta6/index.html 與主站 site.js 用得到的部分（節點、選擇器、事件、焦點、localStorage、hash 路由、原生 dialog）。
 // 不算版面、不套 CSS；要看畫面、對比與列印還是得用 cdp.mjs 開真的瀏覽器。零依賴。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -118,7 +118,7 @@ class Node extends Target {
 }
 class Text extends Node { constructor(doc, data) { super(doc); this.nodeType = 3; this.data = data; } get textContent() { return this.data; } set textContent(v) { this.data = String(v); } }
 class Style { setProperty(k, v) { this[k] = v; } removeProperty(k) { delete this[k]; } getPropertyValue(k) { return this[k] || ''; } }
-const REFLECT = ['id', 'type', 'href', 'src', 'alt', 'title', 'loading', 'decoding', 'referrerPolicy', 'placeholder', 'rel', 'target'];
+const REFLECT = ['id', 'content', 'type', 'href', 'src', 'alt', 'title', 'loading', 'decoding', 'referrerPolicy', 'placeholder', 'rel', 'target'];
 const FLAGS = ['hidden', 'disabled', 'open', 'inert'];
 class El extends Node {
   constructor(doc, tag) {
@@ -159,15 +159,20 @@ class El extends Node {
   get _focusable() { // 停用、藏起來、inert 或已經離開頁面的元素拿不到焦點
     if (!this.isConnected || this.disabled || this.tabIndex < -1 || (this.tabIndex < 0 && !this.hasAttribute('tabindex'))) return false;
     if (this.localName === 'a' && !this.hasAttribute('href') && !this.hasAttribute('tabindex')) return false;
-    return !this.closest('[inert],[hidden]');
+    const modal = this.ownerDocument._modal;
+    return !this.closest('[inert],[hidden]') && (!modal || modal.contains(this));
   }
-  focus() { if (this._focusable) this.ownerDocument._active = this; }
+  focus(opt) { if (!this._focusable) return; this.ownerDocument._active = this; this.ownerDocument._focusOpt = opt || {}; }
   blur() { if (this.ownerDocument._active === this) this.ownerDocument._active = null; }
+  // 原生 <dialog>：開啟時焦點進去、背景拿不到焦點；close 事件和瀏覽器一樣晚一拍才發
+  showModal() { const doc = this.ownerDocument; this.setAttribute('open', ''); this._from = doc.activeElement; doc._modal = this; (this.querySelectorAll('button,a,input').find(e => e._focusable) || this).focus(); }
+  close() { const doc = this.ownerDocument; if (!this.hasAttribute('open')) return; this.removeAttribute('open'); if (doc._modal === this) doc._modal = null; if (this._from) this._from.focus({ preventScroll: true }); doc.defaultView.setTimeout(() => this.dispatchEvent(new Ev('close')), 0); }
   click() {
     if (this.disabled) return;
     if (this.localName === 'input' && this.type === 'checkbox') { this.checked = !this.checked; this.dispatchEvent(new Ev('click', { bubbles: true })); this.dispatchEvent(new Ev('input', { bubbles: true })); this.dispatchEvent(new Ev('change', { bubbles: true })); return; }
     if (!this.dispatchEvent(new Ev('click', { bubbles: true }))) return;
     const sum = this.closest('summary'); if (sum && sum.parentNode?.localName === 'details' && !this.closest('button,a')) sum.parentNode.toggleAttribute('open');
+    const form = this.localName === 'button' && this.closest('form'); if (form && form.getAttribute('method') === 'dialog') this.closest('dialog').close();
     const a = this.closest('a'); if (a && (a.getAttribute('href') || '').startsWith('#')) this.ownerDocument.defaultView.location.hash = a.getAttribute('href');
   }
 }
@@ -190,8 +195,8 @@ function parseInto(root, html) {
   }
 }
 
-/* 開一頁 App。storage 傳同一個 Map 就等於兩個分頁共用儲存；broken 裡的檔名會載入失敗；media 是系統設定 */
-export function openApp(file, { storage = new Map(), hash = '', broken = new Set(), media = { 'prefers-reduced-motion': 'reduce' }, online = true, peers = [] } = {}) {
+/* 開一頁。storage 傳同一個 Map 就等於兩個分頁共用儲存；setup(app) 在頁面的程式跑之前執行；broken 裡的檔名會載入失敗；media 是系統設定 */
+export function openApp(file, { storage = new Map(), hash = '', broken = new Set(), media = { 'prefers-reduced-motion': 'reduce' }, online = true, peers = [], setup = () => {} } = {}) {
   const dir = path.dirname(file), html = fs.readFileSync(file, 'utf8');
   const win = new Target(), doc = new Node(null);
   Object.assign(doc, { nodeType: 9, ownerDocument: null, defaultView: win, _active: null, hidden: false, title: '', visibilityState: 'visible' });
@@ -242,7 +247,10 @@ export function openApp(file, { storage = new Map(), hash = '', broken = new Set
     async settle(ms = 0) { for (let i = 0; i < 4; i++) await new Promise(r => setTimeout(r, ms)); },
     async go(h) { if (loc._h === h) win.dispatchEvent(new Ev('hashchange')); else loc.hash = h; await app.settle(); },
     async type(el, text) { el.focus(); el.value = el.maxLength >= 0 ? text.slice(0, el.maxLength) : text; el.dispatchEvent(new Ev('input', { bubbles: true })); await app.settle(45); },
-    key(el, k, init = {}) { el.dispatchEvent(new Ev('keydown', { bubbles: true, key: k, ...init })); },
+    key(el, k, init = {}) { return el.dispatchEvent(new Ev('keydown', { bubbles: true, key: k, ...init })); },
+    // 真的按一下 Enter：沒被擋下來就等於點擊目前的焦點；按住不放時後面幾下 repeat 為 true
+    async enter(repeat = false) { const e = doc.activeElement; if (app.key(e, 'Enter', { repeat })) e.click(); await app.settle(); },
+    async escape() { const d = doc._modal; if (d) d.close(); await app.settle(); },
     async press(el) { el.focus(); el.click(); await app.settle(); },
     byText: (t, sel = 'button,a', r = doc) => r.querySelectorAll(sel).find(e => e.textContent.trim() === t) || r.querySelectorAll(sel).find(e => e.textContent.includes(t)),
     label: e => e === doc.body ? 'body' : (e.getAttribute('aria-label') || e.textContent).trim(),
@@ -250,6 +258,8 @@ export function openApp(file, { storage = new Map(), hash = '', broken = new Set
     close() { for (const t of timers) { clearTimeout(t); clearInterval(t); } timers.clear(); },
   };
   peers.push(app);
-  for (const [, src, body] of html.matchAll(/<script(?:\s+src="([^"]+)")?>([\s\S]*?)<\/script>/g)) run(src ? fs.readFileSync(path.join(dir, src), 'utf8') : body, src || path.basename(file));
+  setup(app);
+  const scripts = [...html.matchAll(/<script(?:\s+src="([^"]+)")?(\s+defer)?>([\s\S]*?)<\/script>/g)];
+  for (const [, src, , body] of [...scripts.filter(s => !s[2]), ...scripts.filter(s => s[2])]) run(src ? fs.readFileSync(path.join(dir, src), 'utf8') : body, src || path.basename(file));
   return app;
 }

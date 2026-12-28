@@ -1,6 +1,7 @@
-// 配合 mini_dom.mjs 的迷你 CSS：把頁面 <style> 套到迷你 DOM 上，算出某個元素最後的字色、底色、透明度、定位與顯示與否。
-// 只支援 gta6/index.html 用到的寫法（var()、color-mix(in srgb…)、@media 的寬高／配色／列印）；不算版面，漸層底不判斷。零依賴。
+// 配合 mini_dom.mjs 的迷你 CSS：把頁面的 <style> 與本機樣式檔套到迷你 DOM 上，算出某個元素最後的字色、底色、透明度、定位與顯示與否。
+// 只支援 gta6/index.html 與主站 style.css 用到的寫法（var()、color-mix(in srgb…)、@media 的寬高／配色／列印）；不算版面，漸層底不判斷。零依賴。
 import fs from 'node:fs';
+import path from 'node:path';
 import { compile } from './mini_dom.mjs';
 
 const INHERIT = new Set(['color', 'font-size', 'font-weight', 'visibility']);
@@ -60,7 +61,11 @@ export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Mat
 const parsed = new Map();
 export function styler(file, app, env) {
   env = { type: 'screen', width: 390, height: 844, 'prefers-color-scheme': 'dark', 'prefers-reduced-motion': 'reduce', ...env };
-  if (!parsed.has(file)) parsed.set(file, parse(fs.readFileSync(file, 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1]));
+  if (!parsed.has(file)) {
+    const html = fs.readFileSync(file, 'utf8');
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"]+)"/g)].map(m => fs.readFileSync(path.join(path.dirname(file), m[1]), 'utf8')); // 只有根目錄的 404.html 用 / 開頭，剛好也對得到
+    parsed.set(file, parse([...sheets, ...[...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1])].join('\n')));
+  }
   const rules = parsed.get(file).filter(r => r.medias.every(m => mediaOk(m, env)));
   const byClass = new Map(); rules.forEach(r => { if (!byClass.has(r.key)) byClass.set(r.key, []); byClass.get(r.key).push(r); });
   const memo = new Map();
