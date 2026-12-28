@@ -169,6 +169,15 @@ parts.retry = async () => {
   a.close(); return r;
 };
 
+// 紅鶴在收集頁和 100% 總表各有一個計數器：兩邊加減都要一致
+parts.flamingo = async () => {
+  const a = await open(), inTable = async () => { await a.go('#/checklists?t=progress'); await a.settle(); return a.$$('.prow', a.view).find(r => r.textContent.includes('紅鸛')); };
+  const plus = (await inTable()).querySelectorAll('.pctl button').at(-1); for (let i = 0; i < 3; i++) await a.press(plus);
+  await a.go('#/collect-hub?t=flm'); const r = { hubAfterTable: a.$('.cnt-ctrl output').textContent }; await a.press(a.byText('-1', '.cnt-ctrl button')); await a.press(a.byText('-1', '.cnt-ctrl button'));
+  r.hub = a.$('.cnt-ctrl output').textContent; r.table = (await inTable()).querySelector('.pnum').textContent; a.close();
+  return r;
+};
+
 // 倒數計時：狀態有念出來、數字不會每 0.25 秒重念、到期有提示、離開再回來還在
 parts.clock = async () => {
   const a = await open(); await a.go('#/tools/clock'); const st = () => a.$('.tclock [role=status]'), r = { status: !!st() };

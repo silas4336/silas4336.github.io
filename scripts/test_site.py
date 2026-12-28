@@ -960,7 +960,7 @@ class Gta6FusionTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        groups = (["paint"], ["search", "sw"], ["pages", "names", "badData", "full", "tabs", "backup", "focus", "retry", "clock"])
+        groups = (["paint"], ["search", "sw"], ["pages", "names", "badData", "full", "tabs", "backup", "focus", "retry", "clock", "flamingo"])
         jobs = [subprocess.Popen(["node", os.path.join(HERE, "gta6_dom_probe.mjs"), os.path.join(ROOT, "gta6", "index.html"), *g], cwd=ROOT,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8") for g in groups]
         cls.data = {}
@@ -1081,6 +1081,19 @@ class Gta6FusionTest(unittest.TestCase):
             with self.subTest(tab=tab):
                 self.assertIn("#/collect-hub?t=" + tab, links)
                 self.assertLessEqual(set(links), {"#/collect-hub?t=" + t for t in ("1010", "cards", "flm")})
+
+    def test_data_file_failure_can_be_retried(self):
+        """extras.js、codex.js 第一次沒抓到（剛好斷線）：說明原因；恢復後再點一次就有，不用重新整理"""
+        r = self.data["retry"]
+        self.assertIn("載入失敗", r["down"])
+        self.assertEqual(r["codexDown"], 0)
+        self.assertEqual((r["gate"]["focus"], r["gate"]["text"]), (True, "步驟 2：展開 12+1 結局完整劇情與後記"))
+        self.assertIn("請重試", r["gate"]["toast"])
+        self.assertEqual((r["gateBack"], r["back"], r["codexBack"]), (13, 220, 55))
+
+    def test_flamingo_count_agrees_on_both_pages(self):
+        """總表加 3 隻、收集頁減 2 隻，兩邊都要是 1 隻"""
+        self.assertEqual(self.data["flamingo"], {"hubAfterTable": "3 / 125", "hub": "1 / 125", "table": "1/100"})
 
     def test_service_worker_serves_extras_offline_and_spares_other_apps(self):
         """跑真的 sw.js：只清 gta6 自己的舊快取；伺服器回 503 或斷線時，extras.js 拿得到快取的那份，不是錯誤頁"""

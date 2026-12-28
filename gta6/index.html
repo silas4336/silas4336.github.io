@@ -1114,7 +1114,7 @@ function ensureCodex() {
     const s = document.createElement("script");
     s.src = "codex.js";
     s.onload = () => resolve(window.CODEX || null);
-    s.onerror = () => resolve(null);
+    s.onerror = () => { codexPromise = null; s.remove(); resolve(null); }; // 這次沒抓到：下次再要時重抓，不用重新整理
     document.head.append(s);
   });
   return codexPromise;
@@ -1127,7 +1127,7 @@ function ensureExtras() {
     const s = document.createElement("script");
     s.src = "extras.js";
     s.onload = () => resolve(window.EXTRAS || null);
-    s.onerror = () => resolve(null);
+    s.onerror = () => { extrasPromise = null; s.remove(); resolve(null); }; // 這次沒抓到：下次再要時重抓，不用重新整理
     document.head.append(s);
   });
   return extrasPromise;
@@ -3182,6 +3182,7 @@ async function collectHubView(q) {
         const prev = state.flamingo;
         state.flamingo = Math.max(0, Math.min(flm.total, prev + d));
         saveFlamingo();
+        if (state.pcounts.flamingo != null) { state.pcounts.flamingo = state.flamingo; savePcounts(); } // 100% 總表取兩邊較大的，這裡減了那邊也要跟著減
         if (state.flamingo > prev && ev) burstAt(ev.currentTarget, false);
         syncFlm();
       };
