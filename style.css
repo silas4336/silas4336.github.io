@@ -107,7 +107,7 @@ main:focus{outline:none}
 .scope li a{display:flex; justify-content:space-between; gap:12px; padding:10px 12px; margin:0 -12px; border-radius:var(--radius-sm);
   text-decoration:none; font-weight:600}
 .scope li a:hover{background:var(--surface-2)}
-.scope li span{font-weight:400; color:var(--muted); font-size:.88rem; white-space:nowrap}
+.scope li span{flex:none; max-width:55%; text-align:right; font-weight:400; color:var(--muted); font-size:.88rem} /* 平常放得下一行；字級設很大時要能換行，不然英文首頁會被撐寬 */
 .scope .meta{margin-top:14px; padding-top:14px; border-top:1px solid var(--line-soft); font-size:.88rem; color:var(--muted)}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr); align-items:start}}
 

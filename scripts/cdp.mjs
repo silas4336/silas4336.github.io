@@ -56,7 +56,7 @@ export async function openBrowser() {
   do { // 除錯埠也是瀏覽器隨機挑的，挑到 Node 拒連的埠就關掉重開一次瀏覽器
     if (port) { const gone = new Promise(ok => proc.once('exit', ok)); proc.kill(); await gone; rmSync(portFile, { force: true }); port = 0; }
     proc = launch();
-    for (let i = 0; i < 100 && !port; i++) { await sleep(100); if (existsSync(portFile)) port = +readFileSync(portFile, 'utf8').split('\n')[0]; }
+    for (let i = 0; i < 300 && !port; i++) { await sleep(100); if (existsSync(portFile)) port = +readFileSync(portFile, 'utf8').split('\n')[0]; }
   } while (BLOCKED_PORTS.has(port));
   if (!port) { proc.kill(); server.close(); console.error('瀏覽器沒有開出除錯埠'); process.exit(2); }
   let target;
