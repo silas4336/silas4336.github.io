@@ -1,6 +1,6 @@
 # 程式碼地圖
 
-2026-12-18 依 `main` 現況整理。
+2026-12-28 依 `duet/2026-12-28-portfolio-merge` 現況整理（GTA6 v14＋無障礙修正＋全站改版）。
 
 ## 整體架構
 
@@ -9,35 +9,44 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 ├── 主站（在這個 repo 直接手寫維護）
 │   ├── index.html、work-*.html        中文
 │   ├── en/index.html、en/work-*.html  英文（檔名一一對應）
-│   ├── style.css                      12 頁共用
-│   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖
+│   ├── style.css、site.js             12 頁與 404.html 共用
+│   ├── 404.html                       找不到頁面（中英並列、noindex）
+│   ├── og/                            每頁的分享預覽圖 1200×630
+│   └── assets/                        截圖；-zh／-en 結尾是分語言的同一張圖；thumb/ 是寬 800 的縮圖
 ├── math-logic/、neko/                 由 math-logic-games 的 deploy.sh 同步進來（部署工作區 ../_site_deploy）
 ├── gta6/                              個人用 GTA 6 攻略 PWA，noindex、不進 sitemap
-└── scripts/                           本機檢查與資料建置，不影響主站
+├── scripts/                           本機檢查，不影響網站
+└── .github/                           duet/ 分支的截圖、視覺回歸與 Lighthouse 工作流程（workflows/visual-check.yml、visual/*.cjs）
 ```
 
-沒有 JavaScript 框架、沒有建置。每頁的 JS 都是內嵌的小段落。
+沒有 JavaScript 框架、沒有建置。主站共用一支 `site.js`，每頁 `<head>` 另有一行內嵌的主題判斷。
 
 ## 主站頁面
 
+版型是「產品介面」風格：截圖當主角、卡片式、資訊好掃讀。字型用系統字（不載入 Google Fonts），深淺色各一組配好的值，寫在 `style.css` 開頭的 `:root` 與 `:root[data-theme="dark"]`。
+
 | 頁面 | 組成 |
 |---|---|
-| `index.html` | `.hero` 自我介紹 → `.sec-title` 分段 → 每個專案一列 `.row`（`.thumb` 縮圖、`.rt` 標題、`.rd` 說明、`.rm` 標籤），連到對應的作品頁 |
-| `work-*.html` | 單一作品的介紹與截圖；截圖放在 `.frame` 裡，點擊開大圖 |
+| 共同 | `.skip` 跳到主要內容 → `header.top`（`.brand`、`nav.sections` 三個段落、`nav.tools` 語言切換與 `#themeToggle`）→ `main#main` → `footer`（聯絡方式與截圖來源說明） |
+| `index.html` | `.hero`（介紹＋`.scope` 三條產品線卡片）→ `.wins` 三張「改動前後」卡片（內容都出自作品頁原文，各自連到出處段落）→ `#work`、`#side` 兩區 `.grid` 作品卡片（`li.feature` 佔整列、`li.small` 個人專案）→ `#experience` `.timeline` |
+| `work-*.html` | `.crumbs` 麵包屑 → `.case-head`（標題、引言、`dl.facts` 角色／期間／範圍／工具）→ 有的頁面有 `.case-hero` 開頭大圖 → `.case-body`（`article` 裡一段一個 `.chapter`，截圖放 `.gallery`；右側 `.toc` 本頁目錄，960px 以下隱藏）→ `.pager` 上一個／下一個專案 → `dialog#lb` 燈箱 |
 
-每頁共同的內嵌 JS：
+`site.js`（`defer` 載入）：
 
-1. `<head>` 裡的一行：在畫面出現前決定主題。順序是 `localStorage.theme` → 系統 `prefers-color-scheme` → 預設深色，結果寫到 `<html data-theme>`，避免閃一下。
-2. 主題切換鈕 `#themeToggle`：點擊在 light／dark 間切換並存進 `localStorage.theme`。沒手動選過時會跟著系統深淺色變。
-3. 作品頁才有的燈箱 `#lb`：`.frame img` 可以點擊或用 Enter／空白鍵開大圖，Esc 或點背景關閉，關閉後焦點回到原圖。開著時會藏起捲軸，並用 `body` 的 `padding-right` 補回捲軸寬度，背景不位移。
-4. 語言鈕：點下去才把目前看到的段落 `id` 接在網址後面，換語言後停在同一段；所以每個段落都要有 `id`，中英頁相同。已捲到頁尾附近時以網址上的段落為準。
+1. 深淺色：`<head>` 那一行先依 `localStorage.theme` → 系統設定決定 `<html data-theme>`，避免閃一下；`#themeToggle` 切換時存進 `localStorage.theme`，按鈕名稱會說「切換成淺色／深色」，並同步 `theme-color`。支援時用 View Transition 淡入淡出。
+2. 燈箱：截圖是 `<a class="zoom" href="原圖" data-zoom>`，沒有 JS 時直接開原圖；有 JS 時開原生 `<dialog>`（焦點留在裡面、Esc 關閉、關閉後焦點回到原圖）。按住 ⌘／Ctrl／Shift 點擊照樣開新分頁。
+3. 捲動進場：`.reveal` 元素進入畫面時淡入，只有支援 IntersectionObserver 且沒有開「減少動態效果」時才啟用（才會加 `js-reveal`），否則內容一開始就看得到。
+4. 目前段落：`[data-spy]` 裡的錨點連結（首頁頂部選單、作品頁目錄），捲到哪段就加 `aria-current`。
+
+換頁轉場用 CSS `@view-transition`（同站換頁淡入淡出；首頁的官網、MaiGPT 卡片截圖會移到作品頁開頭大圖，靠 `.vt-website`、`.vt-maigpt`）。系統開了減少動態效果時全部關掉。
 
 瀏覽器儲存只有 `localStorage.theme`（`light`／`dark`）。
 
 ## 中英版對應與 SEO
 
 - 每頁 `<head>` 有 `<link rel="alternate" hreflang="zh-Hant|en|x-default">` 互相指向。
-- 頁內的語言切換按鈕帶 `hreflang`，是英文頁唯一可以連回中文頁的連結。
+- 頁內的語言切換按鈕帶 `hreflang`，是英文頁唯一可以連回中文頁的連結。英文頁連到 `../assets/` 的截圖原圖不算連回中文頁。
+- 每頁有 `canonical`、Open Graph 與 Twitter 卡片標籤，分享圖是 `og/` 裡該頁自己的那張；首頁有 `Person`、作品頁有 `BreadcrumbList` 的 JSON-LD。
 - `sitemap.xml` 只列主站 12 頁；`robots.txt` 指向 sitemap。`math-logic/`、`neko/` 不擋 robots，改成每頁自己帶 `noindex`。
 
 ## 檢查腳本（`scripts/`）
@@ -53,6 +62,7 @@ GitHub Pages ◀── main 分支（整個 repo 原樣發佈，.nojekyll）
 | `cdp.mjs`＋`motion_probe.mjs`、`interaction_probe.mjs`、`sw_probe.mjs`、`gta6_probe.mjs` | 開無頭 Chrome／Edge 實測，印出 JSON 給 `test_site.py` 判斷 |
 | `mini_dom.mjs`＋`mini_css.mjs`＋`gta6_dom_probe.mjs` | 不用瀏覽器的實測：把 `gta6/index.html` 整個跑在自寫的迷你 DOM 上（選擇器、事件、焦點、`localStorage`、hash 路由），再算每段字的顏色與定位。只支援這個頁面用到的寫法，遇到不認得的選擇器會直接報錯；不算版面。給 `Gta6FusionTest` 用 |
 | `gta6_compare.mjs` | 比對兩份 `gta6/index.html`：每一頁的文字、按鈕、連結、欄位少了什麼；`--click` 再把按鈕同步按一輪，比畫面與存下來的進度。改版或合併後拿來確認內容沒掉 |
+| `test_redesign.py` | 改版後的靜態檢查：每頁一個 `h1`、跳到主要內容、`lang`、說明、canonical／hreflang、分享圖存在且 1200×630、圖片都有 alt 與寬高、srcset 檔案存在、不載外部字型、JSON-LD 解析得了、id 不重複、錨點對得到、有燈箱就有 `dialog#lb`；`style.css` 深淺兩組文字對比都 ≥ 4.5:1；`404.html` noindex 且資源存在 |
 
 資料流：
 
@@ -105,5 +115,5 @@ en/index.html、en/work-*.html ─┴▶ check_i18n.parse()：數字、圖片、
 ## 改東西時
 
 - 改了中文頁要同步英文頁，跑 `py -3 scripts/check_i18n.py`。
-- 新增作品頁要一起改：兩種語言的頁面、兩個首頁的專案列、`sitemap.xml`、每頁的 `hreflang`。`test_site.py` 會檢查 sitemap 和頁面對不對得上。
+- 新增作品頁要一起改：兩種語言的頁面、兩個首頁的作品卡片、`sitemap.xml`、每頁的 `hreflang`、`og/` 兩張分享圖，以及前後作品頁的 `.pager`。`test_site.py` 會檢查 sitemap 和頁面對不對得上。
 - `math-logic/`、`neko/` 在 `math-logic-games` 改，再用它的 `deploy.sh` 同步，不要直接改這裡。
