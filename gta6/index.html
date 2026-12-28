@@ -1710,8 +1710,18 @@ function keepFocus(redraw) {
   const i = sel ? $$(sel, view).indexOf(a) : -1;
   redraw();
   if (i < 0 || a.isConnected) return;
-  const next = $$(sel, view), to = next[Math.min(i, next.length - 1)] || $(".chip[aria-pressed=true]", view);
-  if (to) to.focus({ preventScroll: true });
+  const land = () => {
+    const next = $$(sel, view), to = next[Math.min(i, next.length - 1)] || $(".chip[aria-pressed=true]", view);
+    if (to) to.focus({ preventScroll: true });
+  };
+  if ($$(sel, view).length > i) land(); // 按鈕比原本少：可能真的少一項，也可能清單還在等資料檔，晚一拍再找
+  else setTimeout(() => { if (document.activeElement === document.body) land(); });
+}
+/* 整頁原地重畫：捲動位置與焦點都留著。圖鑑、獎盃、金武這些頁的清單要等資料檔，晚一拍才畫得出來，所以再對一次位置 */
+function redrawView() {
+  const y = scrollY;
+  keepFocus(() => route(true)); scrollTo(0, y);
+  setTimeout(() => { if (scrollY < y) scrollTo(0, y); });
 }
 
 function toggleDone(id, srcEl) {
@@ -1727,7 +1737,7 @@ function toggleDone(id, srcEl) {
     toast(nextMax >= 6 ? "🎉 主線破關！防雷已自動解鎖全部內容" : `🎉 進度推進！防雷已自動解鎖第 ${nextMax} 章`, null, null, { pass: true });
   }
   if (view.dataset.v === "book") { syncBookDone(id); return; }
-  const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
+  redrawView();
 }
 
 /* ───── 預先下載圖片與螢幕常亮 ───── */
@@ -3693,7 +3703,7 @@ async function updatesView() {
     chips.replaceChildren(...statuses.map(s => h("button", {
       class: "chip", type: "button", "aria-pressed": String(curSt === s),
       text: `${s} (${counts[s] || 0})`,
-      onclick: () => { curSt = s; drawGl(); }
+      onclick: () => { curSt = s; keepFocus(drawGl); }
     })));
     const rows = curSt === "全部" ? E.glitches : E.glitches.filter(g => g.status === curSt);
     if (!rows.length) {
@@ -3871,7 +3881,7 @@ function endingsView(q) {
       h("button", {
         class: "chip", type: "button", "aria-pressed": String(!!val), "aria-label": `${label}：${val ? "已達成" : "未達成"}`,
         text: val ? "已達成" : "未達成",
-        onclick: () => { onChg(!val); drawSim(); }
+        onclick: () => { onChg(!val); keepFocus(drawSim); }
       }));
     const kp2Choices = sim.relHot
       ? [["exit", "Swim + 及時 Exit"], ["timeout", "Swim 漏按 Exit"], ["nosur", "No Surrender"]]
@@ -3889,13 +3899,13 @@ function endingsView(q) {
         h("div", { class: "chips", style: "margin:0;padding:0" },
           [["shoot", "按 R2／RT 射擊"], ["wait", "等約 1 分鐘選隱藏交易"]].map(([k, lb]) =>
             h("button", { class: "chip", type: "button", "aria-pressed": String(sim.kp1 === k), text: lb,
-              onclick: () => { sim.kp1 = k; drawSim(); } })))),
+              onclick: () => { sim.kp1 = k; keepFocus(drawSim); } })))),
       sim.kp1 === "shoot" ? h("div", { class: "sim-row", style: "flex-wrap:wrap" },
         h("b", { style: "font-size:.86rem", text: sim.relHot ? "關鍵點 2（路線 A 終局操作）" : "關鍵點 2（路線 B 終點選擇）" }),
         h("div", { class: "chips", style: "margin:0;padding:0" },
           kp2Choices.map(([k, lb]) =>
             h("button", { class: "chip", type: "button", "aria-pressed": String(sim.kp2 === k), text: lb,
-              onclick: () => { sim.kp2 = k; drawSim(); } })))) : null);
+              onclick: () => { sim.kp2 = k; keepFocus(drawSim); } })))) : null);
 
     const profClean = sim.profJ && sim.profL;
     let code = "#1";
@@ -4068,14 +4078,17 @@ function endingsView(q) {
         step2Btn.style.borderColor = step1 ? "#ff5e6c" : "";
       } });
       step2Btn.onclick = async () => {
+        if (step2Btn.hasAttribute("aria-disabled")) return;
         if (!step1) { toast("請先勾選步驟 1 確認已破關或可接受劇透"); return; }
-        step2Btn.disabled = true;
+        step2Btn.setAttribute("aria-disabled", "true"); // 不用 disabled：按鈕一停用，鍵盤與讀屏的焦點就掉回頁首
         step2Btn.textContent = "載入結局資料中…";
         const E = await ensureExtras();
         if (view.dataset.v !== "endings") return;
-        if (!E || !E.endingVariants) { toast("擴充資料載入失敗，請重試"); step2Btn.disabled = false; step2Btn.textContent = "步驟 2：展開 12+1 結局完整劇情與後記"; return; }
+        if (!E || !E.endingVariants) { toast("擴充資料載入失敗，請重試"); step2Btn.removeAttribute("aria-disabled"); step2Btn.textContent = "步驟 2：展開 12+1 結局完整劇情與後記"; return; }
         endingSpoilOpen = true;
-        drawSpoilGate();
+        await drawSpoilGate();
+        const relock = $(".btn", gateHost); // 展開後原本的按鈕不見了，焦點接到「重新上鎖」，往下就是內容
+        if (relock) relock.focus({ preventScroll: true });
       };
       gateHost.append(
         h("div", { class: "small muted", style: "margin-top:6px;line-height:1.58",
@@ -4094,7 +4107,7 @@ function endingsView(q) {
     gateHost.append(
       h("div", { style: "display:flex;justify-content:flex-end;margin-top:8px" },
         h("button", { class: "btn sm", type: "button", text: "收合並重新上鎖（防雷）",
-          onclick: () => { endingSpoilOpen = false; drawSpoilGate(); } })),
+          onclick: () => { endingSpoilOpen = false; drawSpoilGate(); $("input", gateHost).focus({ preventScroll: true }); } })),
       h("div", { class: "card", style: "margin-top:8px" },
         E.endingVariants.map((ev, i) => h("div", { class: "pad", style: i ? "border-top:1px solid var(--line)" : "" },
           h("div", { style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" },
@@ -4498,12 +4511,12 @@ function checklistsView(q, defaultTab) {
               h("div", { class: "db" },
                 h("button", {
                   class: "chip", type: "button", style: "width:100%;justify-content:flex-start",
-                  onclick: () => { peekTrophies.add(t.id); drawTr(); }
+                  onclick: () => { peekTrophies.add(t.id); drawTr(); $(`[data-trid="${CSS.escape(t.id)}"] .chk`, trList).focus({ preventScroll: true }); }
                 }, ico("lock"), `第 ${t.ch || 5} 章主線隱藏獎盃（防雷保護中，點此單獨顯示）`))));
             return;
           }
           const checked = state.col.has(t.id);
-          const row = h("div", { class: "ditem" + (checked ? " done" : "") });
+          const row = h("div", { class: "ditem" + (checked ? " done" : ""), "data-trid": t.id });
           const btn = h("button", {
             class: "chk", type: "button", "aria-pressed": String(checked), "aria-label": "已取得：" + t.n,
             onclick: () => {
@@ -4514,7 +4527,7 @@ function checklistsView(q, defaultTab) {
               row.classList.toggle("done", on);
               btn.setAttribute("aria-pressed", String(on));
               syncSum();
-              if (trFilt === "left" && on) drawTr();
+              if (trFilt === "left" && on) keepFocus(drawTr);
             }
           }, h("span", {}, ico("check")));
           const tags = [];
@@ -4588,12 +4601,12 @@ function checklistsView(q, defaultTab) {
 
         catChips.replaceChildren(
           h("button", { class: "chip", type: "button", "aria-pressed": String(catFilt === "all"),
-            onclick: () => { catFilt = "all"; drawCh(); } }, "全部", h("small", { text: `${done}/${allCh.length}` })),
+            onclick: () => { catFilt = "all"; keepFocus(drawCh); } }, "全部", h("small", { text: `${done}/${allCh.length}` })),
           ...cats.map(c => {
             const sub = allCh.filter(x => x.cat === c);
             const cd = sub.filter(x => state.col.has(x.id)).length;
             return h("button", { class: "chip", type: "button", "aria-pressed": String(catFilt === c),
-              onclick: () => { catFilt = c; drawCh(); } }, c, h("small", { text: `${cd}/${sub.length}` }));
+              onclick: () => { catFilt = c; keepFocus(drawCh); } }, c, h("small", { text: `${cd}/${sub.length}` }));
           }));
         $$("[data-chp]", prioChips).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chp === prioFilt)));
 
@@ -4645,7 +4658,7 @@ function checklistsView(q, defaultTab) {
               if (state.col.has(it.id)) state.col.delete(it.id);
               else { state.col.add(it.id); burstAt(btn, false); }
               saveCol();
-              drawCh();
+              keepFocus(drawCh);
             }
           }, h("span", {}, ico("check")));
           const tierCls = (it.tier === "順手" || it.tier === "好做" || it.tier === "可跳") ? ("tb-tier tb-" + it.tier) : "dtag";
@@ -4794,7 +4807,7 @@ function checklistsView(q, defaultTab) {
             const rowEl = h("div", { class: "prow" + (cur >= denom ? " done" : "") });
             if (r.type === "flag") {
               ctl = h("button", { class: "chk", type: "button", "aria-pressed": String(!!cur), "aria-label": r.name,
-                onclick: () => { state.pcounts[r.id] = cur ? 0 : 1; savePcounts(); drawProg(); } }, h("span", {}, ico("check")));
+                onclick: () => { state.pcounts[r.id] = cur ? 0 : 1; savePcounts(); keepFocus(drawProg); } }, h("span", {}, ico("check")));
             } else if (r.type === "count" || r.type === "map") {
               const adj = d => {
                 const next = Math.max(0, Math.min(r.total || 999, rowDone(r) + d));
@@ -5309,7 +5322,7 @@ addEventListener("storage", e => {
     missions.forEach(m => { if (before.has(m.id) !== state.done.has(m.id)) syncBookDone(m.id); });
     bookCards.forEach(x => x.el.syncMemo());
   } else if (!closeSheet && !$(".lb") && !document.activeElement.matches("input,textarea")) {
-    const y = scrollY; keepFocus(() => route(true)); scrollTo(0, y);
+    redrawView();
   }
 });
 

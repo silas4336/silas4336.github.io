@@ -1043,6 +1043,19 @@ class Gta6FusionTest(unittest.TestCase):
         self.assertEqual((c["zero"][0], c["zero"][2]), ("00:00", True))
         self.assertIn("已達 18 分鐘", c["zero"][1])
 
+    def test_keyboard_position_survives_v14_redraws(self):
+        """v14 的分類鈕、打勾、模擬器、隱藏獎盃、二段防雷按下去會重畫：焦點留在原位或下一項，不掉回頁首"""
+        rows = self.data["focus"]
+        self.assertEqual(len(rows), 11)
+        for name, r in rows.items():
+            with self.subTest(action=name):
+                self.assertEqual(r["got"], r["want"])
+        self.assertEqual(rows["展開結局"]["rows"], 13)
+
+    def test_other_tab_ticking_keeps_place_on_long_v14_lists(self):
+        """正在看很長的載具清單時，另一個分頁打了勾：這頁更新內容，但捲動位置與焦點不動"""
+        self.assertEqual(self.data["tabs"]["stay"], {"y": 1200, "focus": True, "redrawn": True})
+
     def test_service_worker_serves_extras_offline_and_spares_other_apps(self):
         """跑真的 sw.js：只清 gta6 自己的舊快取；伺服器回 503 或斷線時，extras.js 拿得到快取的那份，不是錯誤頁"""
         sw = self.data["sw"]
