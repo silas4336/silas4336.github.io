@@ -1,3 +1,5 @@
+> **先不要併回 `main`。** 這個分支已經收進全站改版（`duet/portfolio-redesign`），正在用 GitHub 自動檢查跑真的 Chrome。下面的說明還是收改版之前寫的，檢查完會換成新版。
+
 # 交接：GTA6 v14 併入 12/26 修正分支
 
 - 分支：`duet/2026-12-28-portfolio-merge`，從 `origin/main`（`d569b4b`）開，併入 `origin/burn/2026-12-26-w25-portfolio`（`e7180b6`，54 筆）。
